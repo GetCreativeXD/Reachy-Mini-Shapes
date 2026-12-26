@@ -10,6 +10,11 @@ from dataclasses import dataclass
 # training a model, or the model's answers will get the wrong names.
 CLASS_NAMES: tuple[str, ...] = ("circle", "triangle", "square", "rectangle")
 
+# The model has one extra answer for "none of these". It comes last, so the numbers
+# of the four real shapes stay the same.
+UNKNOWN_NAME: str = "unknown"
+ANSWER_NAMES: tuple[str, ...] = (*CLASS_NAMES, UNKNOWN_NAME)
+
 SPLIT_NAMES: tuple[str, ...] = ("train", "validation", "test")
 
 # side ratio = long side / short side. A square is exactly 1.0. If rectangles
