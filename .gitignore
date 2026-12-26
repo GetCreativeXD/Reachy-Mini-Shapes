@@ -23,6 +23,9 @@ __pycache__/
 *.pth
 *.ckpt
 
+# Pictures saved by scripts/load_image.py (they may show you or your home)
+/reports/seen.png
+
 # Secrets and computer-specific files
 .env
 .DS_Store
