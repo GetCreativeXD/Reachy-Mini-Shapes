@@ -1,0 +1,24 @@
+# Every package this project needs, pinned to the exact versions we tested.
+# Pinning means the project installs the same way next month as it does today.
+# Needs Python 3.12 or newer (NumPy and scikit-learn require it).
+
+# Machine learning
+torch==2.16.0
+torchvision==0.29.2
+scikit-learn==1.10.0      # metrics such as the confusion matrix
+
+# Images and numbers
+numpy==2.5.5
+opencv-python==5.1.0.95
+pillow==13.0.0
+
+# Plots and progress bars
+matplotlib==3.11.2
+tqdm==4.70.2
+
+# Tests
+pytest==9.2.0
+
+# Our own code in src/shape_ai. "-e" (editable) lets every script and test write
+# "import shape_ai", and code edits take effect without reinstalling.
+-e .
