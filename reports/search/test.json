@@ -1,0 +1,42 @@
+{
+  "clean": {
+    "images": 240,
+    "embedding_same_label": 1.0,
+    "pixels_same_label": 0.27166666666666667,
+    "supports_cnn": 1.0,
+    "named_wrong": 0,
+    "named_wrong_and_doubted": 0,
+    "named_right": 240,
+    "named_right_but_doubted": 0
+  },
+  "shadow": {
+    "images": 240,
+    "embedding_same_label": 0.8816666666666667,
+    "pixels_same_label": 0.21833333333333332,
+    "supports_cnn": 0.9666666666666667,
+    "named_wrong": 2,
+    "named_wrong_and_doubted": 0,
+    "named_right": 178,
+    "named_right_but_doubted": 0
+  },
+  "noise": {
+    "images": 240,
+    "embedding_same_label": 0.985,
+    "pixels_same_label": 0.27166666666666667,
+    "supports_cnn": 0.9791666666666666,
+    "named_wrong": 0,
+    "named_wrong_and_doubted": 0,
+    "named_right": 224,
+    "named_right_but_doubted": 0
+  },
+  "outlined and unknown": {
+    "images": 510,
+    "embedding_same_label": 0.9580392156862745,
+    "pixels_same_label": 0.2207843137254902,
+    "supports_cnn": 0.9862745098039216,
+    "named_wrong": 9,
+    "named_wrong_and_doubted": 0,
+    "named_right": 119,
+    "named_right_but_doubted": 0
+  }
+}

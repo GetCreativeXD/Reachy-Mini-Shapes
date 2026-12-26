@@ -23,8 +23,9 @@ __pycache__/
 *.pth
 *.ckpt
 
-# Pictures saved by scripts/load_image.py (they may show you or your home)
+# Pictures saved by load_image.py and find_similar.py (they may show you or your home)
 /reports/seen.png
+/reports/similar.png
 
 # Secrets and computer-specific files
 .env
