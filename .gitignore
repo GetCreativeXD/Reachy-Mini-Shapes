@@ -27,6 +27,9 @@ __pycache__/
 /reports/seen.png
 /reports/similar.png
 
+# Test results on your own webcam photos, with pictures of the mistakes
+/reports/photos/
+
 # Secrets and computer-specific files
 .env
 .DS_Store

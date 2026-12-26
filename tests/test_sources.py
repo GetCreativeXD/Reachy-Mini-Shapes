@@ -119,7 +119,7 @@ def test_webcam_gives_rgb_and_switches_off(use_camera):
     camera = use_camera(FakeCamera())
     with WebcamSource() as source:
         image = source.read()
-        assert image.shape == (6, 8, 3)
+        assert image.shape == (6, 6, 3)  # the middle square of an 8x6 frame
         assert tuple(image[0, 0]) == RED
     assert camera.released
 

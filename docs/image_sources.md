@@ -51,6 +51,9 @@ with FileSource("photo.png") as source:
     image = source.read()
 ```
 
+The webcam delivers only the middle square of its picture, so a held-up shape fills more
+of it. `WebcamSource` does this, so training photos and the app always match.
+
 Swap `FileSource("photo.png")` for `WebcamSource()` and the rest stays the same.
 
 ## Three surprises the sources handle

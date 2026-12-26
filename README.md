@@ -45,6 +45,8 @@ python -m pytest
 | **Run the app** | `python scripts/run_app.py photo.png` | [docs/app.md](docs/app.md) |
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |
+| Create shapes in a busy room | `python scripts/generate_scenes.py` | [docs/webcam_photos.md](docs/webcam_photos.md) |
+| Take webcam photos for training | `python scripts/take_photos.py --split train --place desk` | [docs/webcam_photos.md](docs/webcam_photos.md) |
 | Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
 | Score the OpenCV baseline | `python scripts/run_opencv_baseline.py` | [docs/opencv_baseline.md](docs/opencv_baseline.md) |
 | Train the PyTorch model | `python scripts/train_cnn.py` | [docs/cnn.md](docs/cnn.md) |
@@ -54,7 +56,7 @@ python -m pytest
 | Name a shape and show similar examples | `python scripts/find_similar.py photo.png` | [docs/vector_search.md](docs/vector_search.md) |
 | Score the similarity search | `python scripts/evaluate_search.py` | [docs/vector_search.md](docs/vector_search.md) |
 
-Create both sets of images first. Scoring and predicting also need a trained model in
+Create all three sets of images first. Scoring and predicting also need a trained model in
 `models/shape_cnn.pt`. Build the vector store again after training a new model.
 
 ## Where to find things
@@ -72,7 +74,7 @@ Create both sets of images first. Scoring and predicting also need a trained mod
 | `docs/` | Explanations of what we built |
 | `Context files/` | The project plan and the instructions for each step |
 | `reports/` | Measured results |
-| `data/` | Generated images (not in git) |
+| `data/` | Generated images and your photos (not in git) |
 | `models/` | Trained model checkpoints and the vector store (not in git) |
 
 Folders for speech and the robot are added when we reach those steps.

@@ -37,6 +37,19 @@ def letterbox(image: np.ndarray, size: int = DEFAULT_SIZE) -> np.ndarray:
     return canvas
 
 
+def center_square(image: np.ndarray) -> np.ndarray:
+    """Cut the largest square out of the middle of a camera picture.
+
+    A webcam picture is much wider than tall. Fitted into 96x96 as a whole, it would be
+    only 54 pixels tall, and a held-up shape would get very few of them. The sides of
+    the picture mostly show the room, so we leave them out.
+    """
+    height, width = image.shape[:2]
+    side = min(height, width)
+    top, left = (height - side) // 2, (width - side) // 2
+    return image[top : top + side, left : left + side]
+
+
 def to_model_input(image: np.ndarray, size: int = DEFAULT_SIZE) -> np.ndarray:
     """Letterbox, scale 0-255 to 0-1, and reorder to (channels, height, width).
 

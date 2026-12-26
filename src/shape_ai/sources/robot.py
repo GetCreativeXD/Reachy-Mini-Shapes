@@ -4,6 +4,7 @@ Notes for that step, to check on the real robot:
 - The plan reads frames with ReachyMini().media.get_frame().
 - The SDK documentation describes its camera frames as BGR, so read() will
   probably need the same BGR to RGB conversion as webcam.py.
+- Cut out the middle square with center_square(), also like webcam.py.
 """
 
 import numpy as np

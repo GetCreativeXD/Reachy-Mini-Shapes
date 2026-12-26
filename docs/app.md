@@ -114,7 +114,8 @@ such as a threshold of 80 where 0.80 was meant.
   counting "I'm not sure" as right for an unknown shape.
 - A blank picture and pure noise both give "I'm not sure."
 - The app's `--webcam` option was not tested with a real camera yet, only with a fake one.
-  The CNN has so far learned only from drawn pictures, so expect more mistakes there.
+  The CNN has so far learned only from drawn pictures. How to add your own photos is in
+  [webcam_photos.md](webcam_photos.md).
 
 ## Files
 
