@@ -1,0 +1,62 @@
+{
+  "split": "test",
+  "stress": null,
+  "images": 240,
+  "accuracy": 1.0,
+  "unknown": 0,
+  "per_class": {
+    "circle": {
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "triangle": {
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "square": {
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "rectangle": {
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "class_names": [
+    "circle",
+    "triangle",
+    "square",
+    "rectangle"
+  ],
+  "confusion_matrix": [
+    [
+      60,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      60,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      60,
+      0
+    ]
+  ],
+  "mistakes": []
+}
