@@ -20,6 +20,12 @@ python -m pytest tests/test_dataset.py          # run the tests
 The first command never overwrites. To make a different dataset, choose another
 folder: `python scripts/generate_dataset.py --seed 7 --output data/shapes_seed7`.
 
+To see a training batch the way the model does:
+
+```bash
+python scripts/inspect_batch.py                 # prints checks, saves reports/training_batch.png
+```
+
 ## Files
 
 | File | What it does |
@@ -29,6 +35,7 @@ folder: `python scripts/generate_dataset.py --seed 7 --output data/shapes_seed7`
 | `src/shape_ai/data/preprocess.py` | Resizes any image for the model without stretching it |
 | `src/shape_ai/data/build.py` | Saves the dataset, checks it, draws the preview |
 | `scripts/generate_dataset.py` | The command you run |
+| `scripts/inspect_batch.py` | Checks and draws one training batch |
 | `tests/test_dataset.py` | Checks the promises made on this page |
 
 The images go to `data/shapes/<split>/<class>/`. `labels.csv` beside them lists
@@ -43,6 +50,11 @@ same seed gives the same "random" picture. When a later model scores better, you
 then know the model changed and the data did not. Newer versions of NumPy or Pillow
 could draw slightly differently; `--verify` would tell you.
 
+Another kind of computer can also differ a tiny bit. Between a Linux machine and a
+Mac, 1,595 of the 1,600 images were identical and 5 training images differed in one
+pixel each. That is too small to matter for training, but it changes the whole
+fingerprint, so only compare fingerprints made on the same kind of computer.
+
 **Train, validation and test.** Each class is split 280 / 60 / 60.
 
 - *Train*: the model learns from these.
@@ -53,6 +65,14 @@ could draw slightly differently; `--verify` would tell you.
 **Shortcuts.** A model uses any clue that works, even a wrong one. If all circles
 were red, it could learn "red" instead of "round". So color, position, rotation,
 noise and area are picked the same way for every class.
+
+**Batch.** The model learns from a few images at a time, called a batch. A batch
+of 32 has the shape `(32, 3, 96, 96)`: 32 images, 3 color channels, 96 x 96 pixels.
+
+**Augmentation.** Each time a training image is used, it is randomly mirrored,
+turned and brightened or darkened, so the model sees more variety. This happens
+in `src/shape_ai/model/dataset.py`, after the split and only for training images.
+So changed copies of one image can never end up in two splits.
 
 ## When is it a rectangle?
 
@@ -76,6 +96,14 @@ The images are 160 x 120, wider than tall like a camera frame. The model gets
 comes out as a rectangle. `letterbox` shrinks both sides equally and fills the
 empty strips with the usual border color. Use the same function for webcam and
 robot frames later.
+
+## Differences from the step files
+
+- **Folder.** Step 01 says `data/raw/`. The originals are in `data/shapes/`,
+  already split. Preprocessing happens in memory, so it never changes them.
+- **Size.** Step 02 suggests a size "such as 128x128". We use 96 x 96, which
+  trains faster and still shows the corners.
+- **Online images.** None are used, so there are no licenses to record yet.
 
 ## Choices that were guesses
 
