@@ -17,7 +17,7 @@ and some are only outlines, but all are squares, tilted about the same way.
 From the project folder, with the environment active (see the README):
 
 ```bash
-python -m pip install -r requirements.txt       # once: installs FAISS
+python -m pip install -r requirements.txt       # once
 python -m pytest tests/test_search.py           # checks
 python scripts/generate_dataset.py              # only if data/shapes is missing
 python scripts/generate_extra_images.py         # only if data/extra is missing
@@ -29,20 +29,14 @@ python scripts/evaluate_search.py               # the scores below
 `find_similar.py` saves its picture as `reports/similar.png`. Build the store again each
 time you train a new model. If you forget, the program tells you.
 
-On a Mac, this FAISS version needs macOS 15 or newer. On an older one, `pip` says "No
-matching distribution found": remove the `faiss-cpu` line from `requirements.txt`, install
-again, and add `--engine numpy` as shown below.
-
-### If Python stops with "OMP: Error #15" or "segmentation fault"
+### On a Mac, the search uses NumPy instead of FAISS
 
 FAISS and PyTorch each bring their own copy of OpenMP, a library for using several
-processor cores. On a Mac the two copies can clash. This was tested on Linux only. If it
-happens, search with NumPy, which gives the same matches:
+processor cores. On a Mac the two copies clash, and Python stops with `OMP: Error #15`. We
+saw this happen. So on a Mac the program never loads FAISS and searches with NumPy.
 
-```bash
-python scripts/find_similar.py photo.png --engine numpy
-python scripts/evaluate_search.py --engine numpy
-```
+You lose nothing: both compare with every stored picture and find the same matches, and with
+2,050 pictures both are fast. The choice is made in one place, `ENGINES` in `store.py`.
 
 The error text suggests setting `KMP_DUPLICATE_LIB_OK`. Do not: it can give wrong results.
 
@@ -81,8 +75,8 @@ the very picture we ask about, and the score would mean nothing.
 | Other packages it asks for | 2 | about 30 |
 
 FAISS keeps the idea visible, and 2,050 pictures do not need a complete database. In fact
-NumPy alone would be fast enough. FAISS is here to learn the tool, and for when the
-collection grows. All of it sits behind `EmbeddingStore`, so it can be replaced later.
+NumPy alone is fast enough, and on a Mac we use only that. FAISS is here to learn the
+tool, and for when the collection grows. All of it sits behind `EmbeddingStore`, so it can be replaced later.
 
 ## Results
 
@@ -131,8 +125,8 @@ with CLIP or ViT later.
 | `tests/test_search.py` | Automatic checks |
 
 The store is in `models/vector_store/`: `vectors.npy` has the numbers, `examples.json` the
-metadata. It is about 2 MB, and not in git because you can build it again. FAISS builds its
-index from these when the program starts.
+metadata. It is about 2 MB, and not in git because you can build it again. Where FAISS is
+used, it builds its index from these when the program starts.
 
 ## Try it yourself
 

@@ -7,8 +7,9 @@ torch==2.16.0
 torchvision==0.29.2
 scikit-learn==1.10.0      # metrics such as the confusion matrix
 
-# Vector search: finds stored images with similar embeddings
-faiss-cpu==1.16.1
+# Vector search: finds stored images with similar embeddings. Not on a Mac ("darwin"),
+# where it crashes together with PyTorch; there we search with NumPy instead.
+faiss-cpu==1.16.1; sys_platform != "darwin"
 
 # Images and numbers
 numpy==2.5.5

@@ -1,6 +1,8 @@
 """Checks for the similarity search. No trained model or dataset is needed."""
 
 from pathlib import Path
+import runpy
+import sys
 
 import numpy as np
 import pytest
@@ -11,6 +13,7 @@ from shape_ai.model.network import EMBEDDING_SIZE, ShapeCNN
 from shape_ai.model.predictor import decide
 from shape_ai.search.embeddings import embed_batch, embed_image, model_fingerprint, normalize
 from shape_ai.search.evidence import compare
+from shape_ai.search import store as store_module
 from shape_ai.search.store import ENGINES, EmbeddingStore, Example, Match
 
 
@@ -37,6 +40,15 @@ def test_asking_for_too_many_returns_all(small_store: EmbeddingStore):
     assert len(small_store.search(small_store.vectors[0], count=50)) == 3
 
 
+def test_a_mac_never_uses_faiss(monkeypatch: pytest.MonkeyPatch):
+    # FAISS and PyTorch together stop Python on a Mac ("OMP: Error #15").
+    monkeypatch.setattr(sys, "platform", "darwin")
+    on_a_mac = runpy.run_path(store_module.__file__)
+    assert on_a_mac["ENGINES"] == ("numpy",)
+    assert on_a_mac["DEFAULT_ENGINE"] == "numpy"
+
+
+@pytest.mark.skipif("faiss" not in ENGINES, reason="FAISS is not used on a Mac")
 def test_faiss_and_numpy_find_the_same():
     vectors = normalize(np.random.default_rng(0).normal(size=(500, 32)))
     examples = [example(str(row)) for row in range(500)]

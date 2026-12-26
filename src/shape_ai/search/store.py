@@ -8,10 +8,16 @@ path and a label.
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 
-ENGINES = ("faiss", "numpy")
+# The ways to search that work on this computer, the default first. Both find the same
+# matches. On a Mac, FAISS and PyTorch each load their own copy of OpenMP (a library for
+# using several processor cores), and Python stops with "OMP: Error #15". So there we
+# always search with NumPy and never load FAISS.
+ENGINES = ("numpy",) if sys.platform == "darwin" else ("faiss", "numpy")
+DEFAULT_ENGINE = ENGINES[0]
 
 
 @dataclass(frozen=True)
@@ -37,7 +43,7 @@ class EmbeddingStore:
     vectors   (N, D), every row scaled to length 1 by embeddings.normalize
     examples  N entries, in the same order as the rows
     model_id  the fingerprint of the model that made the vectors
-    engine    "faiss", or "numpy" for the same search without FAISS
+    engine    one of ENGINES; both give the same matches
     """
 
     def __init__(
@@ -45,10 +51,10 @@ class EmbeddingStore:
         vectors: np.ndarray,
         examples: list[Example],
         model_id: str,
-        engine: str = "faiss",
+        engine: str = DEFAULT_ENGINE,
     ) -> None:
         if engine not in ENGINES:
-            raise ValueError(f"engine must be one of {ENGINES}")
+            raise ValueError(f"on this computer, engine must be one of {ENGINES}")
         if vectors.ndim != 2 or len(vectors) != len(examples) or not examples:
             raise ValueError("need one row of numbers for each example, and at least one")
         if not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-3):
@@ -97,7 +103,7 @@ class EmbeddingStore:
         (folder / "examples.json").write_text(json.dumps(details, indent=1) + "\n", "utf-8")
 
     @classmethod
-    def load(cls, folder: Path, model_id: str, engine: str = "faiss") -> "EmbeddingStore":
+    def load(cls, folder: Path, model_id: str, engine: str = DEFAULT_ENGINE) -> "EmbeddingStore":
         """Read a saved store, and refuse it if another model made it."""
         if not (folder / "examples.json").exists():
             raise FileNotFoundError(
@@ -121,7 +127,7 @@ def _build_faiss_index(vectors: np.ndarray):
     so that is the cosine similarity. With millions of images you would pick an index
     that skips most comparisons and accepts a small chance of missing a match.
     """
-    # Imported only when used, so engine="numpy" works where FAISS does not.
+    # Imported only when used, because loading it can crash a Mac (see ENGINES).
     import faiss
 
     index = faiss.IndexFlatIP(vectors.shape[1])

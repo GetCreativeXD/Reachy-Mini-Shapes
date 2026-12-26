@@ -1,7 +1,7 @@
 """Name the shape in a picture and show the stored examples that look like it.
 
     python scripts/find_similar.py photo.png
-    python scripts/find_similar.py photo.png --engine numpy     without FAISS
+    python scripts/find_similar.py photo.png --count 10
 
 See docs/vector_search.md.
 """
@@ -17,7 +17,7 @@ from shape_ai.model.predictor import ShapePredictor  # noqa: E402
 from shape_ai.search.embeddings import embed_image, model_fingerprint  # noqa: E402
 from shape_ai.search.evidence import compare  # noqa: E402
 from shape_ai.search.plots import plot_similar  # noqa: E402
-from shape_ai.search.store import ENGINES, EmbeddingStore  # noqa: E402
+from shape_ai.search.store import DEFAULT_ENGINE, ENGINES, EmbeddingStore  # noqa: E402
 from shape_ai.sources import FileSource, SourceError  # noqa: E402
 
 
@@ -25,7 +25,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Find stored images that look similar.")
     parser.add_argument("image", type=Path)
     parser.add_argument("--count", type=int, default=5, help="how many examples to show")
-    parser.add_argument("--engine", choices=ENGINES, default="faiss")
+    parser.add_argument("--engine", choices=ENGINES, default=DEFAULT_ENGINE)
     parser.add_argument(
         "--checkpoint", type=Path, default=PROJECT / "models" / "shape_cnn.pt"
     )

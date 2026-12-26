@@ -19,12 +19,13 @@ PACKAGES = {
     "opencv-python": "cv2",
     "numpy": "numpy",
     "pillow": "PIL",
-    "faiss-cpu": "faiss",
     "scikit-learn": "sklearn",
     "matplotlib": "matplotlib",
     "tqdm": "tqdm",
     "shape_ai (our code)": "shape_ai",
 }
+if sys.platform != "darwin":  # not used on a Mac; see src/shape_ai/search/store.py
+    PACKAGES["faiss-cpu"] = "faiss"
 
 
 def find_missing_packages() -> list[str]:

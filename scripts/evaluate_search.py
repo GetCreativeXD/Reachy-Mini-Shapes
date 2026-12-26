@@ -22,7 +22,7 @@ from shape_ai.model.dataset import ShapeDataset  # noqa: E402
 from shape_ai.model.predictor import DEFAULT_THRESHOLD, decide  # noqa: E402
 from shape_ai.search.embeddings import embed_batch, model_fingerprint, normalize  # noqa: E402
 from shape_ai.search.evidence import compare  # noqa: E402
-from shape_ai.search.store import ENGINES, EmbeddingStore  # noqa: E402
+from shape_ai.search.store import DEFAULT_ENGINE, ENGINES, EmbeddingStore  # noqa: E402
 
 COUNT = 5  # the plan asks for the five nearest examples
 SHAPES = PROJECT / "data" / "shapes"
@@ -32,7 +32,7 @@ EXTRA = PROJECT / "data" / "extra"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Measure the similarity search.")
     parser.add_argument("--split", choices=("validation", "test"), default="test")
-    parser.add_argument("--engine", choices=ENGINES, default="faiss")
+    parser.add_argument("--engine", choices=ENGINES, default=DEFAULT_ENGINE)
     args = parser.parse_args()
 
     model, _ = load_checkpoint(PROJECT / "models" / "shape_cnn.pt")
