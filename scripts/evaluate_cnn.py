@@ -5,6 +5,9 @@
                                                          the same images, made harder
     python scripts/evaluate_cnn.py --split validation --extra
                                                          outlined and unknown shapes
+    python scripts/evaluate_cnn.py --split validation --scenes
+                                                         drawn shapes in a busy room
+    python scripts/evaluate_cnn.py --photos              your own webcam photos
     python scripts/evaluate_cnn.py                       the final test score
 
 Each test score you act on makes the test set a little less "unseen". Make
@@ -42,35 +45,46 @@ BASELINE_REPORTS = PROJECT / "reports" / "opencv_baseline"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Measure the trained shape CNN.")
     parser.add_argument("--split", choices=("train", "validation", "test"), default="test")
-    parser.add_argument(
+    images = parser.add_mutually_exclusive_group()
+    images.add_argument(
         "--stress", choices=STRESS_KINDS, help="make every picture harder first"
     )
-    parser.add_argument(
+    images.add_argument(
         "--extra", action="store_true", help="use the outlined and unknown shapes instead"
     )
+    images.add_argument(
+        "--scenes", action="store_true", help="use the shapes in a busy room instead"
+    )
+    images.add_argument("--photos", action="store_true", help="use your webcam photos instead")
     parser.add_argument("--data", type=Path, default=PROJECT / "data" / "shapes")
     parser.add_argument("--extra-data", type=Path, default=PROJECT / "data" / "extra")
     parser.add_argument(
         "--checkpoint", type=Path, default=PROJECT / "models" / "shape_cnn.pt"
     )
-    parser.add_argument("--reports", type=Path, default=PROJECT / "reports" / "cnn")
+    parser.add_argument("--reports", type=Path, help="reports/cnn, or reports/photos")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     args = parser.parse_args()
 
+    # The other sets of pictures, if one was chosen.
+    other = next((name for name in ("extra", "scenes", "photos") if getattr(args, name)), None)
+    folder = args.data
+    if other:
+        folder = args.extra_data if other == "extra" else PROJECT / "data" / other
+    # Photos can show you and your home. Git ignores their report folder.
+    args.reports = args.reports or PROJECT / "reports" / ("photos" if args.photos else "cnn")
+
     model, checkpoint = load_checkpoint(args.checkpoint)
-    if args.extra and args.stress:
-        parser.error("use --extra or --stress, not both")
-    dataset = ShapeDataset(args.extra_data if args.extra else args.data, args.split)
+    dataset = ShapeDataset(folder, args.split)
     if args.stress:
         dataset.images = stressed_images(dataset, args.data, args.split, args.stress)
     result = evaluate(model, dataset, args.threshold)
 
-    variant = "extra" if args.extra else args.stress
+    variant = other or args.stress
     name = f"{args.split}_{variant}" if variant else args.split
     right = result.image_count - len(result.mistakes)
     print(f"Checkpoint from epoch {checkpoint['result']['epoch']}, {name} images")
     print(f"CNN accuracy:    {result.accuracy:.1%} ({right} of {result.image_count})")
-    if not args.extra:
+    if not other:
         print_baseline(args.split, args.stress)
 
     print("\nRows = truth, columns = the CNN's guess")
@@ -96,9 +110,11 @@ def main() -> None:
             f"  mistake: {mistake.file} called {mistake.guess} ({mistake.confidence:.0%})"
         )
 
-    if args.extra:
+    if other:
         kinds = score_kinds(dataset, result)
-        print("\nRight replies per kind (unknown shapes should get \"I'm not sure\")")
+        # Photos are named after the place where you took them.
+        group = "place" if args.photos else "kind"
+        print(f"\nRight replies per {group} (unknown shapes should get \"I'm not sure\")")
         print(f"  {'':22}{'CNN':>7}{'OpenCV':>9}")
         for kind, values in kinds.items():
             note = "  never seen in training" if kind in HELD_OUT_KINDS else ""
@@ -114,7 +130,7 @@ def main() -> None:
         "answer_names": ANSWER_NAMES,
         **details,
     }
-    if args.extra:
+    if other:
         report["kinds"] = kinds
     (args.reports / f"{name}.json").write_text(json.dumps(report, indent=2) + "\n")
     plot_confusion_matrix(result.confusion, args.reports / f"{name}_confusion_matrix.png")

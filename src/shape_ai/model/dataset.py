@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 import torch
+from torch.nn import functional
 from torch.utils.data import Dataset
 
 from shape_ai.data.build import load_image
@@ -15,14 +16,18 @@ from shape_ai.data.preprocess import to_model_input
 class ShapeDataset(Dataset):
     """One split, read from <data_dir>/<split>/<label>/*.png.
 
-    Works for data/shapes, and for data/extra, which also has an "unknown" folder.
+    Works for data/shapes, and for data/extra, data/scenes and data/photos, which also
+    have an "unknown" folder.
 
     Everything is loaded into memory once, which is fine for a few thousand
     small images and makes each epoch fast.
     """
 
-    def __init__(self, data_dir: Path, split: str, augment: bool = False) -> None:
+    def __init__(
+        self, data_dir: Path, split: str, augment: bool = False, move: bool = False
+    ) -> None:
         self.augment = augment
+        self.move = move  # also shift, turn and zoom; for photos, of which we have few
         # Share of images that may get shadow and noise. Training raises it from 0 to 1.
         self.effect_share = 1.0
         self.paths: list[Path] = []
@@ -45,6 +50,8 @@ class ShapeDataset(Dataset):
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         image = self.images[index]
         if self.augment:
+            if self.move:
+                image = move_image(image)
             image = augment_image(image)
             if torch.rand(1) < self.effect_share:
                 image = add_shadow_and_noise(image)
@@ -67,6 +74,25 @@ def augment_image(image: torch.Tensor) -> torch.Tensor:
     contrast = 0.8 + 0.4 * torch.rand(1)  # 0.8 to 1.2
     brightness = -0.1 + 0.2 * torch.rand(1)  # -0.1 to 0.1
     return ((image - 0.5) * contrast + 0.5 + brightness).clamp(0, 1)
+
+
+def move_image(image: torch.Tensor) -> torch.Tensor:
+    """Turn, zoom and shift a photo a little, as if you had held the shape differently.
+
+    Both directions are zoomed by the same amount, so a square stays a square.
+    """
+    angle = 2 * math.pi * float(torch.rand(1))
+    zoom = 0.8 + 0.35 * float(torch.rand(1))  # 0.8 to 1.15 times as large
+    shift_x, shift_y = (0.2 * torch.rand(2) - 0.1).tolist()  # up to 5% of the picture
+    cos, sin = math.cos(angle) / zoom, math.sin(angle) / zoom
+    # This table says, for every new pixel, where in the old picture to look.
+    table = torch.tensor([[[cos, -sin, shift_x], [sin, cos, shift_y]]])
+    grid = functional.affine_grid(table, [1, *image.shape], align_corners=False)
+    # "border" repeats the edge color where the turned photo leaves an empty corner.
+    moved = functional.grid_sample(
+        image[None], grid, padding_mode="border", align_corners=False
+    )
+    return moved[0]
 
 
 def add_shadow_and_noise(image: torch.Tensor) -> torch.Tensor:

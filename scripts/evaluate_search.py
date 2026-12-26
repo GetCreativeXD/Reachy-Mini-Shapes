@@ -16,7 +16,9 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 
 from evaluate_cnn import stressed_images  # noqa: E402
+from shape_ai.data.build import load_image  # noqa: E402
 from shape_ai.data.config import ANSWER_NAMES  # noqa: E402
+from shape_ai.data.preprocess import to_model_input  # noqa: E402
 from shape_ai.model.checkpoint import load_checkpoint  # noqa: E402
 from shape_ai.model.dataset import ShapeDataset  # noqa: E402
 from shape_ai.model.predictor import DEFAULT_THRESHOLD, decide  # noqa: E402
@@ -27,6 +29,7 @@ from shape_ai.search.store import DEFAULT_ENGINE, ENGINES, EmbeddingStore  # noq
 COUNT = 5  # the plan asks for the five nearest examples
 SHAPES = PROJECT / "data" / "shapes"
 EXTRA = PROJECT / "data" / "extra"
+SCENES = PROJECT / "data" / "scenes"
 
 
 def main() -> None:
@@ -43,15 +46,17 @@ def main() -> None:
         raise SystemExit(str(error))
     # The same examples, but compared pixel by pixel. If the network's embedding were
     # no better than this, there would be no reason to use it.
-    stored_images = torch.cat([ShapeDataset(d, "train").images for d in (SHAPES, EXTRA)])
+    prepared = [to_model_input(load_image(PROJECT / e.path)) for e in store.examples]
+    stored_images = torch.from_numpy(np.stack(prepared))
     pixel_store = EmbeddingStore(pixels(stored_images), store.examples, "pixels", args.engine)
 
-    clean, extra = ShapeDataset(SHAPES, args.split), ShapeDataset(EXTRA, args.split)
+    clean, extra, scenes = (ShapeDataset(d, args.split) for d in (SHAPES, EXTRA, SCENES))
     image_sets = {
         "clean": (clean.images, clean.labels),
         "shadow": (stressed_images(clean, SHAPES, args.split, "shadow"), clean.labels),
         "noise": (stressed_images(clean, SHAPES, args.split, "noise"), clean.labels),
         "outlined and unknown": (extra.images, extra.labels),
+        "busy room": (scenes.images, scenes.labels),
     }
 
     report = {}

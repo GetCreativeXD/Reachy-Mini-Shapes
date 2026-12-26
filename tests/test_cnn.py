@@ -10,11 +10,16 @@ import torch
 from shape_ai.data.config import ANSWER_NAMES, CLASS_NAMES, DatasetConfig
 from shape_ai.data.generator import make_sample
 from shape_ai.model.checkpoint import load_checkpoint, save_checkpoint
-from shape_ai.model.dataset import ShapeDataset, add_shadow_and_noise, augment_image
+from shape_ai.model.dataset import (
+    ShapeDataset,
+    add_shadow_and_noise,
+    augment_image,
+    move_image,
+)
 from shape_ai.model.evaluation import evaluate
 from shape_ai.model.network import EMBEDDING_SIZE, ShapeCNN
 from shape_ai.model.predictor import ShapePredictor, decide
-from shape_ai.model.training import TrainingConfig, train
+from shape_ai.model.training import TrainingConfig, make_validation_set, train
 
 
 @pytest.fixture(scope="module")
@@ -70,6 +75,29 @@ def test_augmentation_never_changes_side_lengths():
         rows, columns = torch.nonzero(result[0] > 0.5, as_tuple=True)
         sides = {int(np.ptp(rows.numpy())) + 1, int(np.ptp(columns.numpy())) + 1}
         assert sides == {20, 40}
+
+
+def test_moving_a_photo_keeps_a_square_square():
+    image = torch.zeros(3, 96, 96)
+    image[:, 33:63, 33:63] = 1  # 30x30, so its area is 900
+    torch.manual_seed(0)
+    for _ in range(20):
+        rows, columns = torch.nonzero(move_image(image)[0] > 0.5, as_tuple=True)
+        points = torch.stack([rows, columns]).float()
+        # The spread around the middle is equal in every direction for a square.
+        spread = torch.linalg.eigvalsh(torch.cov(points)).sqrt()
+        assert spread[1] / spread[0] < 1.05
+        assert 0.8**2 * 900 * 0.9 < len(rows) < 1.15**2 * 900 * 1.1
+
+
+def test_training_uses_scenes_and_photos(tiny_data: Path, tmp_path: Path):
+    config = TrainingConfig(epochs=1, batch_size=16, photo_repeats=2)
+    train(
+        tiny_data, tiny_data, tmp_path / "model.pt", config, torch.device("cpu"),
+        scenes_dir=tiny_data, photos_dir=tiny_data,
+    )
+    # Clean, spoiled, extra and scenes, plus the photos twice; 32 pictures each.
+    assert len(make_validation_set(tiny_data, tiny_data, tiny_data, tiny_data, 2)) == 6 * 32
 
 
 def test_shadow_and_noise_change_the_image_but_stay_in_range():

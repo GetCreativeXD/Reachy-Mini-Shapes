@@ -26,6 +26,9 @@ class TrainingConfig:
     learning_rate: float = 0.003  # peak size of each adjustment
     warm_up_share: float = 0.4  # shadow and noise reach full use after 40% of the epochs
     weight_decay: float = 0.01  # gently pulls weights toward 0, against memorizing
+    # Show every webcam photo this often per epoch. There are thousands of drawn pictures
+    # and perhaps a hundred photos; shown once, the photos would hardly count.
+    photo_repeats: int = 5
 
 
 @dataclass(frozen=True)
@@ -56,14 +59,23 @@ def train(
     checkpoint_path: Path,
     config: TrainingConfig,
     device: torch.device,
+    scenes_dir: Path | None = None,
+    photos_dir: Path | None = None,
 ) -> list[EpochResult]:
-    """Train a new network and keep the version that does best on validation images."""
+    """Train a new network and keep the version that does best on validation images.
+
+    Scenes (drawn busy rooms) and photos (from your webcam) are optional.
+    """
     set_seed(config.seed)
-    train_parts = [
-        ShapeDataset(folder, "train", augment=True) for folder in (data_dir, extra_dir)
-    ]
+    drawn_dirs = [folder for folder in (data_dir, extra_dir, scenes_dir) if folder]
+    train_parts = [ShapeDataset(folder, "train", augment=True) for folder in drawn_dirs]
+    if photos_dir:
+        photos = ShapeDataset(photos_dir, "train", augment=True, move=True)
+        train_parts += [photos] * config.photo_repeats
     train_set = ConcatDataset(train_parts)
-    validation_set = make_validation_set(data_dir, extra_dir)
+    validation_set = make_validation_set(
+        data_dir, extra_dir, scenes_dir, photos_dir, config.photo_repeats
+    )
     # Shuffling matters: otherwise the first batches would hold only circles.
     train_loader = DataLoader(train_set, config.batch_size, shuffle=True)
     validation_loader = DataLoader(validation_set, batch_size=128)
@@ -80,10 +92,7 @@ def train(
         optimizer, max_lr=config.learning_rate, total_steps=config.epochs * len(train_loader)
     )
 
-    fingerprints = {
-        "shapes": dataset_fingerprint(data_dir),
-        "extra": dataset_fingerprint(extra_dir),
-    }
+    fingerprints = {folder.name: dataset_fingerprint(folder) for folder in drawn_dirs}
     history: list[EpochResult] = []
     best_loss = float("inf")
     for epoch in range(1, config.epochs + 1):
@@ -119,16 +128,26 @@ def train(
     return history
 
 
-def make_validation_set(data_dir: Path, extra_dir: Path) -> ConcatDataset:
-    """Clean images, the same ones with shadow and noise, and the extra shapes.
+def make_validation_set(
+    data_dir: Path,
+    extra_dir: Path,
+    scenes_dir: Path | None = None,
+    photos_dir: Path | None = None,
+    photo_repeats: int = 1,
+) -> ConcatDataset:
+    """Clean images, the same ones with shadow and noise, and the other sets.
 
     The effects are random but drawn only once, so every epoch is judged on exactly
     the same pictures.
     """
     clean = ShapeDataset(data_dir, "validation")
     spoiled = torch.stack([add_shadow_and_noise(image) for image in clean.images])
-    extra = ShapeDataset(extra_dir, "validation")
-    return ConcatDataset([clean, TensorDataset(spoiled, clean.labels), extra])
+    parts = [clean, TensorDataset(spoiled, clean.labels), ShapeDataset(extra_dir, "validation")]
+    if scenes_dir:
+        parts.append(ShapeDataset(scenes_dir, "validation"))
+    if photos_dir:
+        parts += [ShapeDataset(photos_dir, "validation")] * photo_repeats
+    return ConcatDataset(parts)
 
 
 def _train_one_epoch(

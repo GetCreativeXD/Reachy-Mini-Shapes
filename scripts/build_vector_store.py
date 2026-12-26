@@ -35,7 +35,10 @@ def main() -> None:
     examples: list[Example] = []
     # Only the training split: validation and test images must stay unseen, or the
     # search could "find" the very picture we are testing it with.
-    for folder in (PROJECT / "data" / "shapes", PROJECT / "data" / "extra"):
+    for name in ("shapes", "extra", "scenes", "photos"):
+        folder = PROJECT / "data" / name
+        if name == "photos" and not folder.is_dir():
+            continue  # photos are optional
         dataset = ShapeDataset(folder, "train")
         vectors.append(embed_batch(model, dataset.images))
         examples += [

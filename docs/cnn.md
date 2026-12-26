@@ -10,16 +10,20 @@ From the project folder, with the environment active (see the README):
 ```bash
 python scripts/generate_dataset.py          # only if data/shapes is missing
 python scripts/generate_extra_images.py     # only if data/extra is missing
-python scripts/train_cnn.py                 # took 7 minutes on a 4-core computer
+python scripts/generate_scenes.py           # only if data/scenes is missing; about a minute
+python scripts/train_cnn.py                 # took 12 minutes on a 4-core computer
 python scripts/evaluate_cnn.py --split validation                  # while you experiment
 python scripts/evaluate_cnn.py --split validation --stress shadow  # or noise
 python scripts/evaluate_cnn.py --split validation --extra          # outlined and unknown shapes
+python scripts/evaluate_cnn.py --split validation --scenes         # shapes in a busy room
 python scripts/evaluate_cnn.py              # the final test score
 python scripts/predict_cnn.py data/shapes/test/circle/circle_0340.png
-python -m pytest tests/test_cnn.py tests/test_extra.py             # checks
+python -m pytest tests/test_cnn.py tests/test_extra.py tests/test_scenes.py   # checks
 ```
 
-Training replaces `models/shape_cnn.pt`. Your numbers may differ slightly from the ones
+Training also uses your webcam photos, if you took any: see
+[webcam_photos.md](webcam_photos.md). It replaces `models/shape_cnn.pt`, so build the vector
+store again afterwards. Your numbers may differ slightly from the ones
 below, because another processor or graphics card rounds differently.
 
 The graphics card is used automatically if there is one. This was only tested on a normal
@@ -32,31 +36,37 @@ Unseen test images. The CNN's settings were final before these were scored.
 | Test images | CNN | OpenCV rules |
 | --- | --- | --- |
 | Clean (240) | **100%** | 100% |
-| Half in shadow (240) | **87.5%** | 68.3% |
-| Very strong noise (240) | **97.1%** | 65.8% |
+| Half in shadow (240) | **97.1%** | 68.3% |
+| Very strong noise (240) | **98.3%** | 65.8% |
 | Outlined circles, triangles, squares, rectangles (120) | 99% | 100% |
 | Unknown shapes, should get "I'm not sure" (390) | 98% | 97% |
+| Our shapes in a drawn busy room (240) | **96%** | 8% |
+| Unknown shapes, or none, in a drawn busy room (220) | 94% | 93% |
 
-In the last two rows, a reply counts as right only after the 80% confidence rule below.
+In the last four rows, a reply counts as right only after the 80% confidence rule below.
+**None of these are real photos.** The score on your webcam is still unknown.
 
-### Before and after
+### Three versions of the model
 
-The first model was trained on clean images only. Both were scored on the same validation
-images:
+The first was trained on clean images only. The second added shadow, noise, outlined and
+unknown shapes. The third, now in use, added drawn busy rooms. All were scored on the same
+validation images, except that the first was never scored on busy rooms:
 
-| Validation images | First model | Now |
-| --- | --- | --- |
-| Clean | 97.5% | 100% |
-| Half in shadow | 47.1% | 84.2% |
-| Very strong noise | 25.0% | 96.2% |
-| Edge partly covered (not trained) | 85.4% | 72.9% |
-| Second shape on top (not trained) | 60.0% | 27.1% |
-| Lines in the background (not trained) | 25.0% | 21.7% |
+| Validation images | First | Second | Now |
+| --- | --- | --- | --- |
+| Clean | 97.5% | 100% | 100% |
+| Half in shadow | 47.1% | 84.2% | 94.6% |
+| Very strong noise | 25.0% | 96.2% | 97.1% |
+| Drawn busy room, with unknown shapes | | 53.1% | 96.1% |
+| Lines in the background (not trained) | 25.0% | 21.7% | 81.7% |
+| Edge partly covered by a disc (not trained) | 85.4% | 72.9% | 90.4% |
+| Second shape on top (not trained) | 60.0% | 27.1% | 27.1% |
 
-The last three rows look worse, but the way it fails is better: it now often says "I'm not
-sure" where the first model named a wrong shape. With lines in the background, the first
-model always answered, and 75% of its answers were wrong. The new one was unsure about 200
-of 240, and the 40 answers it gave were all right.
+The lines and the disc are drawn by other code than the busy rooms, so the model learned
+something more general than our own drawing style.
+
+A second shape on top is still a weak spot. The model says "I'm not sure" to 171 of those
+240, but when it does name a shape, only 65% are right. It was 81% before.
 
 ### "I'm not sure"
 
@@ -71,19 +81,24 @@ whether it learned "none of my four shapes" or only memorized the nine:
 | --- | --- |
 | Heart, arrow, crescent | 100% |
 | Trapezoid | **70%** |
+| In a busy room: heart, crescent | 100% |
+| In a busy room: arrow | **73%** |
+| In a busy room: trapezoid | **67%** |
 
 A trapezoid looks a lot like a rectangle or a cut-off triangle, and 9 of 30 got a wrong,
-confident answer. So the idea carries over to new shapes, but not to every close look-alike.
+confident answer. An arrow is a rectangle with a triangle on it, and in a busy room the
+model sometimes sees only the rectangle. So the idea carries over to new shapes, but not to every close look-alike.
 We could add trapezoids to training, but then they could no longer serve as this check.
 
 ![Mistakes on the extra test images](../reports/cnn/test_extra_mistakes.png)
 
-### Shadow is still the weakest point
+### Mistakes in a busy room
 
-Circles cut by a sharp shadow edge are the most common mistake. It says "I'm not sure" for
-most of them, not a wrong shape. When it did name a shape in shadow, 98.9% were right.
+![Mistakes in a drawn busy room](../reports/cnn/test_scenes_mistakes.png)
 
-These are all drawn pictures. A real camera will bring effects that are not tested here.
+When it named a shape in a busy room, 94% were right. The wrong ones were nearly all unknown
+shapes, mostly arrows and trapezoids. Shapes with almost the same brightness as the
+background are hard too, because the model does not look at color.
 
 ## How it works
 
@@ -129,9 +144,9 @@ For every batch of 32 images:
    directions are the *gradients*.
 4. **Step:** move every weight a little that way. AdamW chooses how far.
 
-Going through all 2,050 training images once is an *epoch*. We do 40. After each one we
-measure 708 validation images and save the network if its validation loss is the lowest
-so far. That saved file is the *checkpoint*. The best one came from epoch 38.
+Going through all 4,950 training images once is an *epoch*. We do 40. After each one we
+measure 1,068 validation images and save the network if its validation loss is the lowest
+so far. That saved file is the *checkpoint*. The best one came from epoch 37.
 
 ### The training curves
 
@@ -140,7 +155,7 @@ so far. That saved file is the *checkpoint*. The best one came from epoch 38.
 If the training line kept improving while validation got worse, the network would be
 memorizing. That is *overfitting*. Here validation is even better than training. That is
 normal in this case: by the end, every training image may get shadow and noise, while many
-validation images are clean. The jumps in the middle are normal while the steps are large.
+validation images are clean.
 
 ### Training on shadow and noise (`dataset.py`)
 
@@ -194,6 +209,7 @@ difference. The last two trials were stopped early, so read these as a direction
 | File | What it does |
 | --- | --- |
 | `src/shape_ai/data/extra.py` | Draws the outlined and unknown shapes |
+| `src/shape_ai/data/scenes.py` | Draws shapes held up in a busy room |
 | `src/shape_ai/model/network.py` | The network |
 | `src/shape_ai/model/dataset.py` | Loads images and makes random variations for training |
 | `src/shape_ai/model/training.py` | Settings and the training loop |
@@ -209,6 +225,9 @@ difference. The last two trials were stopped early, so read these as a direction
   starting `2a26d3c1d8d0`. The clean test images are unchanged since the first model.
 - Extra images: seed 1042, 930 training, 228 validation and 510 test images, fingerprint
   starting `85b540881c9b`. See `docs/extra_preview.png`.
+- Busy rooms: seed 2042, 2,900 training, 360 validation and 460 test images, fingerprint
+  starting `af16e12c710b`. See `docs/scenes_preview.png`.
+- Webcam photos: none yet.
 - Settings: seed 42, 40 epochs, batch size 32, peak learning rate 0.003, weight decay 0.01.
 - PyTorch 2.16.0, on a processor. Choices were made on validation images. The test images
   were scored after the settings were final.
