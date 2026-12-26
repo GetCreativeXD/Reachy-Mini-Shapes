@@ -1,0 +1,57 @@
+# Reachy Mini Shape AI
+
+Recognize circles, triangles, squares and rectangles with a PyTorch model we train
+ourselves. Everything runs on a normal computer first; the Reachy Mini camera is
+added at the end.
+
+## Set up
+
+You need Python 3.12 or newer. Run these from this folder. If its path
+has spaces, put quotes around it: `cd "/path/to/Reachy Mini shapes"`.
+
+**Mac or Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/check_environment.py
+```
+
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python scripts/check_environment.py
+```
+
+The last line should say `Everything works.` "CUDA available: False" is fine: it
+means PyTorch will use the processor instead of an NVIDIA graphics card.
+
+Activate the environment again each time you open a new terminal.
+
+## Run the tests
+
+```bash
+python -m pytest
+```
+
+## Where to find things
+
+| Folder | What is inside |
+| --- | --- |
+| `src/shape_ai/sources/` | Where images come from: file, webcam, later the robot |
+| `src/shape_ai/data/` | Code that creates and loads the shape images |
+| `src/shape_ai/baseline/` | OpenCV rules, for comparison with the model |
+| `src/shape_ai/model/` | The PyTorch model, training and evaluation |
+| `scripts/` | Commands you run |
+| `tests/` | Automatic checks |
+| `docs/` | Explanations of what we built |
+| `Context files/` | The project plan and the instructions for each step |
+| `reports/` | Measured results |
+| `data/` | Generated images (not in git) |
+| `models/` | Trained model checkpoints (not in git) |
+
+Folders for vector search, speech and the robot are added when we reach those steps.
