@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import torch
 
-from shape_ai.data.config import CLASS_NAMES
+from shape_ai.data.config import ANSWER_NAMES, UNKNOWN_NAME
 
 from .dataset import ShapeDataset
 from .network import ShapeCNN
@@ -22,15 +22,17 @@ class Mistake:
 class Evaluation:
     image_count: int
     accuracy: float  # share correct when the network must always answer
-    confusion: list[list[int]]  # rows = truth, columns = guess, in CLASS_NAMES order
+    confusion: list[list[int]]  # rows = truth, columns = guess, in ANSWER_NAMES order
     recall: dict[str, float]  # of all real circles, how many were called circle?
     precision: dict[str, float]  # of everything called circle, how much really was?
     f1: dict[str, float]  # one number that is high only if both of those are high
     threshold: float
-    answered: int  # images at or above the confidence threshold
+    answered: int  # images where it named a shape instead of saying "not sure"
     answered_accuracy: float | None  # share correct among those
     mistakes: list[Mistake]
-    confidences: list[float]  # one per image, in the dataset's order
+    # One per image, in the dataset's order:
+    confidences: list[float]
+    replies: list[str | None]  # the final answer; None = "I'm not sure"
 
 
 @torch.no_grad()
@@ -40,7 +42,7 @@ def evaluate(model: ShapeCNN, dataset: ShapeDataset, threshold: float) -> Evalua
     confidence, guesses = probabilities.max(dim=1)
     correct = guesses == dataset.labels
 
-    size = len(CLASS_NAMES)
+    size = len(ANSWER_NAMES)
     confusion = torch.zeros(size, size, dtype=torch.int64)
     for truth, guess in zip(dataset.labels, guesses):
         confusion[truth, guess] += 1
@@ -50,7 +52,8 @@ def evaluate(model: ShapeCNN, dataset: ShapeDataset, threshold: float) -> Evalua
     precision = _divide(hits, confusion.sum(dim=0))
     f1 = _divide(2 * precision * recall, precision + recall)
 
-    answered = confidence >= threshold
+    # Same rule as decide() in predictor.py: "unknown" also means "I'm not sure".
+    answered = (confidence >= threshold) & (guesses != ANSWER_NAMES.index(UNKNOWN_NAME))
     return Evaluation(
         image_count=len(dataset),
         accuracy=float(correct.float().mean()),
@@ -64,11 +67,14 @@ def evaluate(model: ShapeCNN, dataset: ShapeDataset, threshold: float) -> Evalua
             float(correct[answered].float().mean()) if answered.any() else None
         ),
         confidences=confidence.tolist(),
+        replies=[
+            ANSWER_NAMES[guess] if sure else None for guess, sure in zip(guesses, answered)
+        ],
         mistakes=[
             Mistake(
-                file=f"{CLASS_NAMES[dataset.labels[i]]}/{dataset.paths[i].name}",
-                truth=CLASS_NAMES[dataset.labels[i]],
-                guess=CLASS_NAMES[guesses[i]],
+                file=f"{ANSWER_NAMES[dataset.labels[i]]}/{dataset.paths[i].name}",
+                truth=ANSWER_NAMES[dataset.labels[i]],
+                guess=ANSWER_NAMES[guesses[i]],
                 confidence=round(float(confidence[i]), 4),
             )
             for i in torch.nonzero(~correct).flatten().tolist()
@@ -82,4 +88,4 @@ def _divide(top: torch.Tensor, bottom: torch.Tensor) -> torch.Tensor:
 
 
 def _by_class(values: torch.Tensor) -> dict[str, float]:
-    return dict(zip(CLASS_NAMES, values.tolist()))
+    return dict(zip(ANSWER_NAMES, values.tolist()))

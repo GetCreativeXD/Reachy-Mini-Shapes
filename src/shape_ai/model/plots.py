@@ -10,7 +10,7 @@ from matplotlib import pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 import torch  # noqa: E402
 
-from shape_ai.data.config import CLASS_NAMES  # noqa: E402
+from shape_ai.data.config import ANSWER_NAMES  # noqa: E402
 
 from .training import EpochResult  # noqa: E402
 
@@ -55,7 +55,10 @@ def plot_training_curves(history: list[EpochResult], path: Path) -> None:
 
 def plot_confusion_matrix(confusion: list[list[int]], path: Path) -> None:
     """Rows are the truth, columns the guess. Perfect = only the diagonal is filled."""
-    figure, axis = plt.subplots(figsize=(5, 4.6))
+    # Leave out rows without images, such as "unknown" in the clean test set.
+    used = [i for i, row in enumerate(confusion) if sum(row)]
+    confusion = [confusion[i] for i in used]
+    figure, axis = plt.subplots(figsize=(6, 1 + 0.9 * len(used)))
     row_totals = [max(1, sum(row)) for row in confusion]
     shares = [[n / total for n in row] for row, total in zip(confusion, row_totals)]
     axis.imshow(shares, cmap=BLUES, vmin=0, vmax=1)
@@ -66,8 +69,8 @@ def plot_confusion_matrix(confusion: list[list[int]], path: Path) -> None:
                 column, row, str(count), ha="center", va="center",
                 color="white" if dark else TEXT, fontsize=13,
             )
-    axis.set_xticks(range(len(CLASS_NAMES)), CLASS_NAMES, color=TEXT)
-    axis.set_yticks(range(len(CLASS_NAMES)), CLASS_NAMES, color=TEXT)
+    axis.set_xticks(range(len(ANSWER_NAMES)), ANSWER_NAMES, color=TEXT)
+    axis.set_yticks(range(len(used)), [ANSWER_NAMES[i] for i in used], color=TEXT)
     axis.set_xlabel("what the CNN said", color=MUTED)
     axis.set_ylabel("what it really was", color=MUTED)
     axis.set_title("Number of images", color=TEXT, loc="left")

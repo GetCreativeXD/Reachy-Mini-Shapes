@@ -7,10 +7,10 @@ from PIL import Image
 import pytest
 import torch
 
-from shape_ai.data.config import CLASS_NAMES, DatasetConfig
+from shape_ai.data.config import ANSWER_NAMES, CLASS_NAMES, DatasetConfig
 from shape_ai.data.generator import make_sample
 from shape_ai.model.checkpoint import load_checkpoint, save_checkpoint
-from shape_ai.model.dataset import ShapeDataset, augment_image
+from shape_ai.model.dataset import ShapeDataset, add_shadow_and_noise, augment_image
 from shape_ai.model.evaluation import evaluate
 from shape_ai.model.network import EMBEDDING_SIZE, ShapeCNN
 from shape_ai.model.predictor import ShapePredictor, decide
@@ -31,14 +31,14 @@ def tiny_data(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_network_output_shapes():
-    model = ShapeCNN(len(CLASS_NAMES)).eval()
+    model = ShapeCNN(len(ANSWER_NAMES)).eval()
     images = torch.rand(2, 3, 96, 96)
-    assert model(images).shape == (2, 4)
+    assert model(images).shape == (2, 5)
     assert model.embed(images).shape == (2, EMBEDDING_SIZE)
 
 
 def test_every_weight_learns():
-    model = ShapeCNN(len(CLASS_NAMES))
+    model = ShapeCNN(len(ANSWER_NAMES))
     loss = torch.nn.functional.cross_entropy(model(torch.rand(4, 3, 96, 96)), torch.arange(4))
     loss.backward()
     for name, weights in model.named_parameters():
@@ -72,9 +72,18 @@ def test_augmentation_never_changes_side_lengths():
         assert sides == {20, 40}
 
 
+def test_shadow_and_noise_change_the_image_but_stay_in_range():
+    image = torch.full((3, 96, 96), 0.7)
+    torch.manual_seed(0)
+    results = [add_shadow_and_noise(image) for _ in range(30)]
+    assert all(r.shape == image.shape and r.min() >= 0 and r.max() <= 1 for r in results)
+    unchanged = sum(torch.equal(r, image) for r in results)
+    assert 0 < unchanged < 20  # about a quarter should stay clean
+
+
 def test_same_seed_gives_same_model(tiny_data: Path, tmp_path: Path):
     config = TrainingConfig(epochs=2, batch_size=8)
-    histories = [train(tiny_data, tmp_path / f"{run}.pt", config, torch.device("cpu")) for run in "ab"]
+    histories = [train(tiny_data, tiny_data, tmp_path / f"{run}.pt", config, torch.device("cpu")) for run in "ab"]
     assert histories[0] == histories[1]
     first, second = (load_checkpoint(tmp_path / f"{run}.pt")[0] for run in "ab")
     for a, b in zip(first.state_dict().values(), second.state_dict().values()):
@@ -82,7 +91,7 @@ def test_same_seed_gives_same_model(tiny_data: Path, tmp_path: Path):
 
 
 def test_checkpoint_gives_identical_predictions(tmp_path: Path):
-    model = ShapeCNN(len(CLASS_NAMES)).eval()
+    model = ShapeCNN(len(ANSWER_NAMES)).eval()
     save_checkpoint(tmp_path / "model.pt", model, {"epoch": 1}, {})
     loaded, details = load_checkpoint(tmp_path / "model.pt")
     images = torch.rand(2, 3, 96, 96)
@@ -91,30 +100,36 @@ def test_checkpoint_gives_identical_predictions(tmp_path: Path):
 
 
 def test_checkpoint_with_other_classes_is_refused(tmp_path: Path):
-    model = ShapeCNN(len(CLASS_NAMES))
+    model = ShapeCNN(len(ANSWER_NAMES))
     save_checkpoint(tmp_path / "model.pt", model, {}, {})
     changed = torch.load(tmp_path / "model.pt", weights_only=True)
-    changed["class_names"].reverse()
+    changed["answer_names"].reverse()
     torch.save(changed, tmp_path / "model.pt")
     with pytest.raises(ValueError, match="train again"):
         load_checkpoint(tmp_path / "model.pt")
 
 
 def test_not_sure_below_the_threshold():
-    unsure = decide(torch.tensor([0.1, 0.1, 0.45, 0.35]), threshold=0.8)
+    unsure = decide(torch.tensor([0.1, 0.1, 0.45, 0.30, 0.05]), threshold=0.8)
     assert unsure.label is None
     assert unsure.best_guess == "square"
     assert unsure.sentence() == "I'm not sure."
 
 
+def test_not_sure_when_unknown_is_most_likely():
+    unknown = decide(torch.tensor([0.01, 0.02, 0.01, 0.01, 0.95]), threshold=0.8)
+    assert unknown.label is None
+    assert unknown.sentence() == "I'm not sure."
+
+
 def test_answer_above_the_threshold():
-    sure = decide(torch.tensor([0.01, 0.92, 0.04, 0.03]), threshold=0.8)
+    sure = decide(torch.tensor([0.01, 0.92, 0.03, 0.03, 0.01]), threshold=0.8)
     assert sure.label == "triangle"
     assert sure.sentence() == "I see a triangle. I am 92% confident."
 
 
 def test_predictor_accepts_any_image_size(tmp_path: Path):
-    save_checkpoint(tmp_path / "model.pt", ShapeCNN(len(CLASS_NAMES)), {}, {})
+    save_checkpoint(tmp_path / "model.pt", ShapeCNN(len(ANSWER_NAMES)), {}, {})
     predictor = ShapePredictor(tmp_path / "model.pt")
     prediction = predictor.predict(np.zeros((480, 640, 3), dtype=np.uint8))
     assert sum(prediction.probabilities.values()) == pytest.approx(1, abs=1e-5)
@@ -122,7 +137,7 @@ def test_predictor_accepts_any_image_size(tmp_path: Path):
 
 def test_evaluation_counts_add_up(tiny_data: Path):
     dataset = ShapeDataset(tiny_data, "validation")
-    result = evaluate(ShapeCNN(len(CLASS_NAMES)), dataset, threshold=0.0)
+    result = evaluate(ShapeCNN(len(ANSWER_NAMES)), dataset, threshold=0.0)
     assert sum(map(sum, result.confusion)) == len(dataset) == result.answered
     right = sum(result.confusion[i][i] for i in range(4))
     assert result.accuracy == pytest.approx(right / len(dataset))

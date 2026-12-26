@@ -3,6 +3,8 @@
     python scripts/evaluate_cnn.py --split validation    while improving the model
     python scripts/evaluate_cnn.py --split validation --stress shadow
                                                          the same images, made harder
+    python scripts/evaluate_cnn.py --split validation --extra
+                                                         outlined and unknown shapes
     python scripts/evaluate_cnn.py                       the final test score
 
 Each test score you act on makes the test set a little less "unseen". Make
@@ -22,8 +24,10 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 
 from run_opencv_baseline import stress  # noqa: E402
+from shape_ai.baseline.opencv_shapes import classify_shape  # noqa: E402
 from shape_ai.data.build import load_image  # noqa: E402
-from shape_ai.data.config import CLASS_NAMES  # noqa: E402
+from shape_ai.data.config import ANSWER_NAMES, UNKNOWN_NAME  # noqa: E402
+from shape_ai.data.extra import HELD_OUT_KINDS, kind_of  # noqa: E402
 from shape_ai.data.preprocess import to_model_input  # noqa: E402
 from shape_ai.model.checkpoint import load_checkpoint  # noqa: E402
 from shape_ai.model.dataset import ShapeDataset  # noqa: E402
@@ -41,7 +45,11 @@ def main() -> None:
     parser.add_argument(
         "--stress", choices=STRESS_KINDS, help="make every picture harder first"
     )
+    parser.add_argument(
+        "--extra", action="store_true", help="use the outlined and unknown shapes instead"
+    )
     parser.add_argument("--data", type=Path, default=PROJECT / "data" / "shapes")
+    parser.add_argument("--extra-data", type=Path, default=PROJECT / "data" / "extra")
     parser.add_argument(
         "--checkpoint", type=Path, default=PROJECT / "models" / "shape_cnn.pt"
     )
@@ -50,27 +58,33 @@ def main() -> None:
     args = parser.parse_args()
 
     model, checkpoint = load_checkpoint(args.checkpoint)
-    dataset = ShapeDataset(args.data, args.split)
+    if args.extra and args.stress:
+        parser.error("use --extra or --stress, not both")
+    dataset = ShapeDataset(args.extra_data if args.extra else args.data, args.split)
     if args.stress:
         dataset.images = stressed_images(dataset, args.data, args.split, args.stress)
     result = evaluate(model, dataset, args.threshold)
 
-    name = f"{args.split}_{args.stress}" if args.stress else args.split
+    variant = "extra" if args.extra else args.stress
+    name = f"{args.split}_{variant}" if variant else args.split
     right = result.image_count - len(result.mistakes)
     print(f"Checkpoint from epoch {checkpoint['result']['epoch']}, {name} images")
     print(f"CNN accuracy:    {result.accuracy:.1%} ({right} of {result.image_count})")
-    print_baseline(args.split, args.stress)
+    if not args.extra:
+        print_baseline(args.split, args.stress)
 
     print("\nRows = truth, columns = the CNN's guess")
-    print(" " * 10 + "".join(f"{label:>11}" for label in CLASS_NAMES))
-    for label, row in zip(CLASS_NAMES, result.confusion):
-        print(f"{label:10}" + "".join(f"{count:11d}" for count in row))
+    print(" " * 10 + "".join(f"{label:>11}" for label in ANSWER_NAMES))
+    for label, row in zip(ANSWER_NAMES, result.confusion):
+        if sum(row):
+            print(f"{label:10}" + "".join(f"{count:11d}" for count in row))
     print()
-    for label in CLASS_NAMES:
-        print(
-            f"{label:10} precision {result.precision[label]:.3f}"
-            f"  recall {result.recall[label]:.3f}  F1 {result.f1[label]:.3f}"
-        )
+    for label, row in zip(ANSWER_NAMES, result.confusion):
+        if sum(row):
+            print(
+                f"{label:10} precision {result.precision[label]:.3f}"
+                f"  recall {result.recall[label]:.3f}  F1 {result.f1[label]:.3f}"
+            )
 
     unsure = result.image_count - result.answered
     print(f"\nWith the {args.threshold:.0%} confidence threshold:")
@@ -82,16 +96,26 @@ def main() -> None:
             f"  mistake: {mistake.file} called {mistake.guess} ({mistake.confidence:.0%})"
         )
 
+    if args.extra:
+        kinds = score_kinds(dataset, result)
+        print("\nRight replies per kind (unknown shapes should get \"I'm not sure\")")
+        print(f"  {'':22}{'CNN':>7}{'OpenCV':>9}")
+        for kind, values in kinds.items():
+            note = "  never seen in training" if kind in HELD_OUT_KINDS else ""
+            print(f"  {kind:22}{values['cnn']:7.0%}{values['opencv']:9.0%}{note}")
+
     args.reports.mkdir(parents=True, exist_ok=True)
     details = asdict(result)
-    del details["confidences"]  # hundreds of numbers nobody will read
+    del details["confidences"], details["replies"]  # hundreds of values nobody will read
     report = {
         "split": args.split,
         "stress": args.stress,
-        "dataset_fingerprint": checkpoint["dataset_fingerprint"],
-        "class_names": CLASS_NAMES,
+        "dataset_fingerprints": checkpoint["dataset_fingerprints"],
+        "answer_names": ANSWER_NAMES,
         **details,
     }
+    if args.extra:
+        report["kinds"] = kinds
     (args.reports / f"{name}.json").write_text(json.dumps(report, indent=2) + "\n")
     plot_confusion_matrix(result.confusion, args.reports / f"{name}_confusion_matrix.png")
     draw_examples(dataset, result, args.reports, name)
@@ -114,6 +138,24 @@ def stressed_images(
         seed, row = numbered[path]
         images.append(to_model_input(stress(load_image(path), kind, row, seed)))
     return torch.stack([torch.from_numpy(image) for image in images])
+
+
+def score_kinds(dataset: ShapeDataset, result: Evaluation) -> dict[str, dict[str, float]]:
+    """For each kind of extra image: how often do the CNN and the rules reply correctly?"""
+    right: dict[str, list[tuple[bool, bool]]] = {}
+    for path, label, reply in zip(dataset.paths, dataset.labels, result.replies):
+        truth = ANSWER_NAMES[label]
+        cnn = (reply or UNKNOWN_NAME) == truth
+        opencv = classify_shape(load_image(path)).label == truth
+        right.setdefault(kind_of(path), []).append((cnn, opencv))
+    return {
+        kind: {
+            "images": len(pairs),
+            "cnn": sum(cnn for cnn, _ in pairs) / len(pairs),
+            "opencv": sum(opencv for _, opencv in pairs) / len(pairs),
+        }
+        for kind, pairs in right.items()
+    }
 
 
 def draw_examples(
@@ -139,7 +181,7 @@ def draw_examples(
         plot_examples(
             [dataset.images[i] for i in hardest],
             [
-                f"{CLASS_NAMES[dataset.labels[i]]}\n({result.confidences[i]:.0%} sure)"
+                f"{ANSWER_NAMES[dataset.labels[i]]}\n({result.confidences[i]:.0%} sure)"
                 for i in hardest
             ],
             folder / f"{name}_correct_least_sure.png",

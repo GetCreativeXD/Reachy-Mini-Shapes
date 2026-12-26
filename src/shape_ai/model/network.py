@@ -3,7 +3,7 @@
 import torch
 from torch import nn
 
-EMBEDDING_SIZE = 64
+EMBEDDING_SIZE = 256
 
 # How bright red, green and blue look to a person. The three add up to 1.
 RED, GREEN, BLUE = 0.299, 0.587, 0.114
@@ -26,7 +26,7 @@ def remove_color(images: torch.Tensor) -> torch.Tensor:
     return (gray - average) / (spread + 0.05)  # 0.05: never divide by almost zero
 
 
-def conv_block(channels_in: int, channels_out: int) -> nn.Sequential:
+def conv_block(channels_in: int, channels_out: int, layers: int) -> nn.Sequential:
     """Look for small patterns, then halve the image size.
 
     Conv2d       slides 3x3 filters over the image. Training decides what each
@@ -36,17 +36,27 @@ def conv_block(channels_in: int, channels_out: int) -> nn.Sequential:
                  many layers would be no more powerful than one.
     MaxPool2d    keeps the strongest value in every 2x2 area. The image shrinks,
                  so the next block's 3x3 filters cover more of the picture.
+
+    `layers` is how often the first three are repeated before the pooling.
     """
-    return nn.Sequential(
-        nn.Conv2d(channels_in, channels_out, kernel_size=3, padding=1, bias=False),
-        nn.BatchNorm2d(channels_out),
-        nn.ReLU(),
-        nn.MaxPool2d(2),
-    )
+    parts: list[nn.Module] = []
+    for layer in range(layers):
+        parts += [
+            nn.Conv2d(
+                channels_in if layer == 0 else channels_out,
+                channels_out,
+                kernel_size=3,
+                padding=1,
+                bias=False,
+            ),
+            nn.BatchNorm2d(channels_out),
+            nn.ReLU(),
+        ]
+    return nn.Sequential(*parts, nn.MaxPool2d(2))
 
 
 class ShapeCNN(nn.Module):
-    """RGB image in, one score per class out.
+    """RGB image in, one score per answer out.
 
     Shapes of the data, for a batch of N images of 96x96 pixels:
 
@@ -55,34 +65,39 @@ class ShapeCNN(nn.Module):
         (N, 16, 48, 48)  after block 1: edges
         (N, 32, 24, 24)  after block 2: corners and curves
         (N, 64, 12, 12)  after block 3: parts of shapes
-        (N, 64, 6, 6)    after block 4: whole shapes
-        (N, 64)          the embedding: averaged over all positions
-        (N, 4)           one score ("logit") per class
+        (N, 128, 6, 6)   after block 4: whole shapes
+        (N, 256)         the embedding: the average and the maximum of each filter
+        (N, 5)           one score ("logit") per answer: four shapes and "unknown"
 
     The words on the right are the usual intuition for what the blocks learn,
     not something we told the network or measured.
     """
 
-    def __init__(self, class_count: int) -> None:
+    def __init__(self, answer_count: int) -> None:
         super().__init__()
         self.blocks = nn.Sequential(
-            conv_block(1, 16),
-            conv_block(16, 32),
-            conv_block(32, 64),
-            conv_block(64, EMBEDDING_SIZE),
+            conv_block(1, 16, layers=1),
+            conv_block(16, 32, layers=2),
+            conv_block(32, 64, layers=2),
+            conv_block(64, EMBEDDING_SIZE // 2, layers=2),
         )
         # Dropout hides a random 20% of the embedding during training, so the
         # network cannot lean on a single number. It is off during prediction.
         self.dropout = nn.Dropout(0.2)
-        self.classifier = nn.Linear(EMBEDDING_SIZE, class_count)
+        self.classifier = nn.Linear(EMBEDDING_SIZE, answer_count)
 
     def embed(self, images: torch.Tensor) -> torch.Tensor:
-        """Summarize each image as 64 numbers.
+        """Summarize each image as 256 numbers.
 
-        Averaging over all positions means it matters little where in the image
-        the shape is. A later stage can store these numbers for similarity search.
+        For each of the 128 filters we keep two facts: the average over all places
+        ("how much of this pattern is there?") and the maximum ("is it anywhere?").
+        The maximum helps with noise and shadow, which disturb the average. Where in
+        the image the shape is matters little to both.
+
+        A later stage can store these numbers for similarity search.
         """
-        return self.blocks(remove_color(images)).mean(dim=(2, 3))
+        found = self.blocks(remove_color(images))
+        return torch.cat([found.mean(dim=(2, 3)), found.amax(dim=(2, 3))], dim=1)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         """Return raw scores. Softmax turns them into probabilities; see predictor.py."""

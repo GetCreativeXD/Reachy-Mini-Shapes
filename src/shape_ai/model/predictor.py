@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from shape_ai.data.config import CLASS_NAMES
+from shape_ai.data.config import ANSWER_NAMES, UNKNOWN_NAME
 from shape_ai.data.preprocess import to_model_input
 
 from .checkpoint import load_checkpoint
@@ -18,7 +18,7 @@ DEFAULT_THRESHOLD = 0.80
 
 @dataclass(frozen=True)
 class Prediction:
-    """The network's answer. `label` is None when it is not confident enough."""
+    """The network's answer. `label` is None when the reply is "not sure"."""
 
     label: str | None
     best_guess: str
@@ -50,16 +50,20 @@ class ShapePredictor:
 
 
 def decide(probabilities: torch.Tensor, threshold: float) -> Prediction:
-    """Turn four probabilities into an answer, or into "not sure".
+    """Turn the five probabilities into an answer, or into "not sure".
+
+    There are two reasons to be unsure: "unknown" is the most likely answer, or no
+    answer is likely enough.
 
     Only the CNN's own probabilities are used. Similarity search, when it is
     added, may explain an answer but must never pick the class.
     """
     best = int(probabilities.argmax())
     confidence = float(probabilities[best])
+    name = ANSWER_NAMES[best]
     return Prediction(
-        label=CLASS_NAMES[best] if confidence >= threshold else None,
-        best_guess=CLASS_NAMES[best],
+        label=name if confidence >= threshold and name != UNKNOWN_NAME else None,
+        best_guess=name,
         confidence=confidence,
-        probabilities={n: float(p) for n, p in zip(CLASS_NAMES, probabilities)},
+        probabilities={n: float(p) for n, p in zip(ANSWER_NAMES, probabilities)},
     )

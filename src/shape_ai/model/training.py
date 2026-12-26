@@ -6,13 +6,13 @@ from pathlib import Path
 
 import torch
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import ConcatDataset, DataLoader, TensorDataset
 
-from shape_ai.data.config import CLASS_NAMES
+from shape_ai.data.config import ANSWER_NAMES
 from shape_ai.seed import set_seed
 
 from .checkpoint import save_checkpoint
-from .dataset import ShapeDataset, dataset_fingerprint
+from .dataset import ShapeDataset, add_shadow_and_noise, dataset_fingerprint
 from .network import ShapeCNN
 
 
@@ -23,7 +23,8 @@ class TrainingConfig:
     seed: int = 42
     epochs: int = 40  # one epoch = every training image seen once
     batch_size: int = 32  # images looked at before each adjustment
-    learning_rate: float = 0.002  # peak size of each adjustment
+    learning_rate: float = 0.003  # peak size of each adjustment
+    warm_up_share: float = 0.4  # shadow and noise reach full use after 40% of the epochs
     weight_decay: float = 0.01  # gently pulls weights toward 0, against memorizing
 
 
@@ -51,19 +52,23 @@ def pick_device() -> torch.device:
 
 def train(
     data_dir: Path,
+    extra_dir: Path,
     checkpoint_path: Path,
     config: TrainingConfig,
     device: torch.device,
 ) -> list[EpochResult]:
     """Train a new network and keep the version that does best on validation images."""
     set_seed(config.seed)
-    train_set = ShapeDataset(data_dir, "train", augment=True)
-    validation_set = ShapeDataset(data_dir, "validation")  # never augmented
+    train_parts = [
+        ShapeDataset(folder, "train", augment=True) for folder in (data_dir, extra_dir)
+    ]
+    train_set = ConcatDataset(train_parts)
+    validation_set = make_validation_set(data_dir, extra_dir)
     # Shuffling matters: otherwise the first batches would hold only circles.
     train_loader = DataLoader(train_set, config.batch_size, shuffle=True)
     validation_loader = DataLoader(validation_set, batch_size=128)
 
-    model = ShapeCNN(len(CLASS_NAMES)).to(device)
+    model = ShapeCNN(len(ANSWER_NAMES)).to(device)
     # Cross-entropy is small when the correct class gets a high probability and
     # grows quickly when the network is confident and wrong.
     loss_function = nn.CrossEntropyLoss()
@@ -75,10 +80,18 @@ def train(
         optimizer, max_lr=config.learning_rate, total_steps=config.epochs * len(train_loader)
     )
 
-    fingerprint = dataset_fingerprint(data_dir)
+    fingerprints = {
+        "shapes": dataset_fingerprint(data_dir),
+        "extra": dataset_fingerprint(extra_dir),
+    }
     history: list[EpochResult] = []
     best_loss = float("inf")
     for epoch in range(1, config.epochs + 1):
+        # Easy images first, then more and more shadow and noise, like a school course.
+        # Starting with the hardest images, the network learned nothing for a long time.
+        effect_share = min(1.0, (epoch - 1) / (config.warm_up_share * config.epochs))
+        for part in train_parts:
+            part.effect_share = effect_share
         train_loss, train_accuracy = _train_one_epoch(
             model, train_loader, loss_function, optimizer, scheduler
         )
@@ -95,7 +108,7 @@ def train(
         saved = validation_loss < best_loss
         if saved:
             best_loss = validation_loss
-            save_checkpoint(checkpoint_path, model, asdict(result), asdict(config), fingerprint)
+            save_checkpoint(checkpoint_path, model, asdict(result), asdict(config), fingerprints)
         print(
             f"epoch {epoch:3d}/{config.epochs}  "
             f"train loss {train_loss:.3f} acc {train_accuracy:6.1%}  "
@@ -104,6 +117,18 @@ def train(
             flush=True,
         )
     return history
+
+
+def make_validation_set(data_dir: Path, extra_dir: Path) -> ConcatDataset:
+    """Clean images, the same ones with shadow and noise, and the extra shapes.
+
+    The effects are random but drawn only once, so every epoch is judged on exactly
+    the same pictures.
+    """
+    clean = ShapeDataset(data_dir, "validation")
+    spoiled = torch.stack([add_shadow_and_noise(image) for image in clean.images])
+    extra = ShapeDataset(extra_dir, "validation")
+    return ConcatDataset([clean, TensorDataset(spoiled, clean.labels), extra])
 
 
 def _train_one_epoch(
