@@ -49,9 +49,12 @@ python -m pytest
 | Train the PyTorch model | `python scripts/train_cnn.py` | [docs/cnn.md](docs/cnn.md) |
 | Score the PyTorch model | `python scripts/evaluate_cnn.py` | [docs/cnn.md](docs/cnn.md) |
 | Name the shape in one image | `python scripts/predict_cnn.py photo.png` | [docs/cnn.md](docs/cnn.md) |
+| Store the examples for similarity search | `python scripts/build_vector_store.py` | [docs/vector_search.md](docs/vector_search.md) |
+| Name a shape and show similar examples | `python scripts/find_similar.py photo.png` | [docs/vector_search.md](docs/vector_search.md) |
+| Score the similarity search | `python scripts/evaluate_search.py` | [docs/vector_search.md](docs/vector_search.md) |
 
 Create both sets of images first. Scoring and predicting also need a trained model in
-`models/shape_cnn.pt`.
+`models/shape_cnn.pt`. Build the vector store again after training a new model.
 
 ## Where to find things
 
@@ -61,12 +64,13 @@ Create both sets of images first. Scoring and predicting also need a trained mod
 | `src/shape_ai/data/` | Code that creates and loads the shape images |
 | `src/shape_ai/baseline/` | OpenCV rules, for comparison with the model |
 | `src/shape_ai/model/` | The PyTorch model, training and evaluation |
+| `src/shape_ai/search/` | Finding similar stored images (vector search) |
 | `scripts/` | Commands you run |
 | `tests/` | Automatic checks |
 | `docs/` | Explanations of what we built |
 | `Context files/` | The project plan and the instructions for each step |
 | `reports/` | Measured results |
 | `data/` | Generated images (not in git) |
-| `models/` | Trained model checkpoints (not in git) |
+| `models/` | Trained model checkpoints and the vector store (not in git) |
 
-Folders for vector search, speech and the robot are added when we reach those steps.
+Folders for speech and the robot are added when we reach those steps.

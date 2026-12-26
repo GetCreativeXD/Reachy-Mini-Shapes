@@ -97,12 +97,12 @@ that turn this grid into five scores.
    gives a high number where it finds its pattern. Then pooling halves the image, so the
    next block sees a larger part of the shape.
 3. **Summary.** For each of 128 filters, keep the average ("how much of this is there?")
-   and the maximum ("is it anywhere?"). These 256 numbers are the *embedding*, which the
-   vector search step can reuse to find similar images.
+   and the maximum ("is it anywhere?"). These 256 numbers are the *embedding*, which
+   [vector search](vector_search.md) reuses to find similar images.
 4. **Dropout and a final layer.** One score per answer: four shapes and unknown.
 
 *Softmax* then turns the scores into probabilities that add up to 100%. The CNN alone picks
-the class. Vector search may later explain an answer, but never choose it.
+the class. Vector search may explain an answer, but never choose it.
 
 ### The loss
 
