@@ -42,6 +42,7 @@ python -m pytest
 
 | Part | Command | Explained in |
 | --- | --- | --- |
+| **Run the app** | `python scripts/run_app.py photo.png` | [docs/app.md](docs/app.md) |
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |
 | Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
@@ -60,6 +61,7 @@ Create both sets of images first. Scoring and predicting also need a trained mod
 
 | Folder | What is inside |
 | --- | --- |
+| `src/shape_ai/app/` | The app that joins all the parts |
 | `src/shape_ai/sources/` | Where images come from: file, webcam, later the robot |
 | `src/shape_ai/data/` | Code that creates and loads the shape images |
 | `src/shape_ai/baseline/` | OpenCV rules, for comparison with the model |
