@@ -1,0 +1,377 @@
+Project goal
+You will eventually be able to say:
+“What shape do you see?”
+
+The robot will:
+1. Capture an image with its camera.
+2. Detect the object.
+3. Classify its shape.
+4. Search a vector database for similar examples or explanations.
+5. Answer aloud.
+6. Optionally move its head or antennas to react.
+A good final response might be:
+“I see a red triangle. I am 92 percent confident.”
+
+Important design decision
+A vector database should not be the primary shape classifier.
+
+The normal pipeline should be:
+Camera image
+   ↓
+Computer vision / neural network
+   ↓
+Shape prediction and confidence
+   ↓
+Image embedding
+   ↓
+Vector database search
+   ↓
+Explanation, examples, or memory
+   ↓
+Speech response
+The machine-learning model recognizes the shape. The vector database stores examples and allows the robot to find visually similar objects.
+
+For example, the database could contain:
+Image	Label	Embedding
+triangle_001.jpg	triangle	[0.14, -0.22, ...]
+square_004.jpg	square	[0.51, 0.03, ...]
+circle_002.jpg	circle	[-0.18, 0.41, ...]
+Recommended development stages
+Stage 1: Control the camera
+First, make sure you can receive images from the robot.
+
+Use the Reachy Mini Python SDK:
+from reachy_mini import ReachyMini
+import cv2
+
+with ReachyMini(media_backend="default") as mini:
+    frame = mini.media.get_frame()
+
+    cv2.imshow("Reachy Mini Camera", frame)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+The SDK returns camera frames as NumPy arrays. Hugging Face
+
+Your first milestone is simply:
+- Display live camera video.
+- Save a still image.
+- Confirm image dimensions and color format.
+- Capture images at a fixed interval.
+Do not start with neural networks until camera access is reliable.
+Stage 2: Build a simple shape detector from scratch
+Before using PyTorch, create a traditional computer-vision version with OpenCV.
+
+For simple objects on a plain background:
+1. Convert the image to grayscale.
+2. Blur it slightly.
+3. Apply thresholding or edge detection.
+4. Find contours.
+5. Approximate each contour with a polygon.
+6. Count its corners.
+Basic rules:
+- 3 corners → triangle
+- 4 corners → square or rectangle
+- Many corners with a round contour → circle
+- 5 corners → pentagon
+- 6 corners → hexagon
+This teaches you:
+- Pixels
+- RGB and grayscale images
+- Thresholds
+- Edges
+- Contours
+- Bounding boxes
+- Polygon approximation
+- Image noise
+This version may work surprisingly well in controlled conditions.
+Stage 3: Create your own dataset
+Create a dataset using the Reachy Mini camera rather than downloading one immediately.
+
+Start with four classes:
+- Circle
+- Triangle
+- Square
+- Rectangle
+Capture approximately:
+- 300–500 images per class
+- Different rotations
+- Different distances
+- Different lighting
+- Different colors
+- Slightly different backgrounds
+- Partially imperfect positioning
+Organize it like this:
+data/
+  raw/
+    circle/
+    triangle/
+    square/
+    rectangle/
+  processed/
+  train/
+  validation/
+  test/
+You should keep the test images separate and never train on them.
+Stage 4: Train a PyTorch classifier
+Use PyTorch to train a small image-classification model.
+
+A simple first model could be:
+Input image
+   ↓
+Convolution
+   ↓
+ReLU
+   ↓
+Pooling
+   ↓
+Convolution
+   ↓
+ReLU
+   ↓
+Pooling
+   ↓
+Fully connected layers
+   ↓
+circle / triangle / square / rectangle
+Learn and record:
+- Training and validation loss
+- Accuracy
+- Confusion matrix
+- Overfitting
+- Data augmentation
+- Confidence scores
+Use augmentations such as:
+- Rotation
+- Cropping
+- Brightness changes
+- Small translations
+- Horizontal flips where appropriate
+For learning, I recommend building one small CNN yourself first. After that, compare it with transfer learning using a pretrained model.
+Stage 5: Generate image embeddings
+Once the classifier works, add embeddings.
+
+An embedding is a numerical representation of an image:
+Image → neural network → vector
+Images that look similar should have vectors that are close together.
+
+You have two reasonable options:
+Option A: Use your own PyTorch model
+Take the output from the layer before the final classification layer. That output becomes the image embedding.
+
+This teaches you how embeddings work internally.
+Option B: Use a pretrained Hugging Face model
+Later, use a pretrained vision model such as:
+- CLIP
+- ViT
+- ResNet
+- DINO-style vision encoders
+Hugging Face is especially useful for experimenting with pretrained models, but I would not begin there. First understand the smaller model you trained yourself.
+Stage 6: Add a vector database
+For a local project, start with FAISS or Chroma.
+
+I recommend:
+- FAISS for learning similarity search directly.
+- Chroma if you want metadata, documents, and a convenient local database.
+- Qdrant later if you want a more complete database service.
+Store:
+{
+    "embedding": image_embedding,
+    "shape": "triangle",
+    "color": "red",
+    "image_path": "data/raw/triangle/example_12.jpg",
+    "description": "A three-sided polygon"
+}
+The query process becomes:
+Current camera image
+   ↓
+Create embedding
+   ↓
+Search nearest stored embeddings
+   ↓
+Retrieve similar examples
+   ↓
+Use classifier plus database results
+Do not let the vector database blindly decide the answer. Use it as supporting evidence.
+
+For example:
+if classifier_confidence > 0.80:
+    answer = classifier_prediction
+else:
+    answer = most_common_shape_from_vector_search()
+Stage 7: Add color and object location
+After shape recognition works, add:
+- Color recognition
+- Object size
+- Object position in the frame
+- Multiple objects
+- Distance estimation, if possible
+The result could become:
+{
+    "shape": "triangle",
+    "color": "blue",
+    "confidence": 0.94,
+    "center_x": 320,
+    "center_y": 210,
+    "bounding_box": [180, 90, 280, 240]
+}
+This creates a strong foundation for later robot behaviors, such as turning toward an object.
+Stage 8: Add speech recognition
+The robot should eventually listen for commands such as:
+- “What shape do you see?”
+- “Look for a triangle.”
+- “Describe the object.”
+- “Remember this shape.”
+A practical architecture is:
+Microphone
+   ↓
+Speech-to-text
+   ↓
+Intent detection
+   ↓
+Vision system
+   ↓
+Answer generation
+   ↓
+Text-to-speech
+For speech-to-text, consider:
+- Whisper
+- faster-whisper
+- Hugging Face speech models
+For text-to-speech, consider:
+- Piper
+- Coqui TTS
+- pyttsx3
+- A hosted TTS service
+Start with typed commands first. Then add speech input after the vision pipeline is stable.
+Stage 9: Add spoken responses
+Initially, use fixed responses:
+response = f"I see a {shape}. My confidence is {confidence:.0%}."
+This is better than immediately using a large language model because it is:
+- Faster
+- Easier to debug
+- More predictable
+- Less expensive
+- Safer for robot control
+Later, an LLM can turn structured results into more natural speech.
+Stage 10: Add LangChain only where it helps
+LangChain is not necessary for image classification.
+
+It could become useful later for:
+- Connecting speech commands to tools
+- Searching the shape database
+- Maintaining conversation history
+- Calling robot-control functions
+- Creating a question-answering interface
+For example:
+User asks a question
+   ↓
+LLM identifies intent
+   ↓
+Calls vision tool
+   ↓
+Calls vector-search tool
+   ↓
+Formats response
+   ↓
+Robot speaks
+The LLM should never directly control motors with unrestricted text. Give it limited functions such as:
+describe_current_object()
+search_similar_shapes()
+move_head_left()
+move_head_right()
+speak(text)
+Suggested technology stack
+Function	Recommended tool
+Robot control	Reachy Mini Python SDK
+Camera frames	Reachy Mini SDK + NumPy
+Basic vision	OpenCV
+Machine learning	PyTorch
+Pretrained models	Hugging Face Transformers
+Embeddings	PyTorch model or CLIP
+Vector search	FAISS first, Chroma later
+Speech recognition	Whisper or faster-whisper
+Text-to-speech	Piper or pyttsx3
+Conversation orchestration	Plain Python first, LangChain later
+Data storage	JSON, SQLite, or Chroma metadata
+Experiment tracking	CSV files, TensorBoard, or MLflow later
+The Reachy Mini software also exposes a REST API and WebSocket support, which gives you another option for connecting a separate AI application to the robot. Hugging Face
+Recommended project structure
+reachy_shape_ai/
+│
+├── README.md
+├── requirements.txt
+├── config.py
+│
+├── robot/
+│   ├── camera.py
+│   ├── movement.py
+│   └── speech_output.py
+│
+├── vision/
+│   ├── opencv_shapes.py
+│   ├── dataset.py
+│   ├── model.py
+│   ├── train.py
+│   ├── predict.py
+│   └── embeddings.py
+│
+├── database/
+│   ├── build_index.py
+│   ├── search.py
+│   └── metadata.py
+│
+├── speech/
+│   ├── listen.py
+│   ├── transcribe.py
+│   └── commands.py
+│
+├── app/
+│   └── main.py
+│
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── test/
+│
+└── notebooks/
+    ├── camera_testing.ipynb
+    ├── dataset_exploration.ipynb
+    └── embedding_visualization.ipynb
+First version you should build
+Your first complete version should be deliberately small:
+Reachy Mini camera
+   ↓
+OpenCV frame
+   ↓
+PyTorch model
+   ↓
+Circle / triangle / square
+   ↓
+Printed result
+Then add components one at a time:
+Printed result
+   ↓
+Vector database
+   ↓
+Color recognition
+   ↓
+Robot speech
+   ↓
+Voice commands
+   ↓
+Robot movement
+Milestones
+1. Display a Reachy Mini camera frame.
+2. Save camera images.
+3. Detect shapes using OpenCV.
+4. Create a labeled dataset.
+5. Train a PyTorch classifier.
+6. Evaluate it with unseen test images.
+7. Generate image embeddings.
+8. Store and search embeddings with FAISS.
+9. Add color and confidence.
+10. Make the robot speak the result.
+11. Add speech recognition.
+12. Add natural-language commands with LangChain or a small tool-calling system.
+13. Make the robot move in response to recognized shapes.
+The key learning strategy is to build each layer yourself before using a larger framework. That way, PyTorch, Hugging Face, vector databases, and LangChain will make sense instead of becoming opaque pieces of a large system.
