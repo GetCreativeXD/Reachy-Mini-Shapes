@@ -45,8 +45,12 @@ python -m pytest
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
 | Score the OpenCV baseline | `python scripts/run_opencv_baseline.py` | [docs/opencv_baseline.md](docs/opencv_baseline.md) |
+| Train the PyTorch model | `python scripts/train_cnn.py` | [docs/cnn.md](docs/cnn.md) |
+| Score the PyTorch model | `python scripts/evaluate_cnn.py` | [docs/cnn.md](docs/cnn.md) |
+| Name the shape in one image | `python scripts/predict_cnn.py photo.png` | [docs/cnn.md](docs/cnn.md) |
 
-Create the images first, because the baseline needs them.
+Create the images first. Scoring and predicting also need a trained model in
+`models/shape_cnn.pt`.
 
 ## Where to find things
 
