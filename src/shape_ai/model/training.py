@@ -1,0 +1,147 @@
+"""The training loop: show images, measure the error, adjust the network, repeat."""
+
+from dataclasses import asdict, dataclass
+import os
+from pathlib import Path
+
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+
+from shape_ai.data.config import CLASS_NAMES
+from shape_ai.seed import set_seed
+
+from .checkpoint import save_checkpoint
+from .dataset import ShapeDataset, dataset_fingerprint
+from .network import ShapeCNN
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    """The settings you choose. The network's weights are what training chooses."""
+
+    seed: int = 42
+    epochs: int = 40  # one epoch = every training image seen once
+    batch_size: int = 32  # images looked at before each adjustment
+    learning_rate: float = 0.002  # peak size of each adjustment
+    weight_decay: float = 0.01  # gently pulls weights toward 0, against memorizing
+
+
+@dataclass(frozen=True)
+class EpochResult:
+    """What we record after each epoch; the training curves are drawn from these."""
+
+    epoch: int
+    train_loss: float
+    train_accuracy: float
+    validation_loss: float
+    validation_accuracy: float
+
+
+def pick_device() -> torch.device:
+    """Use a graphics card if there is one, otherwise the normal processor."""
+    if torch.cuda.is_available():  # NVIDIA
+        # NVIDIA cards need this setting to give repeatable results.
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():  # Apple
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def train(
+    data_dir: Path,
+    checkpoint_path: Path,
+    config: TrainingConfig,
+    device: torch.device,
+) -> list[EpochResult]:
+    """Train a new network and keep the version that does best on validation images."""
+    set_seed(config.seed)
+    train_set = ShapeDataset(data_dir, "train", augment=True)
+    validation_set = ShapeDataset(data_dir, "validation")  # never augmented
+    # Shuffling matters: otherwise the first batches would hold only circles.
+    train_loader = DataLoader(train_set, config.batch_size, shuffle=True)
+    validation_loader = DataLoader(validation_set, batch_size=128)
+
+    model = ShapeCNN(len(CLASS_NAMES)).to(device)
+    # Cross-entropy is small when the correct class gets a high probability and
+    # grows quickly when the network is confident and wrong.
+    loss_function = nn.CrossEntropyLoss()
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay
+    )
+    # Start with small steps, speed up, then slow down to settle.
+    scheduler = torch.optim.lr_scheduler.OneCycleLR(
+        optimizer, max_lr=config.learning_rate, total_steps=config.epochs * len(train_loader)
+    )
+
+    fingerprint = dataset_fingerprint(data_dir)
+    history: list[EpochResult] = []
+    best_loss = float("inf")
+    for epoch in range(1, config.epochs + 1):
+        train_loss, train_accuracy = _train_one_epoch(
+            model, train_loader, loss_function, optimizer, scheduler
+        )
+        validation_loss, validation_accuracy = _validate(
+            model, validation_loader, loss_function
+        )
+        result = EpochResult(
+            epoch, train_loss, train_accuracy, validation_loss, validation_accuracy
+        )
+        history.append(result)
+
+        # Save only when validation improves. If the network later starts to
+        # memorize the training images, we still have the better, earlier one.
+        saved = validation_loss < best_loss
+        if saved:
+            best_loss = validation_loss
+            save_checkpoint(checkpoint_path, model, asdict(result), asdict(config), fingerprint)
+        print(
+            f"epoch {epoch:3d}/{config.epochs}  "
+            f"train loss {train_loss:.3f} acc {train_accuracy:6.1%}  "
+            f"validation loss {validation_loss:.3f} acc {validation_accuracy:6.1%}"
+            f"{'  saved' if saved else ''}",
+            flush=True,
+        )
+    return history
+
+
+def _train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader,
+    loss_function: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    scheduler: torch.optim.lr_scheduler.LRScheduler,
+) -> tuple[float, float]:
+    model.train()  # BatchNorm and dropout behave differently in training and evaluation
+    loss_sum, correct, seen = 0.0, 0, 0
+    device = next(model.parameters()).device
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        optimizer.zero_grad()  # 1. forget the previous batch's gradients
+        scores = model(images)  # 2. forward: make a guess
+        loss = loss_function(scores, labels)  # 3. how wrong was it?
+        loss.backward()  # 4. backward: how did each weight contribute?
+        optimizer.step()  # 5. nudge every weight to reduce the loss
+        scheduler.step()  # 6. adjust the size of the next nudge
+
+        loss_sum += loss.item() * len(labels)
+        correct += int((scores.argmax(dim=1) == labels).sum())
+        seen += len(labels)
+    return loss_sum / seen, correct / seen
+
+
+@torch.no_grad()  # we only measure here, so no gradients are needed
+def _validate(
+    model: nn.Module, loader: DataLoader, loss_function: nn.Module
+) -> tuple[float, float]:
+    model.eval()
+    loss_sum, correct, seen = 0.0, 0, 0
+    device = next(model.parameters()).device
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        scores = model(images)
+        loss_sum += loss_function(scores, labels).item() * len(labels)
+        correct += int((scores.argmax(dim=1) == labels).sum())
+        seen += len(labels)
+    return loss_sum / seen, correct / seen
