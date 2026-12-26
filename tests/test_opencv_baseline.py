@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 import pytest
 
+from shape_ai.baseline.draw import annotate
 from shape_ai.baseline.evaluate import confusion_matrix, score
 from shape_ai.baseline.opencv_shapes import UNKNOWN, classify_shape
 
@@ -68,8 +69,27 @@ def test_graded_background():
     assert classify_shape(image).label == "square"
 
 
+def test_box_says_where_the_shape_is():
+    image = np.full((120, 160, 3), DARK, dtype=np.uint8)
+    cv2.rectangle(image, (20, 30), (69, 59), LIGHT, -1)  # 50 wide, 30 high
+    # The blur may move an edge by a pixel or two.
+    assert classify_shape(image).box == pytest.approx((20, 30, 50, 30), abs=2)
+
+
+def test_annotate_marks_a_copy_and_leaves_the_original_alone():
+    image = draw_polygon(box(50, 50))
+    original = image.copy()
+    picture = annotate(image, classify_shape(image))
+    assert (picture == (255, 0, 255)).all(axis=2).any()
+    assert np.array_equal(image, original)
+
+
 def test_blank_image_is_unknown():
-    assert classify_shape(np.full((120, 160, 3), 128, np.uint8)).label == UNKNOWN
+    blank = np.full((120, 160, 3), 128, np.uint8)
+    result = classify_shape(blank)
+    assert result.label == UNKNOWN
+    assert result.box is None
+    annotate(blank, result)  # must also work when nothing was found
 
 
 def test_noise_is_unknown():

@@ -58,6 +58,18 @@ class ShapeResult:
     circularity: float = 0.0
     contour: np.ndarray | None = None
 
+    @property
+    def box(self) -> tuple[int, int, int, int] | None:
+        """Where the region is: left, top, width, height in pixels.
+
+        This upright "bounding box" is the usual way to report a location. It
+        is None when no region was found. x grows rightwards and y downwards.
+        """
+        if self.contour is None:
+            return None
+        left, top, width, height = cv2.boundingRect(self.contour)
+        return left, top, width, height
+
 
 def estimate_background(image: np.ndarray) -> np.ndarray:
     """Guess what the picture would look like with the shape removed.
