@@ -1,23 +1,36 @@
 {
   "split": "test",
   "stress": null,
-  "dataset_fingerprint": "2a26d3c1d8d0a2022691775e894972b7b21e07913f69b5324c6178f1cb2fee66",
-  "class_names": [
+  "dataset_fingerprints": {
+    "shapes": "2a26d3c1d8d0a2022691775e894972b7b21e07913f69b5324c6178f1cb2fee66",
+    "extra": "85b540881c9b58daf809b300a41b72b408674a72c3feb17eba4dbee2f3b901b1"
+  },
+  "answer_names": [
     "circle",
     "triangle",
     "square",
-    "rectangle"
+    "rectangle",
+    "unknown"
   ],
   "image_count": 240,
-  "accuracy": 0.9833333492279053,
+  "accuracy": 1.0,
   "confusion": [
     [
       60,
       0,
       0,
+      0,
       0
     ],
     [
+      0,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
       0,
       60,
       0,
@@ -26,61 +39,41 @@
     [
       0,
       0,
+      0,
       60,
       0
     ],
     [
       0,
       0,
-      4,
-      56
+      0,
+      0,
+      0
     ]
   ],
   "recall": {
     "circle": 1.0,
     "triangle": 1.0,
     "square": 1.0,
-    "rectangle": 0.9333333373069763
+    "rectangle": 1.0,
+    "unknown": 0.0
   },
   "precision": {
     "circle": 1.0,
     "triangle": 1.0,
-    "square": 0.9375,
-    "rectangle": 1.0
+    "square": 1.0,
+    "rectangle": 1.0,
+    "unknown": 0.0
   },
   "f1": {
     "circle": 1.0,
     "triangle": 1.0,
-    "square": 0.9677419066429138,
-    "rectangle": 0.9655172228813171
+    "square": 1.0,
+    "rectangle": 1.0,
+    "unknown": 0.0
   },
   "threshold": 0.8,
-  "answered": 213,
+  "answered": 240,
   "answered_accuracy": 1.0,
-  "mistakes": [
-    {
-      "file": "rectangle/rectangle_0340.png",
-      "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.6092
-    },
-    {
-      "file": "rectangle/rectangle_0344.png",
-      "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.5518
-    },
-    {
-      "file": "rectangle/rectangle_0375.png",
-      "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.6092
-    },
-    {
-      "file": "rectangle/rectangle_0393.png",
-      "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.6245
-    }
-  ]
+  "mistakes": []
 }

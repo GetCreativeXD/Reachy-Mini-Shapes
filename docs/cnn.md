@@ -8,12 +8,15 @@ triangle, square or rectangle. This covers steps 04 and 05 of the plan.
 From the project folder, with the environment active (see the README):
 
 ```bash
-python scripts/generate_dataset.py                 # only if data/shapes is missing
-python scripts/train_cnn.py                        # took 2 minutes on a 4-core computer
-python scripts/evaluate_cnn.py --split validation  # while you experiment
-python scripts/evaluate_cnn.py                     # the final test score
+python scripts/generate_dataset.py          # only if data/shapes is missing
+python scripts/generate_extra_images.py     # only if data/extra is missing
+python scripts/train_cnn.py                 # took 7 minutes on a 4-core computer
+python scripts/evaluate_cnn.py --split validation                  # while you experiment
+python scripts/evaluate_cnn.py --split validation --stress shadow  # or noise
+python scripts/evaluate_cnn.py --split validation --extra          # outlined and unknown shapes
+python scripts/evaluate_cnn.py              # the final test score
 python scripts/predict_cnn.py data/shapes/test/circle/circle_0340.png
-python -m pytest tests/test_cnn.py                 # checks, about 10 seconds
+python -m pytest tests/test_cnn.py tests/test_extra.py             # checks
 ```
 
 Training replaces `models/shape_cnn.pt`. Your numbers may differ slightly from the ones
@@ -24,66 +27,79 @@ processor. If a Mac's graphics chip gives an error, add `--device cpu`.
 
 ## Results
 
-| Images | CNN | OpenCV rules |
+Unseen test images. The CNN's settings were final before these were scored.
+
+| Test images | CNN | OpenCV rules |
 | --- | --- | --- |
-| **Test, 240 unseen images** | **98.3%** | **100%** |
-| Validation, clean | 97.5% | 100% |
-| Validation, edge partly covered | 85.4% | 49.6% |
-| Validation, second shape on top | 60.0% | 13.8% |
-| Validation, half in shadow | 47.1% | 70.0% |
-| Validation, very strong noise | 25.0% | 60.4% |
-| Validation, lines in the background | 25.0% | 0.0% |
+| Clean (240) | **100%** | 100% |
+| Half in shadow (240) | **87.5%** | 68.3% |
+| Very strong noise (240) | **97.1%** | 65.8% |
+| Outlined circles, triangles, squares, rectangles (120) | 99% | 100% |
+| Unknown shapes, should get "I'm not sure" (390) | 98% | 97% |
 
-With four classes, guessing gives 25%.
+In the last two rows, a reply counts as right only after the 80% confidence rule below.
 
-![Confusion matrix](../reports/cnn/test_confusion_matrix.png)
+### Before and after
 
-**All four test mistakes are rectangles called squares.** Their long side is only 1.40 to
-1.57 times the short side, close to the smallest ratio in the dataset (1.4):
+The first model was trained on clean images only. Both were scored on the same validation
+images:
 
-![Test mistakes](../reports/cnn/test_mistakes.png)
+| Validation images | First model | Now |
+| --- | --- | --- |
+| Clean | 97.5% | 100% |
+| Half in shadow | 47.1% | 84.2% |
+| Very strong noise | 25.0% | 96.2% |
+| Edge partly covered (not trained) | 85.4% | 72.9% |
+| Second shape on top (not trained) | 60.0% | 27.1% |
+| Lines in the background (not trained) | 25.0% | 21.7% |
 
-**The OpenCV rules win on clean images.** These images are what the rules were written
-for: one plain shape on a plain background. The CNN is much better when part of the shape is
-hidden, and worse with shadow and noise. It never saw any of those effects in training,
-and the rules were not tuned for them either.
+The last three rows look worse, but the way it fails is better: it now often says "I'm not
+sure" where the first model named a wrong shape. With lines in the background, the first
+model always answered, and 75% of its answers were wrong. The new one was unsure about 200
+of 240, and the 40 answers it gave were all right.
 
 ### "I'm not sure"
 
-Below 80% confidence the answer is "I'm not sure". On the test images it answered 213
-times, all correct, and was unsure 27 times. The 80% is a starting guess, not a proven
-best value. Try `--threshold 0.6`, on validation images.
+The model has a fifth answer, *unknown*. The reply is "I'm not sure" when unknown is the
+most likely answer, or when no answer reaches 80%. The 80% is still a starting guess.
 
-**The threshold does not protect against things the network never learned.** I drew 40
-pictures of each of these:
+It trained on nine kinds of unknown pictures: pentagon, hexagon, star, cross, half circle,
+L-shape, ellipse, blob and empty. **Four more kinds were kept out of training**, to see
+whether it learned "none of my four shapes" or only memorized the nine:
 
-| Picture | Answers |
+| Never seen in training | "I'm not sure" |
 | --- | --- |
-| Blank | "I'm not sure" 40 times |
-| Hexagon | "I'm not sure" 32 times, square 8 times |
-| Pentagon | square 40 times |
-| Star | triangle 40 times |
-| Only noise | triangle 40 times |
-| Square drawn as an outline, not filled | triangle 40 times |
+| Heart, arrow, crescent | 100% |
+| Trapezoid | **70%** |
 
-The four probabilities always add up to 100%, so "none of these" is not an answer it can
-give. High confidence means "most like this one of the four", not "certainly right". This
-must be solved before the robot looks at a real room.
+A trapezoid looks a lot like a rectangle or a cut-off triangle, and 9 of 30 got a wrong,
+confident answer. So the idea carries over to new shapes, but not to every close look-alike.
+We could add trapezoids to training, but then they could no longer serve as this check.
+
+![Mistakes on the extra test images](../reports/cnn/test_extra_mistakes.png)
+
+### Shadow is still the weakest point
+
+Circles cut by a sharp shadow edge are the most common mistake. It says "I'm not sure" for
+most of them, not a wrong shape. When it did name a shape in shadow, 98.9% were right.
+
+These are all drawn pictures. A real camera will bring effects that are not tested here.
 
 ## How it works
 
 ### The model (`network.py`)
 
-An image is a grid of numbers. The network has 60,660 adjustable numbers, called weights,
-that turn this grid into four scores.
+An image is a grid of numbers. The network has 292,661 adjustable numbers, called weights,
+that turn this grid into five scores.
 
 1. **Remove color.** Make the image gray and give every image the same contrast.
 2. **Four convolution blocks.** Each slides small 3x3 filters over the image. A filter
    gives a high number where it finds its pattern. Then pooling halves the image, so the
    next block sees a larger part of the shape.
-3. **Average.** 64 numbers remain. This summary is the *embedding*, which the vector
-   search step can reuse to find similar images.
-4. **Dropout and a final layer.** One score per class.
+3. **Summary.** For each of 128 filters, keep the average ("how much of this is there?")
+   and the maximum ("is it anywhere?"). These 256 numbers are the *embedding*, which the
+   vector search step can reuse to find similar images.
+4. **Dropout and a final layer.** One score per answer: four shapes and unknown.
 
 *Softmax* then turns the scores into probabilities that add up to 100%. The CNN alone picks
 the class. Vector search may later explain an answer, but never choose it.
@@ -97,10 +113,10 @@ probability given to the correct class:
 | --- | --- |
 | 99% | 0.01 |
 | 50% | 0.69 |
-| 25% (guessing) | 1.39 |
+| 20% (guessing) | 1.61 |
 | 1% | 4.61 |
 
-Being confident and wrong costs the most. If the loss stays near 1.39, the network has
+Being confident and wrong costs the most. If the loss stays near 1.61, the network has
 learned nothing.
 
 ### The training loop (`training.py`)
@@ -113,8 +129,8 @@ For every batch of 32 images:
    directions are the *gradients*.
 4. **Step:** move every weight a little that way. AdamW chooses how far.
 
-Going through all 1,120 training images once is an *epoch*. We do 40. After each one we
-measure the 240 validation images and save the network if its validation loss is the lowest
+Going through all 2,050 training images once is an *epoch*. We do 40. After each one we
+measure 708 validation images and save the network if its validation loss is the lowest
 so far. That saved file is the *checkpoint*. The best one came from epoch 38.
 
 ### The training curves
@@ -122,8 +138,20 @@ so far. That saved file is the *checkpoint*. The best one came from epoch 38.
 ![Training curves](../reports/cnn/training_curves.png)
 
 If the training line kept improving while validation got worse, the network would be
-memorizing. That is *overfitting*. Here the two lines end together, so there is no sign of
-it. The jumps in the middle are normal while the steps are still large.
+memorizing. That is *overfitting*. Here validation is even better than training. That is
+normal in this case: by the end, every training image may get shadow and noise, while many
+validation images are clean. The jumps in the middle are normal while the steps are large.
+
+### Training on shadow and noise (`dataset.py`)
+
+Each time an image is shown, it may get a random shadow (half of the time) and random noise
+(half of the time). The network never sees the same spoiled picture twice, so it cannot
+memorize the spoiling. This is called *augmentation*. The shadow and noise tests use
+separate code, so they are not copies of the training effects.
+
+Showing the hardest images from the start did not work: after 5 epochs it was still
+guessing. So training begins with clean images and adds shadow and noise little by little
+during the first 40% of the epochs. This is called *curriculum learning*.
 
 ## What went wrong first
 
@@ -145,10 +173,27 @@ the table as a direction, not as exact scores.
 One cost: a shape as bright as its background, such as some reds on some greens, nearly
 disappears in gray. Our dataset always has a brightness difference. A real room may not.
 
+## What went wrong second
+
+With shadows, noise and unknown shapes, the small first network was not enough. All of
+these were trained on the same images and scored on validation images:
+
+| Network | Epochs | Clean | Shadow | Noise |
+| --- | --- | --- | --- | --- |
+| The first design | 45 | 90% | 69% | 67% |
+| Twice as many filters at the end | 45 | 94% | 68% | 68% |
+| Two convolutions per block, average only | 15 | 87% | 80% | 67% |
+| The same, average **and maximum** | 15 | 100% | 82% | 95% |
+
+Even its *training* accuracy stopped near 75%. That is *underfitting*: the network is too
+simple for the job, and more epochs do not help. Adding the maximum made the biggest
+difference. The last two trials were stopped early, so read these as a direction.
+
 ## Files
 
 | File | What it does |
 | --- | --- |
+| `src/shape_ai/data/extra.py` | Draws the outlined and unknown shapes |
 | `src/shape_ai/model/network.py` | The network |
 | `src/shape_ai/model/dataset.py` | Loads images and makes random variations for training |
 | `src/shape_ai/model/training.py` | Settings and the training loop |
@@ -156,19 +201,23 @@ disappears in gray. Our dataset always has a brightness difference. A real room 
 | `src/shape_ai/model/evaluation.py` | Accuracy, precision, recall, F1, confusion matrix |
 | `src/shape_ai/model/plots.py` | Draws the pictures in `reports/cnn/` |
 | `src/shape_ai/model/predictor.py` | Classifies one image, or says "I'm not sure" |
-| `scripts/*_cnn.py` | The commands above |
+| `scripts/*_cnn.py`, `scripts/generate_extra_images.py` | The commands above |
 
 ## Experiment record
 
 - Dataset: seed 42, 280 training, 60 validation and 60 test images per class, fingerprint
-  starting `2a26d3c1d8d0`.
-- Settings: seed 42, 40 epochs, batch size 32, peak learning rate 0.002, weight decay 0.01.
+  starting `2a26d3c1d8d0`. The clean test images are unchanged since the first model.
+- Extra images: seed 1042, 930 training, 228 validation and 510 test images, fingerprint
+  starting `85b540881c9b`. See `docs/extra_preview.png`.
+- Settings: seed 42, 40 epochs, batch size 32, peak learning rate 0.003, weight decay 0.01.
 - PyTorch 2.16.0, on a processor. Choices were made on validation images. The test images
   were scored after the settings were final.
 - All numbers are in `reports/cnn/*.json`.
 
 ## Try it yourself
 
+- In `extra.py`, move `"trapezoid"` to `TRAINED_KINDS`, generate the images into a new folder
+  and train with `--extra-data`. Do the look-alikes improve?
 - Change `epochs` to 10 in `training.py`, train, and look at the curves.
-- In `network.py`, replace `remove_color(images)` with `images`, and `conv_block(1, 16)`
-  with `conv_block(3, 16)`. It should get stuck near 25%.
+- In `network.py`, replace `remove_color(images)` with `images`, and `conv_block(1, 16, layers=1)`
+  with `conv_block(3, 16, layers=1)`. Does it still learn? The first model did not.

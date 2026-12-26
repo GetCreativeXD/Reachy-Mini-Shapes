@@ -1,0 +1,555 @@
+{
+  "split": "test",
+  "stress": "noise",
+  "images": 240,
+  "accuracy": 0.6583333333333333,
+  "unknown": 82,
+  "per_class": {
+    "circle": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666
+    },
+    "triangle": {
+      "precision": 1.0,
+      "recall": 0.4666666666666667
+    },
+    "square": {
+      "precision": 1.0,
+      "recall": 0.6833333333333333
+    },
+    "rectangle": {
+      "precision": 1.0,
+      "recall": 0.5666666666666667
+    }
+  },
+  "class_names": [
+    "circle",
+    "triangle",
+    "square",
+    "rectangle"
+  ],
+  "confusion_matrix": [
+    [
+      55,
+      0,
+      0,
+      0,
+      5
+    ],
+    [
+      0,
+      28,
+      0,
+      0,
+      32
+    ],
+    [
+      0,
+      0,
+      41,
+      0,
+      19
+    ],
+    [
+      0,
+      0,
+      0,
+      34,
+      26
+    ]
+  ],
+  "mistakes": [
+    {
+      "path": "test/circle/circle_0341.png",
+      "true": "circle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/circle/circle_0380.png",
+      "true": "circle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/circle/circle_0384.png",
+      "true": "circle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/circle/circle_0392.png",
+      "true": "circle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/circle/circle_0399.png",
+      "true": "circle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0341.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0342.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0343.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0345.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0347.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0348.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0349.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0352.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0354.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0355.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0356.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0359.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0360.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0361.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0363.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0364.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0366.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0367.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0370.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0371.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0374.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0380.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0384.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0386.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0388.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0389.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0390.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0391.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0392.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0393.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0397.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/triangle/triangle_0398.png",
+      "true": "triangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0340.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0345.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0346.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0347.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0349.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0365.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0367.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0370.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0374.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0379.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0380.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0382.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0385.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0386.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0387.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0388.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0389.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0397.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/square/square_0399.png",
+      "true": "square",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0340.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0348.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0350.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0357.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0358.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0359.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0360.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0364.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0365.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0366.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "5 corners fit none of the four shapes"
+    },
+    {
+      "path": "test/rectangle/rectangle_0368.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0369.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0372.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0375.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0376.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0378.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0379.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0381.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0383.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0384.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0385.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0387.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0389.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0392.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0393.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "the outline has dents"
+    },
+    {
+      "path": "test/rectangle/rectangle_0394.png",
+      "true": "rectangle",
+      "answer": "unknown",
+      "reason": "5 corners fit none of the four shapes"
+    }
+  ]
+}

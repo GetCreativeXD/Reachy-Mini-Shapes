@@ -1,0 +1,122 @@
+{
+  "split": "test",
+  "stress": "noise",
+  "dataset_fingerprints": {
+    "shapes": "2a26d3c1d8d0a2022691775e894972b7b21e07913f69b5324c6178f1cb2fee66",
+    "extra": "85b540881c9b58daf809b300a41b72b408674a72c3feb17eba4dbee2f3b901b1"
+  },
+  "answer_names": [
+    "circle",
+    "triangle",
+    "square",
+    "rectangle",
+    "unknown"
+  ],
+  "image_count": 240,
+  "accuracy": 0.9708333611488342,
+  "confusion": [
+    [
+      60,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      57,
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      0,
+      58,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      58,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "recall": {
+    "circle": 1.0,
+    "triangle": 0.949999988079071,
+    "square": 0.9666666388511658,
+    "rectangle": 0.9666666388511658,
+    "unknown": 0.0
+  },
+  "precision": {
+    "circle": 1.0,
+    "triangle": 1.0,
+    "square": 1.0,
+    "rectangle": 1.0,
+    "unknown": 0.0
+  },
+  "f1": {
+    "circle": 1.0,
+    "triangle": 0.9743589162826538,
+    "square": 0.9830508232116699,
+    "rectangle": 0.9830508232116699,
+    "unknown": 0.0
+  },
+  "threshold": 0.8,
+  "answered": 224,
+  "answered_accuracy": 1.0,
+  "mistakes": [
+    {
+      "file": "triangle/triangle_0362.png",
+      "truth": "triangle",
+      "guess": "unknown",
+      "confidence": 0.633
+    },
+    {
+      "file": "triangle/triangle_0383.png",
+      "truth": "triangle",
+      "guess": "unknown",
+      "confidence": 0.6832
+    },
+    {
+      "file": "triangle/triangle_0391.png",
+      "truth": "triangle",
+      "guess": "unknown",
+      "confidence": 0.7466
+    },
+    {
+      "file": "square/square_0355.png",
+      "truth": "square",
+      "guess": "unknown",
+      "confidence": 0.4678
+    },
+    {
+      "file": "square/square_0369.png",
+      "truth": "square",
+      "guess": "unknown",
+      "confidence": 0.507
+    },
+    {
+      "file": "rectangle/rectangle_0359.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.8539
+    },
+    {
+      "file": "rectangle/rectangle_0376.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.8793
+    }
+  ]
+}
