@@ -94,7 +94,7 @@ class ShapeCNN(nn.Module):
         The maximum helps with noise and shadow, which disturb the average. Where in
         the image the shape is matters little to both.
 
-        A later stage can store these numbers for similarity search.
+        src/shape_ai/search/ stores these numbers to find similar images.
         """
         found = self.blocks(remove_color(images))
         return torch.cat([found.mean(dim=(2, 3)), found.amax(dim=(2, 3))], dim=1)

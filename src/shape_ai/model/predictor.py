@@ -55,8 +55,8 @@ def decide(probabilities: torch.Tensor, threshold: float) -> Prediction:
     There are two reasons to be unsure: "unknown" is the most likely answer, or no
     answer is likely enough.
 
-    Only the CNN's own probabilities are used. Similarity search, when it is
-    added, may explain an answer but must never pick the class.
+    Only the CNN's own probabilities are used. Similarity search (shape_ai.search)
+    may explain an answer but must never pick the class.
     """
     best = int(probabilities.argmax())
     confidence = float(probabilities[best])

@@ -7,6 +7,9 @@ torch==2.16.0
 torchvision==0.29.2
 scikit-learn==1.10.0      # metrics such as the confusion matrix
 
+# Vector search: finds stored images with similar embeddings
+faiss-cpu==1.16.1
+
 # Images and numbers
 numpy==2.5.5
 opencv-python==5.1.0.95

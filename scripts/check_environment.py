@@ -19,6 +19,7 @@ PACKAGES = {
     "opencv-python": "cv2",
     "numpy": "numpy",
     "pillow": "PIL",
+    "faiss-cpu": "faiss",
     "scikit-learn": "sklearn",
     "matplotlib": "matplotlib",
     "tqdm": "tqdm",

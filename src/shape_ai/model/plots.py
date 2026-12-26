@@ -79,9 +79,11 @@ def plot_confusion_matrix(confusion: list[list[int]], path: Path) -> None:
     _save(figure, path)
 
 
-def plot_examples(images: list[torch.Tensor], captions: list[str], path: Path) -> None:
+def plot_examples(
+    images: list[torch.Tensor], captions: list[str], path: Path, columns: int = 4
+) -> None:
     """Show images with a caption each. Looking at mistakes teaches more than a score."""
-    columns = min(4, len(images))
+    columns = min(columns, len(images))
     rows = -(-len(images) // columns)  # divide, rounding up
     figure, axes = plt.subplots(
         rows, columns, figsize=(2.6 * columns, 2.9 * rows), squeeze=False
