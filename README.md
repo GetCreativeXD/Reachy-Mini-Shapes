@@ -38,6 +38,16 @@ Activate the environment again each time you open a new terminal.
 python -m pytest
 ```
 
+## What works so far
+
+| Part | Command | Explained in |
+| --- | --- | --- |
+| Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
+| Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
+| Score the OpenCV baseline | `python scripts/run_opencv_baseline.py` | [docs/opencv_baseline.md](docs/opencv_baseline.md) |
+
+Create the images first, because the baseline needs them.
+
 ## Where to find things
 
 | Folder | What is inside |
