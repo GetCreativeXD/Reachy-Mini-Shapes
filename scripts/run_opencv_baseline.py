@@ -21,12 +21,20 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from shape_ai.baseline.draw import annotate
 from shape_ai.baseline.evaluate import confusion_matrix, format_matrix, score
-from shape_ai.baseline.opencv_shapes import UNKNOWN, classify_shape
+from shape_ai.baseline.opencv_shapes import (
+    UNKNOWN,
+    BaselineSettings,
+    classify_shape,
+    make_mask,
+)
 from shape_ai.data.config import CLASS_NAMES
 
 PROJECT = Path(__file__).resolve().parents[1]
 DATASET = PROJECT / "data" / "shapes"
+# data/ is not in git, so your own photos do not get committed by accident.
+ANNOTATED = PROJECT / "data" / "annotated"
 REPORTS = PROJECT / "reports" / "opencv_baseline"
 
 
@@ -43,6 +51,8 @@ def stress(image: np.ndarray, kind: str, row: dict, seed: int) -> np.ndarray:
     noise:   strong random speckle, like a camera in a dark room
     shadow:  the right half of the picture gets half the light
     covered: a grey disc, like a fingertip, hides part of the shape's edge
+    overlap: a second, differently colored square lies partly over the shape
+    clutter: twelve random colored lines cross the background behind the shape
 
     The seed makes every run give the same picture.
     """
@@ -54,9 +64,26 @@ def stress(image: np.ndarray, kind: str, row: dict, seed: int) -> np.ndarray:
         dark = image.copy()
         dark[:, image.shape[1] // 2 :] //= 2
         return dark
+    if kind == "clutter":
+        # The clean image is easy to separate, so its mask protects the shape.
+        shape = make_mask(image, BaselineSettings()) > 0
+        busy = image.copy()
+        for _ in range(12):
+            start, end = rng.integers(0, (image.shape[1], image.shape[0]), (2, 2))
+            color = rng.integers(0, 256, 3).tolist()
+            cv2.line(busy, start.tolist(), end.tolist(), color, 4)
+        busy[shape] = image[shape]
+        return busy
     size, angle = float(row["size"]), rng.uniform(0, 2 * np.pi)
     x = float(row["center_x"]) + 0.5 * size * np.cos(angle)
     y = float(row["center_y"]) + 0.5 * size * np.sin(angle)
+    if kind == "overlap":
+        color = rng.integers(0, 256, 3).tolist()
+        tilt = float(rng.uniform(0, 90))
+        corners = cv2.boxPoints(((x, y), (0.7 * size, 0.7 * size), tilt))
+        overlapped = image.copy()
+        cv2.fillPoly(overlapped, [np.round(corners).astype(np.int32)], color)
+        return overlapped
     covered = image.copy()
     cv2.circle(covered, (round(x), round(y)), round(size / 4), (128, 128, 128), -1)
     return covered
@@ -157,6 +184,23 @@ def evaluate(split: str, stress_kind: str | None) -> None:
     print(f"\nSaved to {REPORTS}")
 
 
+def classify_one(path: Path) -> None:
+    """Print the answer for one picture and save a copy with it drawn on."""
+    image = read_rgb(path)
+    result = classify_shape(image)
+    print(f"{result.label}: {result.reason}")
+    if result.box is not None:
+        left, top, width, height = result.box
+        print(f"Found at: left {left}, top {top}, width {width}, height {height}")
+        print(f"Side ratio {result.side_ratio:.2f}")
+        print(f"Circularity {result.circularity:.2f}")
+
+    ANNOTATED.mkdir(parents=True, exist_ok=True)
+    output = ANNOTATED / f"{path.stem}_result.png"
+    cv2.imwrite(str(output), cv2.cvtColor(annotate(image, result), cv2.COLOR_RGB2BGR))
+    print(f"Saved {output}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Measure the OpenCV shape baseline")
     parser.add_argument(
@@ -164,16 +208,13 @@ def main() -> None:
     )
     parser.add_argument("--image", type=Path, help="classify this one picture instead")
     parser.add_argument(
-        "--stress", choices=("noise", "shadow", "covered"),
+        "--stress", choices=("noise", "shadow", "covered", "overlap", "clutter"),
         help="make every picture harder first, to see what breaks the rules",
     )
     options = parser.parse_args()
 
     if options.image:
-        result = classify_shape(read_rgb(options.image))
-        print(f"{result.label}: {result.reason}")
-        print(f"corners {result.corners}, side ratio {result.side_ratio:.2f}, "
-              f"circularity {result.circularity:.2f}")
+        classify_one(options.image)
     else:
         evaluate(options.split, options.stress)
 

@@ -16,17 +16,20 @@ python scripts/generate_dataset.py                       # only if data/shapes i
 python -m pytest tests/test_opencv_baseline.py           # check the rules
 python scripts/run_opencv_baseline.py                    # score on validation images
 python scripts/run_opencv_baseline.py --split test       # the final score
-python scripts/run_opencv_baseline.py --stress shadow    # also: noise, covered
+python scripts/run_opencv_baseline.py --stress shadow    # also: noise, covered, overlap, clutter
 python scripts/run_opencv_baseline.py --image my_picture.png
 ```
 
-Scores and pictures of mistakes are saved in `reports/opencv_baseline/`.
+Scores and pictures of mistakes are saved in `reports/opencv_baseline/`. With `--image`,
+it also prints where the shape is and saves a copy with the label, outline and bounding
+box drawn on it in `data/annotated/`.
 
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `src/shape_ai/baseline/opencv_shapes.py` | The rules: takes an image, returns a label and the reason |
+| `src/shape_ai/baseline/draw.py` | Draws the outline, bounding box and label on a picture |
 | `src/shape_ai/baseline/evaluate.py` | Accuracy, confusion matrix, precision and recall |
 | `scripts/run_opencv_baseline.py` | Runs the rules on the dataset or on one picture |
 | `tests/test_opencv_baseline.py` | Checks the rules on shapes drawn on the spot |
@@ -41,7 +44,11 @@ Scores and pictures of mistakes are saved in `reports/opencv_baseline/`.
 3. **Find the contour**, the line of points around the largest white region. If it is
    tiny, fills the picture or has dents, the answer is `unknown`.
 4. **Count corners** after simplifying the outline to a few straight lines.
-5. **Apply the rules.**
+5. **Apply the rules**, and report the bounding box: the upright box around the shape.
+
+The Step 03 plan converts to grayscale first. This code measures color distance from the
+background instead, because a red shape on a green background can turn into the same
+gray and disappear.
 
 | Corners | Extra check | Answer |
 | --- | --- | --- |
@@ -67,6 +74,8 @@ top of `opencv_shapes.py`. They were first guesses and worked without tuning.
 | Validation, shadow over the right half | 168 of 240 | 70.0% | 7 | 65 |
 | Validation, very strong noise | 145 of 240 | 60.4% | 0 | 95 |
 | Validation, edge partly covered | 119 of 240 | 49.6% | 2 | 119 |
+| Validation, overlapped by a second shape | 33 of 240 | 13.8% | 3 | 204 |
+| Validation, cluttered background | 0 of 240 | 0% | 0 | 240 |
 
 Confusion matrix for the test images. Rows are the true shape, columns are the answer,
 and the diagonal is correct:
@@ -98,6 +107,17 @@ shadow's edge, which has four corners, and answers "rectangle". It has no idea w
 shadow is. With a covered edge, the disc adds dents or corners:
 
 ![Mistakes caused by a covered edge](../reports/opencv_baseline/validation_covered_mistakes.png)
+
+Two touching objects become one region with one outline, so the overlap test fails most
+of the time. (The correct answer there is the original shape, not the square on top.)
+
+![Mistakes caused by overlapping shapes](../reports/opencv_baseline/validation_overlap_mistakes.png)
+
+A cluttered background breaks it completely. Everything that is not background color
+counts as "the shape", so the lines and the shape join into one spiky region. Every
+answer was `unknown`, which is at least better than a wrong shape:
+
+![Mistakes caused by clutter](../reports/opencv_baseline/validation_clutter_mistakes.png)
 
 ## Words worth knowing
 
