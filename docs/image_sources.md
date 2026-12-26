@@ -19,7 +19,7 @@ When the robot arrives, only `robot.py` has to change.
 
 | File | What it does |
 | --- | --- |
-| `src/shape_ai/sources/base.py` | The promise: `read()`, `close()` and `SourceError` |
+| `src/shape_ai/sources/base.py` | The promise: `read()`, `close()`, `name` and the errors |
 | `src/shape_ai/sources/file.py` | Reads one image, or every image in a folder |
 | `src/shape_ai/sources/webcam.py` | Reads live frames with OpenCV |
 | `src/shape_ai/sources/robot.py` | Placeholder that says the robot is not available yet |

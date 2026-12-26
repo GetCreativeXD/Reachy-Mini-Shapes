@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from .base import ImageSource, SourceError
+from .base import ImageSource, SourceError, UnreadableImageError
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 
@@ -32,6 +32,7 @@ class FileSource(ImageSource):
             return None
         path = self.paths[self._next]
         self._next += 1
+        self.name = str(path)
         return load_rgb(path)
 
 
@@ -49,4 +50,4 @@ def load_rgb(path: Path) -> np.ndarray:
                 image = Image.alpha_composite(paper, image)
             return np.array(image.convert("RGB"))
     except OSError as error:  # Pillow's "not an image" error is an OSError too
-        raise SourceError(f"Could not read {path} as an image: {error}") from error
+        raise UnreadableImageError(f"Could not read {path} as an image: {error}") from error

@@ -19,6 +19,10 @@ class SourceError(RuntimeError):
     """An image could not be delivered. The message says what to do about it."""
 
 
+class UnreadableImageError(SourceError):
+    """This one picture is damaged, but the next one from the source may be fine."""
+
+
 class ImageSource(ABC):
     """Base class. "ABC" means Python refuses a source that has no read().
 
@@ -27,6 +31,10 @@ class ImageSource(ABC):
         with FileSource("photo.png") as source:
             image = source.read()
     """
+
+    # What the last picture from read() is called, for messages to people. The model
+    # never sees it, or it could "cheat" by reading "circle_0340.png".
+    name: str = "picture"
 
     @abstractmethod
     def read(self) -> np.ndarray | None:

@@ -13,6 +13,7 @@ class WebcamSource(ImageSource):
     """Deliver webcam frames until you stop asking. Index 0 is the first camera."""
 
     def __init__(self, index: int = 0, warmup_frames: int = WARMUP_FRAMES) -> None:
+        self.name = f"webcam {index}"
         self._camera = cv2.VideoCapture(index)
         if not self._camera.isOpened():
             self.close()

@@ -12,6 +12,7 @@ from shape_ai.sources import (
     ImageSource,
     RobotCameraSource,
     SourceError,
+    UnreadableImageError,
     WebcamSource,
 )
 
@@ -66,6 +67,17 @@ def test_file_problems_give_clear_errors(tmp_path):
     (tmp_path / "broken.png").write_text("this is not a picture")
     with pytest.raises(SourceError, match="Could not read"):
         FileSource(tmp_path / "broken.png").read()
+
+
+def test_a_broken_picture_does_not_end_the_folder(tmp_path):
+    (tmp_path / "a.png").write_text("this is not a picture")
+    save_image(tmp_path / "b.png")
+    source = FileSource(tmp_path)
+    with pytest.raises(UnreadableImageError):
+        source.read()
+    assert source.name.endswith("a.png")
+    assert source.read() is not None
+    assert source.name.endswith("b.png")
 
 
 # --- Webcam ------------------------------------------------------------------
