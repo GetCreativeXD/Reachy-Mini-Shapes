@@ -1,0 +1,30 @@
+# Files git should NOT track: they are large, private, or easy to recreate.
+# A leading "/" means "only at the top of the project". It matters for /data/:
+# a plain "data/" would also hide our source code in src/shape_ai/data/.
+
+# Virtual environments (recreate with requirements.txt)
+.venv/
+venv/
+
+# Python, test and notebook caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Image datasets (recreate with the dataset script)
+/data/
+
+# Trained model checkpoints (keep the folder itself through .gitkeep)
+/models/*
+!/models/.gitkeep
+*.pt
+*.pth
+*.ckpt
+
+# Secrets and computer-specific files
+.env
+.DS_Store
+.vscode/
+.idea/
