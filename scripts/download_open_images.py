@@ -1,4 +1,4 @@
-"""Build data/objects: photos of real objects, cut out and labeled. See docs/object_photos.md.
+"""Build data/objects and data/backgrounds from public photos. See docs/object_photos.md.
 
     python scripts/download_open_images.py
 
@@ -6,6 +6,9 @@ The list src/shape_ai/data/object_photos.csv names every photo, its shape, its s
 photographer and its license. A person or Claude looked at each one before it went on the
 list. Most come from Open Images, Google's collection of free photos. A few come from
 Openverse; those are used if scripts/download_object_photos.py has saved them.
+
+A second list, background_photos.csv, names photos of rooms and of covers. They have no label:
+scripts/generate_held.py makes practice pictures out of them.
 
 Photos that are there already are skipped, so you can run this again after a lost connection.
 """
@@ -28,6 +31,7 @@ sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 from shape_ai.data.photos import SAVED_SIZE  # noqa: E402
 
 LIST = PROJECT / "src" / "shape_ai" / "data" / "object_photos.csv"
+BACKGROUNDS = LIST.with_name("background_photos.csv")
 SERVER = "https://open-images-dataset.s3.amazonaws.com"
 OPENVERSE = "candidates/circle"  # inside data/objects
 
@@ -35,7 +39,15 @@ OPENVERSE = "candidates/circle"  # inside data/objects
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download photos of real objects.")
     parser.add_argument("--save-to", type=Path, default=PROJECT / "data" / "objects")
+    parser.add_argument(
+        "--backgrounds-to", type=Path, default=PROJECT / "data" / "backgrounds"
+    )
     args = parser.parse_args()
+
+    backgrounds = read_backgrounds(BACKGROUNDS)
+    with ThreadPoolExecutor(8) as workers:
+        saved = list(workers.map(lambda row: save_background(row, args.backgrounds_to), backgrounds))
+    print(f"{sum(saved)} of {len(backgrounds)} background photos in {args.backgrounds_to}")
 
     rows = read_list(LIST)
     with ThreadPoolExecutor(8) as workers:  # eight downloads at the same time
@@ -56,6 +68,34 @@ def read_list(path: Path) -> list[dict[str, str]]:
         counts[row["object"]] = number + 1
         row["file"] = f"{row['split']}/{row['label']}/{row['object']}_{number:04d}.png"
     return rows
+
+
+def read_backgrounds(path: Path) -> list[dict[str, str]]:
+    """Read the list of rooms and covers. The number in the name is the row in the list."""
+    with path.open(newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    for number, row in enumerate(rows):
+        row["file"] = f"{row['split']}/{row['use']}_{number:04d}.png"
+    return rows
+
+
+def save_background(row: dict[str, str], root: Path) -> bool:
+    """Save a room as it is, or cut a cover out of its photo."""
+    path = root / row["file"]
+    if path.exists():
+        return True
+    try:
+        photo = load_photo(row, root)
+    except OSError as error:
+        print(f"{row['use']} {row['image']}: {error}")
+        return False
+    left, right = (round(float(row[side]) * photo.width) for side in ("left", "right"))
+    top, bottom = (round(float(row[side]) * photo.height) for side in ("top", "bottom"))
+    photo = photo.crop((left, top, right, bottom))
+    photo.thumbnail((SAVED_SIZE, SAVED_SIZE), Image.Resampling.LANCZOS)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    photo.save(path, icc_profile=None)  # some photos carry a broken color profile
+    return True
 
 
 def save_photo(row: dict[str, str], root: Path) -> bool:

@@ -11,6 +11,10 @@ from shape_ai.data.preprocess import center_square, to_model_input
 
 from .checkpoint import load_checkpoint
 from .drawing_finder import copy_largest_drawing
+from .outline_finder import OutlineFinder
+
+# The networks for held objects lie next to the shape model, and are used when the file is there.
+OUTLINE_FILE = "outline_finder.pt"
 
 # A starting guess, not a proven value. Raise it for fewer wrong answers and
 # more "I'm not sure"; lower it for the opposite.
@@ -19,6 +23,10 @@ DEFAULT_THRESHOLD = 0.80
 # When it is not sure, it looks closer: at the middle square of the picture, and then at
 # the middle 75% and 55% of that square. A small drawing then fills more of the view.
 CLOSER_LOOKS: tuple[float, ...] = (1.0, 0.75, 0.55)
+
+# How sure the answer about the outline of a held object must be. Chosen on the validation
+# pictures: 276 of 399 held shapes named, 3 wrong, and none of the held unknown shapes.
+OUTLINE_THRESHOLD = 0.85
 
 
 @dataclass(frozen=True)
@@ -47,17 +55,21 @@ class ShapePredictor:
             raise ValueError("threshold must be between 0 and 1")
         self.model, _ = load_checkpoint(checkpoint_path)
         self.threshold = threshold
+        outline_path = checkpoint_path.with_name(OUTLINE_FILE)
+        self.outlines = OutlineFinder(outline_path) if outline_path.exists() else None
 
     def predict(self, image: np.ndarray) -> Prediction:
         """Classify an RGB uint8 image of shape (height, width, 3).
 
-        It looks up to five times, and the first sure answer counts:
+        It looks up to six times, and the first sure answer counts:
 
         1. At a clean copy of the largest pen drawing, if there is one anywhere in the
            picture. This look only counts when it names a shape: the "drawing" may be a
            crease in a hand.
         2. At the whole picture. "Unknown" counts as a sure answer from here on.
         3. At the middle of the picture, closer and closer.
+        4. If there is still no shape: at the outline of the object that is held up, see
+           outline_finder.py. Like the first look, it only counts when it names a shape.
 
         Every extra look is one more chance to be wrong, so looks at a part of the picture
         must be surer: 90% when the threshold is 80%. If no look is sure enough, the
@@ -70,6 +82,18 @@ class ShapePredictor:
             if drawing.label is not None:
                 return replace(drawing, view=copy)
 
+        answer = self._look_at_picture(image, closer_threshold)
+        if answer.label is None and self.outlines is not None:
+            found = self.outlines.predict(image, has_drawing=copy is not None)
+            if found is not None:
+                probabilities, silhouette = found
+                held = decide(probabilities, max(self.threshold, OUTLINE_THRESHOLD))
+                if held.label is not None:
+                    return replace(held, view=silhouette)
+        return answer
+
+    def _look_at_picture(self, image: np.ndarray, closer_threshold: float) -> Prediction:
+        """Looks 2 and 3: the whole picture, then its middle."""
         first = self._look(image, self.threshold)
         if first.confidence >= self.threshold:
             return first
@@ -103,7 +127,7 @@ def decide(probabilities: torch.Tensor, threshold: float) -> Prediction:
     There are two reasons to be unsure: "unknown" is the most likely answer, or no
     answer is likely enough.
 
-    Only the CNN's own probabilities are used. Similarity search (shape_ai.search)
+    Only our own networks' probabilities are used. Similarity search (shape_ai.search)
     may explain an answer but must never pick the class.
     """
     best = int(probabilities.argmax())

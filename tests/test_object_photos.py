@@ -36,3 +36,14 @@ def test_the_cut_is_square_and_holds_the_whole_object(box: tuple[float, float, f
     cut = objects.cut_object(photo, box, share=0.6)
     assert cut.shape == (200, 200, 3)  # 120 pixels of object, divided by 0.6
     assert (cut == 255).all(axis=2).sum() == 120 * 120
+
+
+def test_no_background_photo_is_in_two_splits_or_shows_a_labeled_object():
+    rows = objects.read_backgrounds(objects.BACKGROUNDS)
+    photos = [row["image"] for row in rows]
+    assert len(photos) == len(set(photos))
+    assert {(row["split"], row["use"]) for row in rows} == {
+        (split, use) for split in SPLIT_NAMES for use in ("room", "cover")
+    }
+    assert not set(photos) & {row["image"] for row in objects.read_list(objects.LIST)}
+    assert all(row["license"] and row["page"] for row in rows)

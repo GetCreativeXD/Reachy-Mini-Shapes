@@ -10,6 +10,7 @@
     python scripts/evaluate_cnn.py --flatshapenet        wobbly pen drawings
     python scripts/evaluate_cnn.py --photos              your own webcam photos
     python scripts/evaluate_cnn.py --objects             photos of real objects
+    python scripts/evaluate_cnn.py --held                objects held in front of real rooms
     python scripts/evaluate_cnn.py                       the final test score
 
 Each test score you act on makes the test set a little less "unseen". Make
@@ -62,6 +63,7 @@ def main() -> None:
     )
     images.add_argument("--photos", action="store_true", help="use your webcam photos instead")
     images.add_argument("--objects", action="store_true", help="use photos of real objects")
+    images.add_argument("--held", action="store_true", help="use objects held in a real room")
     parser.add_argument("--data", type=Path, default=PROJECT / "data" / "shapes")
     parser.add_argument("--extra-data", type=Path, default=PROJECT / "data" / "extra")
     parser.add_argument(
@@ -72,12 +74,14 @@ def main() -> None:
     args = parser.parse_args()
 
     # The other sets of pictures, if one was chosen.
-    other = next((name for name in ("extra", "scenes", "flatshapenet", "photos", "objects") if getattr(args, name)), None)
+    names = ("extra", "scenes", "flatshapenet", "photos", "objects", "held")
+    other = next((name for name in names if getattr(args, name)), None)
     folder = args.data
     if other:
         folder = args.extra_data if other == "extra" else PROJECT / "data" / other
     # Photos can show your home, or belong to someone else. Git ignores their report folder.
-    args.reports = args.reports or PROJECT / "reports" / ("photos" if args.photos or args.objects else "cnn")
+    private = other in ("photos", "objects", "held")
+    args.reports = args.reports or PROJECT / "reports" / ("photos" if private else "cnn")
 
     model, checkpoint = load_checkpoint(args.checkpoint)
     dataset = ShapeDataset(folder, args.split, complete=not args.photos)
