@@ -8,15 +8,12 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
       what you held up and what the program said. Hold each one close, with its flat side toward
       the camera.
 - [ ] **Run the automatic tests on the Mac.** All 216 should pass.
-- [ ] **Push to GitHub.** On the evening of December 26, the last four commits, plus the one
-      with this file, were only on the Mac.
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
 source .venv/bin/activate
 python -m pytest
 python scripts/run_app.py --webcam
-git push
 ```
 
 In the webcam window, press space for an answer and `q` to stop.

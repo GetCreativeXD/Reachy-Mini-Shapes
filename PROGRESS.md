@@ -1,110 +1,381 @@
 # Progress
 
-What we have built so far, newest day first. What is left is in [TODO.md](TODO.md).
+Exactly what we did, step by step. What is left is in [TODO.md](TODO.md).
 
-## December 26, 2026
+# December 26, 2026
 
-**In one day the project went from a plan to a program that names shapes from a live webcam.**
-Steps 00 to 07 of the plan are built. Speech (step 08) and the robot (step 09) are not
-started.
+In one day the project went from a plan to a program that names shapes from a live webcam.
+Steps 00 to 07 of the plan are built. Steps 08 (speech) and 09 (robot) are not started.
 
-At the end of the day, Ben tried the newest model on a few nearby objects with the webcam. It
-seemed to work, but three pictures are too few to count as a score.
+Times are Pacific. A time in a heading is when that part was saved in git. The code like
+`430c496` is the commit, so `git show 430c496` shows every line that changed.
 
-### Where the model stands
-
-These are the scores of the current model on pictures it did not train on.
-
-| Test pictures | Right | Wrong shape named |
+| Part | Time | Result |
 | --- | --- | --- |
-| Clean drawn shapes | 240 of 240 | 0 |
-| Photos of real objects | 116 of 175 | 24 |
-| Ben's phone photos | 10 of 11 | 1 |
-| Ben's webcam pictures | 21 of 25 | not recorded |
+| [1. Setup](#1-project-setup-step-00-1118-am) | 11:18 AM | Folders, packages, README |
+| [2. Dataset](#2-dataset-steps-01-and-02-1119-am) | 11:19 AM | 1,600 drawn pictures |
+| [3. Picture sources](#3-one-way-to-load-pictures-1122-am) | 11:22 AM | Files and webcam work the same way |
+| [4. OpenCV baseline](#4-opencv-baseline-step-03-1123-am) | 11:23 AM | 100% on clean pictures, weak on hard ones |
+| [5. First model](#5-first-pytorch-model-steps-04-and-05-1137-am) | 11:37 AM | 236 of 240 right |
+| [6. Second model](#6-second-model-shadow-noise-and-unknown-shapes-1215-pm) | 12:15 PM | 240 of 240, and it can say "I'm not sure" |
+| [7. Similar pictures](#7-similar-picture-search-step-06-1231-pm) | 12:31 PM | Finds the five closest stored pictures |
+| [8. The app](#8-one-program-for-everything-step-07-105-pm) | 1:05 PM | One command for everything |
+| [9. Third model](#9-third-model-busy-rooms-139-pm) | 1:39 PM | Trained on busy rooms, still poor on real photos |
+| [10. Fourth model](#10-fourth-model-flatshapenet-and-bens-photos-659-pm) | 6:59 PM | 8 of Ben's 11 test photos right |
+| [11. Webcam fixes](#11-live-webcam-tests-and-fixes-708-pm-to-737-pm) | 7:08 PM | 12 of 13 new drawings right |
+| [12. Fifth model](#12-fifth-model-photos-of-real-objects-822-pm-to-958-pm) | 9:55 PM | 116 of 175 object photos right |
 
-In the remaining cases the program said "I'm not sure" when it should have named a shape. The
-last two rows look better than they should, because we used some of those pictures to find and
-fix problems. More scores are in [docs/cnn.md](docs/cnn.md).
+## 1. Project setup, step 00 (11:18 AM)
 
-### What we did, in order
+**Built**
 
-Times are Pacific and show when each part was saved in git.
+- The folders `src/shape_ai/`, `scripts/`, `tests/`, `docs/`, `models/` and `reports/`
+- `requirements.txt`, with the exact version of every package, such as PyTorch 2.16.0 and
+  OpenCV 5.1.0
+- `.gitignore`, which keeps data, models and private pictures out of git
+- `scripts/check_environment.py`, which checks that the installation works
+- `README.md`, with the setup steps
 
-**1. Project setup, step 00 (11:18 AM).** Folders, a list of packages, a README, and a script
-that checks the installation.
+**Decided:** Ben asked for readable, commented code, and files that are easy to find.
 
-**2. Dataset, steps 01 and 02 (11:19 AM).** A generator that draws 1,600 labeled pictures, 400
-per shape, split into training, validation and test. The same seed gives the same pictures.
-Guide: [docs/dataset.md](docs/dataset.md).
+Commits: `2a3538c`, `48d98b5`, `ec6fce6`, `ecda9e5`
 
-**3. One way to load pictures (11:22 AM).** Files and the webcam work through the same
-interface. The robot camera has a placeholder there, so it can be added later without changing
-the model. Guide: [docs/image_sources.md](docs/image_sources.md).
+## 2. Dataset, steps 01 and 02 (11:19 AM)
 
-**4. OpenCV baseline, step 03 (11:23 AM).** Hand-written rules that count corners, as a score
-for the model to beat. They got 100% on clean pictures, but 70% with a shadow and 0% on
-cluttered backgrounds. Guide: [docs/opencv_baseline.md](docs/opencv_baseline.md).
+**Built**
 
-**5. First PyTorch model, steps 04 and 05 (11:37 AM).** A small network trained from zero. The
-first try learned nothing, because random colors hid the outlines. Turning the pictures gray
-inside the network fixed that, and it reached 98.3% on clean test pictures.
+- `src/shape_ai/data/generator.py` draws one shape per picture, with a random size, position,
+  rotation, color, background and noise.
+- `src/shape_ai/data/preprocess.py` shrinks a picture without stretching it, so a square stays
+  a square.
+- `src/shape_ai/data/build.py` and `scripts/generate_dataset.py` create, check and preview the
+  set.
 
-**6. Shadows, noise and unknown shapes (12:15 PM).** The first model could call a pentagon a
-square with full confidence. We trained it on harder pictures and gave it a fifth answer,
-"unknown". It now says "I'm not sure" when unknown wins or no answer reaches 80%.
+**Result:** 1,600 pictures, 400 per shape. Each shape has 280 for training, 60 for validation
+and 60 for testing. The seed is 42.
 
-**7. Similar picture search, step 06 (12:31 PM).** The program shows the five stored pictures
-that look most like yours. The model still decides the shape. The FAISS library crashed on the
-Mac together with PyTorch, so the search uses NumPy there, with the same results. Guide:
-[docs/vector_search.md](docs/vector_search.md).
+**Problem on the Mac:** the script stopped with `No module named 'shape_ai'`, because the
+packages were not installed yet. After `pip install -r requirements.txt` it worked.
 
-**8. One program for everything, step 07 (1:05 PM).** `scripts/run_app.py` takes a picture and
-gives the shape, the confidence, similar pictures and a sentence such as "I see a triangle."
-Guide: [docs/app.md](docs/app.md).
+**Checked on the Mac:** `--verify` said that every image matches its seed. Compared with
+Claude's Linux computer, 5 of the 1,600 pictures differ by one pixel, which is harmless.
 
-**9. Training for real photos (1:39 PM and 6:59 PM).** The model got only 1 of Ben's first 8
-photos right, so we added:
+**Decided by Claude, not confirmed by Ben:** a rectangle is at least 1.4 times as long as it is
+wide.
 
-- 4,530 drawn pictures of shapes in busy rooms
-- 1,605 wobbly drawings made with the FlatShapeNet program
-- 19 of Ben's photos for training, with 11 others kept for testing
-- larger input pictures, and closer looks when the model is unsure
+Commits: `ed9c6f6`, `54a40f4`, `09b62dc`, `fe1799b`, `281b6dc`. Guide:
+[docs/dataset.md](docs/dataset.md)
 
-On the 11 test photos it went from 2 right to 8. Guide:
-[docs/webcam_photos.md](docs/webcam_photos.md).
+## 3. One way to load pictures (11:22 AM)
 
-**10. Live webcam window and drawing search (7:08 PM to 7:37 PM).** Webcam tests showed two
-problems, and both are fixed:
+**Built**
 
-- Drawings that were small or off to one side were missed. The program now searches the whole
-  picture for a pen drawing.
-- Drawings on the page behind showed through the paper. The program now makes a clean copy
-  without the faint lines, and the model judges that copy.
+- `src/shape_ai/sources/base.py` is the promise that every picture source keeps.
+- `file.py` and `webcam.py`, in the same folder, are the two working sources.
+- `robot.py` is a placeholder that says the robot camera is not available yet.
+- `src/shape_ai/seed.py` makes random steps repeatable.
+- `scripts/load_image.py` loads one picture and describes it.
 
-Ben then tested 13 new drawings, and **12 were right**. The missed square was drawn as a
-flattened diamond, and the program said "I'm not sure".
+**Checked on the Mac:** all 11 tests for this part passed.
 
-**11. Photos of real objects (8:22 PM to 9:58 PM).** Ben wanted the robot to name objects by
-their shape too. Openverse stopped us at its daily limit, so most photos came from Open Images.
-Claude checked over 2,000 photos and kept 784: 515 for training, 94 for validation and 175 for
-testing. The retrained model went from 66 to 116 right out of 175. Guide:
-[docs/object_photos.md](docs/object_photos.md).
+**Problem on the Mac:** the webcam did not open, because macOS had not given Terminal permission
+to use the camera. After Ben allowed it, the webcam picture looked good.
 
-The new model also has a cost. On moved or shrunken copies of Ben's test photos, it names 8 of
-55 wrongly, up from 3.
+Commits: `97c3f9c`, `6b276bf`, `430c496`. Guide: [docs/image_sources.md](docs/image_sources.md)
 
-### What is on the Mac now
+## 4. OpenCV baseline, step 03 (11:23 AM)
 
-- The newest code and model
-- All 784 object photos
-- The similar picture search, rebuilt for the new model at 10:00 PM
+**Built**
 
-All 216 automatic tests pass on Claude's Linux computer. The full set has not been confirmed on
-the Mac yet.
+- `src/shape_ai/baseline/opencv_shapes.py` finds the outline, counts the corners and compares
+  the sides. It learns nothing.
+- `draw.py` draws the outline and the answer on the picture.
+- `evaluate.py` and `scripts/run_opencv_baseline.py` measure the score.
 
-### Decisions we made
+**Result**
 
-- The PyTorch model always decides the shape. The similar pictures never change its answer.
-- Real objects are named by their shape, as well as drawings and pictures of shapes.
-- If something is drawn on a page, the drawing is the answer and not the page.
-- Personal photos, webcam pictures and other people's photos stay out of git.
+| Pictures | Right |
+| --- | --- |
+| Clean test pictures | 100% |
+| Half in shadow | 70.0% |
+| Very strong noise | 60.4% |
+| Edge partly covered | 49.6% |
+| Second shape on top | 13.8% |
+| Cluttered background | 0% |
+
+All rows except the first are validation pictures.
+
+**What it showed:** simple rules are enough for clean drawings. A trained model has to prove
+itself on the hard pictures.
+
+Commits: `f1ebef5`, `ccda7b9`, `37c4f08`, `1d98795`, `1201a42`, `c32a7e6`. Guide:
+[docs/opencv_baseline.md](docs/opencv_baseline.md)
+
+## 5. First PyTorch model, steps 04 and 05 (11:37 AM)
+
+**Built**, in `src/shape_ai/model/`
+
+- `network.py`: the neural network, trained from zero with no pretrained parts
+- `dataset.py`: loads the pictures and varies them during training
+- `training.py`: the training loop
+- `checkpoint.py`: saves and loads the trained model
+- `evaluation.py` and `plots.py`: scores, confusion matrix and charts
+- `predictor.py`: names the shape in one picture
+- `scripts/train_cnn.py`, `evaluate_cnn.py`, `predict_cnn.py` and `inspect_batch.py`: the commands
+
+**Problem:** the first training run learned nothing. It stayed near 24%, which is guessing.
+Every picture had random colors, and they hid the outlines.
+
+**Fix:** the network now turns each picture gray and gives all pictures the same contrast.
+
+**Result:** 236 of 240 clean test pictures right (98.3%). All four mistakes were rectangles
+with nearly equal sides that it called squares.
+
+**Weak spots found:** it got only 47% with a shadow, where OpenCV got 70%. It also called
+pentagons squares and stars triangles, and was sure about it.
+
+**Checked on the Mac:** Ben ran `evaluate_cnn.py` and got the same score.
+
+Commits: `733e386`, `aedb8f6`, `b266e59`, `2f12b77`, `339ad25`, `0d8b156`, `0799604`. Guide:
+[docs/cnn.md](docs/cnn.md)
+
+## 6. Second model: shadow, noise and unknown shapes (12:15 PM)
+
+Ben chose to train on shadows, noise and unknown shapes before moving on.
+
+**Built**
+
+- `src/shape_ai/data/extra.py` and `scripts/generate_extra_images.py` draw 1,668 more pictures:
+  shapes drawn only as outlines, and unknown shapes such as stars, hearts and pentagons.
+- The model got a fifth answer, "unknown".
+- Random shadow and noise are added to the pictures during training.
+
+**Problem:** the first network was too small. Even on its own training pictures it stopped near
+75%.
+
+**Fix:** a larger network that keeps both the average and the strongest signal of each filter.
+Shadow and noise are added little by little, because starting with the hardest pictures did not
+work.
+
+**Result**
+
+| Test pictures | New model | OpenCV |
+| --- | --- | --- |
+| Clean | 100% | 100% |
+| Half in shadow | 87.5% | 68.3% |
+| Very strong noise | 97.1% | 65.8% |
+| Unknown shapes, answered "I'm not sure" | 98% | 97% |
+
+Trapezoids still fooled it: 9 of 30 got a wrong name.
+
+**Decided by Claude, not confirmed by Ben:** the program says "I'm not sure" when "unknown" wins
+or when no answer reaches 80%.
+
+Commits: `774090c`, `dcbc430`, `af2986f`, `a7d8a74`. Ben saved this point as `75151e9`.
+
+## 7. Similar picture search, step 06 (12:31 PM)
+
+**Built**, in `src/shape_ai/search/`
+
+- `embeddings.py` takes the 256 numbers that the model makes just before its answer. Similar
+  shapes get similar numbers.
+- `store.py` saves those numbers for all training pictures and finds the closest ones.
+- `evidence.py` puts the similar pictures next to the model's answer, without changing it.
+- `plots.py` draws the picture and its matches.
+- `scripts/build_vector_store.py`, `find_similar.py` and `evaluate_search.py` are the commands.
+
+**Result:** on clean test pictures, every match had the right shape. In heavy shadow, 88% did.
+Comparing plain pixels gets only 27% on clean pictures.
+
+**Limit found:** the search uses the model's own numbers. When the model was sure but wrong, the
+similar pictures agreed with it all 11 times.
+
+**Problem on the Mac:** `find_similar.py` crashed with `OMP: Error #15`. PyTorch and the FAISS
+search library each bring their own copy of the same helper library, and the Mac does not allow
+two.
+
+**Fix (12:46 PM):** on a Mac the search uses NumPy, which gives the same matches. Ben ran it
+again and confirmed that it works.
+
+Commits: `4456f10`, `c3d1109`, `b25f558`, `ea3b798`. Guide:
+[docs/vector_search.md](docs/vector_search.md)
+
+## 8. One program for everything, step 07 (1:05 PM)
+
+**Built**, in `src/shape_ai/app/`
+
+- `pipeline.py` passes a picture from part to part.
+- `interfaces.py` lists what each part must be able to do. Speech and the robot connect here
+  later.
+- `build.py` holds the settings and chooses the real parts.
+- `responses.py` has the fixed sentences, such as "I see a triangle."
+- `finder.py` gets the similar pictures.
+- `result.py` and `outputs.py` hold the answer and print it as text or JSON.
+- `scripts/run_app.py` is the command.
+
+**Result:** all 240 clean test pictures were named correctly. Of 510 outlined and unknown
+shapes, 500 were right. 155 automatic tests passed on Linux.
+
+**Decided:** Ben chose to improve the webcam accuracy before starting on speech.
+
+Commits: `4f54adb`, `ab0cb4c`, `3d1d4e0`. Guide: [docs/app.md](docs/app.md)
+
+## 9. Third model: busy rooms (1:39 PM)
+
+**Built**
+
+- `src/shape_ai/data/scenes.py` and `scripts/generate_scenes.py` draw shapes held up in a messy
+  room, with a hand, uneven light and blur.
+- `src/shape_ai/data/photos.py` and `scripts/take_photos.py` take and label webcam photos.
+- The webcam picture is now cut to the middle square, so a shape looks larger.
+
+**Tested on Ben's first 8 photos of pen drawings:** 1 right, 1 wrong and 6 "I'm not sure". The
+pen lines were thin, the drawings were small, and the notebook page is a rectangle itself.
+
+Commits: `c07960e`, `064c76c`. Guide: [docs/webcam_photos.md](docs/webcam_photos.md)
+
+## 10. Fourth model: FlatShapeNet and Ben's photos (6:59 PM)
+
+**Pictures added**
+
+- **FlatShapeNet**, which Ben asked for. It turned out to be a program that imitates hand
+  drawing, with no pictures included. Claude ran it to make 10,400 pictures and kept 1,605 that
+  fit our rules.
+- **Ben's photos.** There were 31 different ones, after leaving out 8 exact copies. 19 went into
+  training and 11 were kept for testing only. One was left out, because it showed a box from a
+  corner.
+- **More busy rooms**, now 4,530 pictures, with notebook pages, faint pen lines and objects.
+
+**Built**
+
+- `src/shape_ai/data/flatshapenet.py` and `scripts/import_flatshapenet.py`
+- `scripts/import_photos.py`, which adds photos from a phone
+
+**Changed in the model**
+
+- Larger input pictures, 160 x 160 instead of 96 x 96, because thin lines disappeared
+- A second version of each picture that shows thin lines
+- Closer looks at the middle of the picture when the model is unsure
+
+**Decided by Ben:** real objects are named by their shape too. The Kindle, TV remote and cat
+scratcher changed from "unknown" to "rectangle".
+
+**Decided by Claude, not confirmed by Ben:** a drawing counts more than the page it is on, and an
+empty page is a rectangle.
+
+**Test of FlatShapeNet alone:** we trained the same network with and without it. It went from 33%
+to 97% on FlatShapeNet's own shapes, but stayed at 3 of 10 on Ben's photos.
+
+**Result:** 8 of Ben's 11 test photos right, none wrong and 3 "I'm not sure". The model trained
+only on drawings got 2. Training took 52 minutes.
+
+**Delay:** the model was ready at about 4:00 PM, but the Mac was offline, so it was copied at
+6:59 PM.
+
+Commits: `74497f3`, `e709633`. Guides: [docs/flatshapenet.md](docs/flatshapenet.md) and
+[docs/webcam_photos.md](docs/webcam_photos.md)
+
+## 11. Live webcam tests and fixes (7:08 PM to 7:37 PM)
+
+These fixes changed the program around the model. No training was needed.
+
+**Test 1, about 7:05 PM.** Ben held up a drawn triangle. Answer: "I'm not sure", with a best
+guess of unknown at 50.2%.
+
+- **Added (7:08 PM):** `src/shape_ai/sources/preview.py`, a live camera window. Space gives an
+  answer and `q` stops. Each judged picture is saved in `data/webcam/`, outside git.
+- **Likely cause:** the drawing was off to one side or too small. The program only looked closer
+  at the middle.
+- **Fixed (7:18 PM):** `src/shape_ai/model/drawing_finder.py` searches the whole picture for a
+  pen drawing. On moved or shrunken copies of Ben's test photos, right answers went from 11 to
+  41 of 55.
+
+**Test 2, 7:16 PM to 7:21 PM.** In the first four pictures, the program named a triangle, a
+circle and a rectangle, and was unsure once. In the last six (two squares, three rectangles and a
+circle) it said "I'm not sure" every time.
+
+- **Cause:** drawings on the pages behind showed through the paper.
+- **Fixed (7:37 PM):** the program makes a clean copy of the drawing without the faint lines, and
+  the model judges that copy. Five of those six pictures were then right.
+- **Cost:** Ben's test photos went from 9 to 8 right of 11, and the moved copies from 41 to 34 of
+  55. Nearly all of the lost ones became "I'm not sure".
+
+**Test 3, 7:44 PM to 7:46 PM.** Ben held up 13 new drawings, and **12 were right**. The miss was
+a square drawn as a flattened diamond, about a quarter wider than it was tall. The program said
+"I'm not sure".
+
+**Also learned:** squares and rectangles get mixed up when the long side is 1.15 to 1.3 times the
+short side.
+
+Commits: `2e1f19a`, `5d8ee52`, `3189588`, `0de9b41`. Ben saved this point as `637fcf2`.
+
+## 12. Fifth model: photos of real objects (8:22 PM to 9:58 PM)
+
+**Collecting the photos**
+
+1. Ben sent a script that downloads photos of 60 objects from Openverse. Claude wrote a new
+   version, `scripts/download_object_photos.py`, that gets up to 8 photos per object and
+   continues where it stopped.
+2. Ben ran it on the Mac. It saved 74 photos, all of round objects, before Openverse's daily
+   limit stopped it.
+3. Claude switched to Open Images, a public photo collection from Google, and wrote
+   `scripts/download_open_images.py`.
+4. Claude looked at more than 2,000 photos and kept 784: 773 from Open Images and 11 from
+   Openverse. Many others showed something else, such as people playing frisbee.
+5. `src/shape_ai/data/object_photos.csv` lists every photo with its photographer and license.
+
+| | Circle | Triangle | Square | Rectangle | Unknown | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| Training | 121 | 82 | 160 | 76 | 76 | 515 |
+| Validation | 23 | 15 | 31 | 13 | 12 | 94 |
+| Test | 38 | 27 | 50 | 29 | 31 | 175 |
+
+**Training:** 36 rounds over all pictures, 64 minutes on Claude's computer.
+
+**Result**
+
+| Right answers | Fourth model | Fifth model |
+| --- | --- | --- |
+| Photos of real objects (175) | 66 | **116** |
+| Road signs only (51) | 20 | 44 |
+| Ben's test photos (11) | 8 | 10 |
+| Ben's webcam pictures (25) | 20 | 21 |
+| Drawn busy rooms (475) | 420 | 431 |
+
+- **Better:** it got 8 of 9 flying discs and 4 of 5 calculators right, and it never saw either
+  kind in training.
+- **Still bad:** only 2 of 14 light switches were right.
+- **Worse:** on moved or shrunken copies of Ben's test photos, wrong names went from 3 to 8 of
+  55. It also calls the Kindle a square now, where the fourth model was unsure.
+
+**On the Mac**
+
+- Ben ran `download_open_images.py`. A few photos failed at first with "Connection reset by
+  peer", but all 784 are there now.
+- Ben rebuilt the similar picture search at 10:00 PM. It holds 7,384 pictures.
+- Ben tried a few nearby objects with the webcam. It seems to work, but it needs more testing.
+  Three pictures were saved, which is too few for a score.
+
+Commits: `a066510`, `ca67aed`, `41ec654`, `8fd54be`. Guide:
+[docs/object_photos.md](docs/object_photos.md)
+
+## Where we stopped
+
+**Scores of the current model** on pictures it did not train on:
+
+| Test pictures | Right | Wrong name | Not sure, but should have known |
+| --- | --- | --- | --- |
+| Clean drawn shapes (240) | 240 | 0 | 0 |
+| Outlined and unknown shapes (510) | 501 | 9 | 0 |
+| FlatShapeNet drawings (280) | 269 | 6 | 5 |
+| Drawn busy rooms (475) | 431 | 12 | 32 |
+| Photos of real objects (175) | 116 | 24 | 35 |
+| Ben's phone photos (11) | 10 | 1 | 0 |
+
+Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
+
+**Automatic tests:** the number grew from 99 with the first model to 216. All 216 pass on
+Claude's Linux computer. The full set has not been confirmed on the Mac.
+
+**On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal
+photos, webcam pictures and other people's photos stay out of git on purpose.
