@@ -205,7 +205,7 @@ def test_a_named_drawing_wins_and_an_unknown_one_does_not_count(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     drawing = PICTURE[:50, :50]
-    monkeypatch.setattr("shape_ai.model.predictor.cut_drawings", lambda image, most: [drawing])
+    monkeypatch.setattr("shape_ai.model.predictor.copy_largest_drawing", lambda image: drawing)
     named = fake_network(monkeypatch, tmp_path, [(1, 0.95)]).predict(PICTURE)
     assert named.label == "triangle" and named.view is drawing
     # Sure that the drawing is unknown: the whole picture still gets its turn.

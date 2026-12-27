@@ -332,9 +332,9 @@
     }
   ],
   "with_closer_looks": {
-    "right": 422,
-    "wrong": 17,
-    "unsure": 36
+    "right": 420,
+    "wrong": 20,
+    "unsure": 35
   },
   "kinds": {
     "circle": {

@@ -38,9 +38,9 @@ Unseen test images. The CNN's settings were final before these were scored.
 | --- | --- | --- |
 | Clean (240) | **100%** | 0 |
 | Outlined shapes and unknown shapes (510) | 98% | 9 |
-| Drawn busy room and notebook pages (475) | 89% | 17 |
+| Drawn busy room and notebook pages (475) | 88% | 20 |
 | FlatShapeNet, wobbly and dashed lines (280) | 96% | 7 |
-| **Ben's photos (11)** | **9 of 11** | **0** |
+| **Ben's photos (11)** | **8 of 11** | **0** |
 
 This is what the program says, with the 80% rule and the closer looks explained below. "I'm
 not sure" is the right reply for an unknown shape. With shadow the model alone gets 97.5%
@@ -56,7 +56,7 @@ photos will probably score lower.
 
 | | Before photos | Now |
 | --- | --- | --- |
-| Ben's 11 test photos, right | 2 | 9 (5 with one look at the whole picture) |
+| Ben's 11 test photos, right | 2 | 8 (5 with one look at the whole picture) |
 | Clean test images | 100% | 100% |
 | FlatShapeNet shapes, right | 57% | 97% |
 | Lines in the background (not trained, validation) | 81.7% | 65.8% |
@@ -80,24 +80,36 @@ The first photos were nearly all "I'm not sure". Four changes helped:
 
 ### Finding the drawing (`drawing_finder.py`)
 
-Ben's first webcam triangle got "I'm not sure". A second picture of the same drawing was
-named correctly, but not after we moved it toward an edge or shrank it to half its size.
-The closer looks only covered the middle, so the likely cause was the place of the drawing.
+Two things went wrong with the first live webcam pictures:
 
-Now the program first searches the whole picture for a pen drawing: thin dark lines with
-even, empty paper around them. It cuts out a square around the largest one, and the CNN
-judges that square. The search never decides the shape. This needed no new training.
+- **The drawing was not in the middle, or it was small.** The closer looks only covered the
+  middle of the picture.
+- **Drawings on the page behind showed through.** The model then saw a rectangle inside a
+  faint circle, plus creases in the paper, and said "I'm not sure".
 
-| Right answers | Middle only | With the search |
+Now the program first makes a clean copy of the drawing, before the model looks:
+
+1. Search the whole picture for thin dark lines with even, empty paper around them.
+2. Keep only lines at least 45% as dark as the pen line. This drops the page behind.
+3. Copy the largest drawing onto plain light gray paper, in the middle, at a fixed size.
+
+The CNN judges that copy. The search itself never decides the shape. If the CNN is not sure
+about the copy, the program looks at the real picture, as before. This needed no training.
+
+| Right answers | Without the copy | With the copy |
 | --- | --- | --- |
-| Ben's 11 test photos | 8 | 9 |
-| The same photos, moved or made smaller in five ways (55) | 11 | 41 |
-| Wrong names among those 55 | 2 | 2 |
+| Ben's 10 webcam drawings (used to find this fix) | 2 | 8 |
+| Ben's 11 test photos | 8 | 8 |
+| The same photos, moved or made smaller in five ways (55) | 11 | 34 |
 | FlatShapeNet (280) | 271 | 269 |
+| Drawn busy room (475) | 422 | 420 |
 
-The clean, outlined and busy-room test sets kept the same scores. The search finds lines on
-paper, not objects: a Kindle or a cut-out shape still has to be near the middle and large.
-A pentagon drawing among the training photos is still called a rectangle.
+The webcam score is too good to be true for new drawings, because we built the fix with
+those pictures. The price is a few more wrong names: 7 instead of 5 on FlatShapeNet, 20
+instead of 17 in the busy room, and 3 instead of 2 on the moved photos.
+
+The search finds pen lines, not objects. A Kindle, a coaster or a tissue box still has to be
+recognized from the picture itself, and a coaster and a tissue box were both "not sure".
 
 ### "I'm not sure"
 
@@ -252,7 +264,7 @@ difference. The last two trials were stopped early, so read these as a direction
 | `src/shape_ai/model/evaluation.py` | Accuracy, precision, recall, F1, confusion matrix |
 | `src/shape_ai/model/plots.py` | Draws the pictures in `reports/cnn/` |
 | `src/shape_ai/model/predictor.py` | Classifies one image, or says "I'm not sure" |
-| `src/shape_ai/model/drawing_finder.py` | Finds a pen drawing anywhere in the picture |
+| `src/shape_ai/model/drawing_finder.py` | Finds a pen drawing anywhere in the picture and makes a clean copy |
 | `scripts/*_cnn.py`, `scripts/generate_extra_images.py` | The commands above |
 
 ## Experiment record

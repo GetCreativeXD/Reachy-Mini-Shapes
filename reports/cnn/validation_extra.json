@@ -79,8 +79,8 @@
   "answered_accuracy": 1.0,
   "mistakes": [],
   "with_closer_looks": {
-    "right": 226,
-    "wrong": 2,
+    "right": 227,
+    "wrong": 1,
     "unsure": 0
   },
   "kinds": {
