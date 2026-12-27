@@ -50,7 +50,7 @@ def test_keys_choose_the_label_and_save(tmp_path: Path, monkeypatch: pytest.Monk
     keys = iter([ord(" "), ord("3"), ord(" "), ord(" "), ord("u"), 255, ord("q")])
     monkeypatch.setattr(take_photos.cv2, "imshow", lambda name, view: None)
     monkeypatch.setattr(take_photos.cv2, "waitKey", lambda wait: next(keys))
-    monkeypatch.setattr(take_photos, "window_closed", lambda: False)
+    monkeypatch.setattr(take_photos, "window_closed", lambda window: False)
     take_photos.take_photos([PHOTO] * 10, PhotoAlbum(tmp_path, "test", "sofa"))
     counts = summarize(tmp_path)["test"]
     assert counts["circle"] == 1 and counts["square"] == 1

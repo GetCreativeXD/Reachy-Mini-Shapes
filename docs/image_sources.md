@@ -22,6 +22,7 @@ When the robot arrives, only `robot.py` has to change.
 | `src/shape_ai/sources/base.py` | The promise: `read()`, `close()`, `name` and the errors |
 | `src/shape_ai/sources/file.py` | Reads one image, or every image in a folder |
 | `src/shape_ai/sources/webcam.py` | Reads live frames with OpenCV |
+| `src/shape_ai/sources/preview.py` | Shows a camera live and waits for the space key |
 | `src/shape_ai/sources/robot.py` | Placeholder that says the robot is not available yet |
 | `src/shape_ai/seed.py` | `set_seed(42)` makes random steps repeatable |
 | `scripts/load_image.py` | Loads one image and describes it |

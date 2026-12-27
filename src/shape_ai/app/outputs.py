@@ -2,6 +2,8 @@
 
 import json
 
+from shape_ai.sources import PreviewSource
+
 from .result import ShapeResult
 
 
@@ -21,6 +23,16 @@ class ConsoleOutput:
         for match in result.similar_examples:
             kind = match.example.kind.replace("_", " ")
             print(f"    {match.similarity:.3f}  {kind:20} {match.example.path}")
+
+
+class PreviewOutput:
+    """Show the answer under the live camera picture."""
+
+    def __init__(self, preview: PreviewSource) -> None:
+        self.preview = preview
+
+    def show(self, result: ShapeResult) -> None:
+        self.preview.answer = f"{result.message} ({result.best_guess}, {result.confidence:.0%})"
 
 
 class JsonOutput:

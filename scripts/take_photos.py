@@ -18,7 +18,6 @@ from pathlib import Path
 import sys
 
 import cv2
-import numpy as np
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
@@ -26,11 +25,9 @@ sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 from shape_ai.data.config import ANSWER_NAMES, SPLIT_NAMES  # noqa: E402
 from shape_ai.data.photos import GOALS, PhotoAlbum, summarize  # noqa: E402
 from shape_ai.sources import ImageSource, SourceError, WebcamSource  # noqa: E402
+from shape_ai.sources.preview import ESCAPE, draw_view, window_closed  # noqa: E402
 
 WINDOW = "Take photos"
-VIEW_SIZE = 600  # pixels on your screen; the saved photo does not depend on it
-BAR = 70  # height of the text strip under the picture
-ESCAPE = 27
 
 
 def main() -> int:
@@ -62,9 +59,11 @@ def take_photos(source: ImageSource, album: PhotoAlbum) -> None:
     label = ANSWER_NAMES[0]
     note = "Press space to take a photo"
     for image in source:
-        cv2.imshow(WINDOW, draw_view(image, label, album, note))
+        progress = f"{label}: {album.count(label)} of {GOALS[album.split]}"
+        lines = (f"{progress}   ({album.split}, {album.place})", note)
+        cv2.imshow(WINDOW, draw_view(image, lines))
         key = cv2.waitKey(30) & 0xFF
-        if key in (ord("q"), ESCAPE) or window_closed():
+        if key in (ord("q"), ESCAPE) or window_closed(WINDOW):
             return
         if ord("1") <= key < ord("1") + len(ANSWER_NAMES):
             label = ANSWER_NAMES[key - ord("1")]
@@ -74,25 +73,6 @@ def take_photos(source: ImageSource, album: PhotoAlbum) -> None:
         elif key == ord("u"):
             removed = album.undo()
             note = f"Deleted {removed.parent.name}/{removed.name}" if removed else "Nothing to undo"
-
-
-def window_closed() -> bool:
-    return cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1
-
-
-def draw_view(image: np.ndarray, label: str, album: PhotoAlbum, note: str) -> np.ndarray:
-    """The picture on screen: mirrored, with a guide box and text. None of it is saved."""
-    view = cv2.resize(image[:, ::-1], (VIEW_SIZE, VIEW_SIZE))  # mirrored, easier to aim
-    # The shape should be inside the box, and about half as wide as the picture.
-    edge = VIEW_SIZE // 8
-    cv2.rectangle(view, (edge, edge), (VIEW_SIZE - edge, VIEW_SIZE - edge), (255, 255, 255), 1)
-    bar = np.zeros((BAR, VIEW_SIZE, 3), dtype=np.uint8)
-    done, goal = album.count(label), GOALS[album.split]
-    lines = (f"{label}: {done} of {goal}   ({album.split}, {album.place})", note)
-    for line, y in zip(lines, (28, 56)):
-        cv2.putText(bar, line, (12, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1,
-                    cv2.LINE_AA)
-    return cv2.cvtColor(np.vstack([view, bar]), cv2.COLOR_RGB2BGR)  # OpenCV shows BGR
 
 
 def print_counts(root: Path) -> None:
