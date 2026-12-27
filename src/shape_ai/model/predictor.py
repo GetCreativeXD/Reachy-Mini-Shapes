@@ -1,19 +1,23 @@
 """Classify one image with a trained checkpoint. Later stages should use this class."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
 import torch
 
 from shape_ai.data.config import ANSWER_NAMES, UNKNOWN_NAME
-from shape_ai.data.preprocess import to_model_input
+from shape_ai.data.preprocess import center_square, to_model_input
 
 from .checkpoint import load_checkpoint
 
 # A starting guess, not a proven value. Raise it for fewer wrong answers and
 # more "I'm not sure"; lower it for the opposite.
 DEFAULT_THRESHOLD = 0.80
+
+# When it is not sure, it looks closer: at the middle square of the picture, and then at
+# the middle 75% and 55% of that square. A small drawing then fills more of the view.
+CLOSER_LOOKS: tuple[float, ...] = (1.0, 0.75, 0.55)
 
 
 @dataclass(frozen=True)
@@ -24,6 +28,8 @@ class Prediction:
     best_guess: str
     confidence: float
     probabilities: dict[str, float]
+    # The part of the picture behind this answer, if it is not the whole picture.
+    view: np.ndarray | None = field(default=None, repr=False, compare=False)
 
     def sentence(self) -> str:
         """A fixed reply, with no language model involved."""
@@ -42,11 +48,37 @@ class ShapePredictor:
         self.threshold = threshold
 
     def predict(self, image: np.ndarray) -> Prediction:
-        """Classify an RGB uint8 image of shape (height, width, 3)."""
+        """Classify an RGB uint8 image of shape (height, width, 3).
+
+        The first sure answer counts, also when it is "unknown". Every extra look is one more chance to be wrong, so
+        the closer looks must be surer: 90% when the threshold is 80%. If none is sure
+        enough, the answer about the whole picture stays.
+        """
+        first = self._look(image, self.threshold)
+        if first.confidence >= self.threshold:
+            return first
+        closer_threshold = (1 + self.threshold) / 2
+        middle = center_square(image)
+        for share in CLOSER_LOOKS:
+            view = cut_middle(middle, share)
+            closer = self._look(view, closer_threshold)
+            if closer.confidence >= closer_threshold:
+                return replace(closer, view=view)
+        return first
+
+    def _look(self, image: np.ndarray, threshold: float) -> Prediction:
         batch = torch.from_numpy(to_model_input(image)).unsqueeze(0)  # a batch of one
         with torch.no_grad():
             probabilities = self.model(batch).softmax(dim=1)[0]
-        return decide(probabilities, self.threshold)
+        return decide(probabilities, threshold)
+
+
+def cut_middle(square: np.ndarray, share: float) -> np.ndarray:
+    """Keep only the middle of a square picture. share=0.75 keeps 75% of each side."""
+    side = len(square)
+    kept = max(1, round(side * share))
+    start = (side - kept) // 2
+    return square[start : start + kept, start : start + kept]
 
 
 def decide(probabilities: torch.Tensor, threshold: float) -> Prediction:

@@ -1,7 +1,8 @@
 # Teaching the model your webcam
 
 The model learned from clean drawings and then met a real room. This page is about closing
-that gap, in two steps: drawn pictures of shapes in a busy room, and photos you take.
+that gap, in two steps: drawn pictures of shapes in a busy room, and photos you take. The
+results so far are in [cnn.md](cnn.md).
 
 ## Take the photos
 
@@ -37,16 +38,27 @@ Use your own place names, but a different background each time. To see what you 
 python scripts/take_photos.py --count
 ```
 
+### What counts as what
+
+| In the picture | Label |
+| --- | --- |
+| A drawing on a page | The drawing, not the page |
+| An empty page | rectangle |
+| A real object with one clear flat shape: Kindle, plate, coaster | Its shape |
+| Another shape, a mug, a shoe, a cat, or just the room | unknown |
+
+A box seen from a corner shows several sides at once. Leave such photos out, or turn the box
+until you see only its front.
+
 ### What to hold up
 
-- **Make each shape twice:** once drawn with a thick marker on paper, once cut out of
-  colored paper. Take half of the photos with each.
-- **Make new ones for the test spot**, in other sizes or colors. Then the test shows whether
-  the model knows circles, not whether it remembers *your* circle.
-- **Square:** measure it, all sides equal. **Rectangle:** the long side at least one and a
-  half times the short side. **Triangle:** no very sharp corners.
-- **Unknown:** mix a few photos with nothing, an empty hand, a mug or phone, and drawn
-  shapes such as a star or a heart. Avoid things that really are a circle or rectangle.
+- **Mix drawings and real objects**, about half each. Draw some with a pen and some with a
+  thick marker.
+- **Use different things.** Five drawings photographed once teach more than one drawing
+  photographed five times.
+- **Use new ones for the test spot.** Then the test shows whether the model knows circles,
+  not whether it remembers *your* circle.
+- **Square:** all sides about equal. **Rectangle:** clearly longer, at least 1.2 times.
 
 ### How to hold it
 
@@ -54,6 +66,18 @@ python scripts/take_photos.py --count
 - Change something before every photo: distance, angle, position, hand, light. Ten nearly
   equal photos teach about as much as one.
 - Fingers may touch the edge, but should not hide a corner.
+
+### Photos from a phone
+
+Put them in one folder and name them after their label: `circle.jpeg`, `circle2.jpeg`. Then:
+
+```bash
+python scripts/import_photos.py ~/Downloads/shapes --split train --place phone
+```
+
+If the folder has photos of several drawings that should go to different splits, make a table
+with the columns `file`, `label`, `drawing` and `split`, and use `--list photo_list.csv`. All
+photos of one drawing must be in the same split, and the command checks that.
 
 ### Privacy
 
@@ -66,12 +90,12 @@ which git ignores too.
 ```bash
 python scripts/generate_scenes.py                         # only if data/scenes is missing
 python scripts/train_cnn.py                               # finds data/photos by itself
-python scripts/evaluate_cnn.py --photos --split validation
+python scripts/evaluate_cnn.py --photos --split validation   # if you have those
 python scripts/evaluate_cnn.py --photos                   # the final score on photos
 python scripts/build_vector_store.py                      # always after training
 ```
 
-Training needs photos of all five labels for both `train` and `validation`.
+You may also train without photos, or without some labels. The more photos of each, the better.
 
 ## Ideas to learn here
 
@@ -79,12 +103,12 @@ Training needs photos of all five labels for both `train` and `validation`.
 webcam photos are two different "domains", and the drop in score between them is the gap.
 
 **Synthetic data.** `scenes.py` draws a room, a shape, a hand, uneven light and camera blur.
-It gives thousands of pictures with labels that are always right. But it only contains what
+It gives thousands of pictures, and we know the label of each. But it only contains what
 we thought of. Real photos contain the rest, so we need both.
 
 **Data leakage.** Ten photos from one spot are almost copies. If some were used for training
 and others for testing, the model could score well by remembering the spot. So a place
-belongs to one split, and `take_photos.py` refuses to mix them.
+or a drawing belongs to one split, and both photo commands refuse to mix them.
 
 **Oversampling.** A hundred photos among thousands of drawings would hardly count. Each photo
 is shown five times per epoch, each time turned, zoomed and shifted a little
@@ -100,11 +124,12 @@ source, your training photos and the app's pictures are cut in exactly the same 
 | --- | --- |
 | `src/shape_ai/data/scenes.py` | Draws shapes held up in a busy room |
 | `src/shape_ai/data/photos.py` | Names, saves and counts your photos |
-| `scripts/generate_scenes.py` | Creates the 3,720 pictures in `data/scenes` |
+| `scripts/import_photos.py` | Adds photos from a phone |
+| `scripts/generate_scenes.py` | Creates the 4,530 pictures in `data/scenes` |
 | `scripts/take_photos.py` | The camera window |
 | `tests/test_scenes.py`, `tests/test_photos.py` | Automatic checks |
 
 ![Drawn practice pictures](scenes_preview.png)
 
-One row each: circle, triangle, square, rectangle, star, ellipse, and rooms without a shape.
-The last three rows are all "unknown".
+One row each: circle, triangle, square, rectangle, empty page (a rectangle), star, and rooms
+without a shape. The last two rows are "unknown".

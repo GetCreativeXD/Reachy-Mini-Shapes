@@ -93,11 +93,16 @@ def plot_examples(
     for axis, image, caption in zip(axes.flat, images, captions):
         axis.imshow(image.permute(1, 2, 0).numpy())
         axis.set_title(caption, fontsize=9, color=TEXT)
-    _save(figure, path)
+    _save(figure, path, dpi=100)
 
 
-def _save(figure: plt.Figure, path: Path) -> None:
+def _save(figure: plt.Figure, path: Path, dpi: int = 130) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.tight_layout()
-    figure.savefig(path, dpi=130, facecolor="white", bbox_inches="tight")
+    # Photo-like pictures are saved as .jpg, which makes them about ten times smaller. That
+    # matters because git keeps every old version. "quality" only affects .jpg files.
+    options = {"quality": 85} if path.suffix == ".jpg" else {}
+    figure.savefig(
+        path, dpi=dpi, facecolor="white", bbox_inches="tight", pil_kwargs=options
+    )
     plt.close(figure)

@@ -11,7 +11,7 @@ from shape_ai.model.network import ShapeCNN
 
 @torch.no_grad()
 def embed_batch(model: ShapeCNN, images: torch.Tensor) -> np.ndarray:
-    """Embed (N, 3, 96, 96) prepared images. Returns (N, 256), each row of length 1."""
+    """Embed (N, 3, 160, 160) prepared images. Returns (N, 256), each row of length 1."""
     model.eval()  # as in prediction: no dropout, and BatchNorm keeps its learned averages
     return normalize(torch.cat([model.embed(part) for part in images.split(128)]).numpy())
 

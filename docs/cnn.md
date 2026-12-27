@@ -11,12 +11,13 @@ From the project folder, with the environment active (see the README):
 python scripts/generate_dataset.py          # only if data/shapes is missing
 python scripts/generate_extra_images.py     # only if data/extra is missing
 python scripts/generate_scenes.py           # only if data/scenes is missing; about a minute
-python scripts/train_cnn.py                 # took 12 minutes on a 4-core computer
+python scripts/train_cnn.py                 # took 52 minutes on a 4-core computer
 python scripts/evaluate_cnn.py --split validation                  # while you experiment
 python scripts/evaluate_cnn.py --split validation --stress shadow  # or noise
 python scripts/evaluate_cnn.py --split validation --extra          # outlined and unknown shapes
 python scripts/evaluate_cnn.py --split validation --scenes         # shapes in a busy room
 python scripts/evaluate_cnn.py              # the final test score
+python scripts/evaluate_cnn.py --photos     # on photos; also --flatshapenet
 python scripts/predict_cnn.py data/shapes/test/circle/circle_0340.png
 python -m pytest tests/test_cnn.py tests/test_extra.py tests/test_scenes.py   # checks
 ```
@@ -33,40 +34,49 @@ processor. If a Mac's graphics chip gives an error, add `--device cpu`.
 
 Unseen test images. The CNN's settings were final before these were scored.
 
-| Test images | CNN | OpenCV rules |
+| Test images | Right reply | Named a wrong shape |
 | --- | --- | --- |
-| Clean (240) | **100%** | 100% |
-| Half in shadow (240) | **97.1%** | 68.3% |
-| Very strong noise (240) | **98.3%** | 65.8% |
-| Outlined circles, triangles, squares, rectangles (120) | 99% | 100% |
-| Unknown shapes, should get "I'm not sure" (390) | 98% | 97% |
-| Our shapes in a drawn busy room (240) | **96%** | 8% |
-| Unknown shapes, or none, in a drawn busy room (220) | 94% | 93% |
+| Clean (240) | **100%** | 0 |
+| Outlined shapes and unknown shapes (510) | 98% | 9 |
+| Drawn busy room and notebook pages (475) | 89% | 17 |
+| FlatShapeNet, wobbly and dashed lines (280) | 97% | 5 |
+| **Ben's photos (11)** | **8 of 11** | **0** |
 
-In the last four rows, a reply counts as right only after the 80% confidence rule below.
-**None of these are real photos.** The score on your webcam is still unknown.
+This is what the program says, with the 80% rule and the closer looks explained below. "I'm
+not sure" is the right reply for an unknown shape. With shadow the model alone gets 97.5%
+right and with very strong noise 92.9%, when it must always answer. OpenCV rules get 68.3%
+and 65.8%.
 
-### Three versions of the model
+**Read the photo score with care.** Eleven photos are very few: one more or less is 9 points.
+They show six drawings and objects, and no square. No photo of these was used for training,
+but some of them showed us what to improve, and they were taken in the same rooms. New
+photos will probably score lower.
 
-The first was trained on clean images only. The second added shadow, noise, outlined and
-unknown shapes. The third, now in use, added drawn busy rooms. All were scored on the same
-validation images, except that the first was never scored on busy rooms:
+### Versions of the model
 
-| Validation images | First | Second | Now |
-| --- | --- | --- | --- |
-| Clean | 97.5% | 100% | 100% |
-| Half in shadow | 47.1% | 84.2% | 94.6% |
-| Very strong noise | 25.0% | 96.2% | 97.1% |
-| Drawn busy room, with unknown shapes | | 53.1% | 96.1% |
-| Lines in the background (not trained) | 25.0% | 21.7% | 81.7% |
-| Edge partly covered by a disc (not trained) | 85.4% | 72.9% | 90.4% |
-| Second shape on top (not trained) | 60.0% | 27.1% | 27.1% |
+| | Before photos | Now |
+| --- | --- | --- |
+| Ben's 11 test photos, right | 2 | 8 (5 without closer looks) |
+| Clean test images | 100% | 100% |
+| FlatShapeNet shapes, right | 57% | 97% |
+| Lines in the background (not trained, validation) | 81.7% | 65.8% |
+| Edge partly covered by a disc (not trained, validation) | 90.4% | 77.1% |
+| Second shape on top (not trained, validation) | 27.1% | 27.5% |
 
-The lines and the disc are drawn by other code than the busy rooms, so the model learned
-something more general than our own drawing style.
+The photo and FlatShapeNet rows count sure answers only. Not everything improved: covered shapes and lines in the
+background got worse. The model mostly answers "I'm not sure" there.
 
-A second shape on top is still a weak spot. The model says "I'm not sure" to 171 of those
-240, but when it does name a shape, only 65% are right. It was 81% before.
+### What the photos changed
+
+The first photos were nearly all "I'm not sure". Four changes helped:
+
+1. **Larger pictures:** 160x160 instead of 96x96. A thin pen line was less than a pixel wide.
+2. **A second view of the picture** that shows thin lines (`show_lines` in `network.py`).
+3. **More lifelike practice pictures:** notebook pages, faint pen lines, objects with prints.
+4. **Closer looks.** When the model is unsure, the program looks at the middle of the
+   picture, then closer still. A small triangle that got 38% in the whole picture got nearly
+   100% close up. A closer look must be 90% sure, and it stops once the model is sure that
+   the shape is unknown. Without that last rule, it named 40 unknown shapes wrongly, not 9.
 
 ### "I'm not sure"
 
@@ -80,35 +90,38 @@ whether it learned "none of my four shapes" or only memorized the nine:
 | Never seen in training | "I'm not sure" |
 | --- | --- |
 | Heart, arrow, crescent | 100% |
-| Trapezoid | **70%** |
+| Trapezoid | **80%** |
 | In a busy room: heart, crescent | 100% |
-| In a busy room: arrow | **73%** |
-| In a busy room: trapezoid | **67%** |
+| In a busy room: arrow | 87% |
+| In a busy room: trapezoid | 80% |
 
-A trapezoid looks a lot like a rectangle or a cut-off triangle, and 9 of 30 got a wrong,
+A trapezoid looks a lot like a rectangle or a cut-off triangle, and 6 of 30 got a wrong,
 confident answer. An arrow is a rectangle with a triangle on it, and in a busy room the
 model sometimes sees only the rectangle. So the idea carries over to new shapes, but not to every close look-alike.
 We could add trapezoids to training, but then they could no longer serve as this check.
 
-![Mistakes on the extra test images](../reports/cnn/test_extra_mistakes.png)
+![Mistakes on the extra test images](../reports/cnn/test_extra_mistakes.jpg)
 
-### Mistakes in a busy room
+### Weak spots
 
-![Mistakes in a drawn busy room](../reports/cnn/test_scenes_mistakes.png)
+![Mistakes in a drawn busy room](../reports/cnn/test_scenes_mistakes.jpg)
 
-When it named a shape in a busy room, 94% were right. The wrong ones were nearly all unknown
-shapes, mostly arrows and trapezoids. Shapes with almost the same brightness as the
-background are hard too, because the model does not look at color.
+- **Empty pages.** Only 5 of 15 drawn empty pages are called a rectangle.
+- **Squares** in a busy room: 77% right. Since people draw short rectangles, the two are now
+  closer together.
+- **Small or tilted objects among other things**, such as a Kindle on a full table.
+- **Colors of equal brightness**, because the model does not look at color.
 
 ## How it works
 
 ### The model (`network.py`)
 
-An image is a grid of numbers. The network has 292,661 adjustable numbers, called weights,
+An image is a grid of numbers. The network has 440,517 adjustable numbers, called weights,
 that turn this grid into five scores.
 
-1. **Remove color.** Make the image gray and give every image the same contrast.
-2. **Four convolution blocks.** Each slides small 3x3 filters over the image. A filter
+1. **Remove color.** Make the image gray and give every image the same contrast. Add a
+   second version in which each pixel is compared with its neighbors, which shows thin lines.
+2. **Five convolution blocks.** Each slides small 3x3 filters over the image. A filter
    gives a high number where it finds its pattern. Then pooling halves the image, so the
    next block sees a larger part of the shape.
 3. **Summary.** For each of 128 filters, keep the average ("how much of this is there?")
@@ -144,9 +157,10 @@ For every batch of 32 images:
    directions are the *gradients*.
 4. **Step:** move every weight a little that way. AdamW chooses how far.
 
-Going through all 4,950 training images once is an *epoch*. We do 40. After each one we
-measure 1,068 validation images and save the network if its validation loss is the lowest
-so far. That saved file is the *checkpoint*. The best one came from epoch 37.
+Going through all training images once is an *epoch*: 6,850 drawn pictures, and 19 photos
+shown five times each. We do 36. After each one we
+measure 1,288 validation images and save the network if its validation loss is the lowest
+so far. That saved file is the *checkpoint*. The best one came from epoch 35.
 
 ### The training curves
 
@@ -225,10 +239,11 @@ difference. The last two trials were stopped early, so read these as a direction
   starting `2a26d3c1d8d0`. The clean test images are unchanged since the first model.
 - Extra images: seed 1042, 930 training, 228 validation and 510 test images, fingerprint
   starting `85b540881c9b`. See `docs/extra_preview.png`.
-- Busy rooms: seed 2042, 2,900 training, 360 validation and 460 test images, fingerprint
-  starting `af16e12c710b`. See `docs/scenes_preview.png`.
-- Webcam photos: none yet.
-- Settings: seed 42, 40 epochs, batch size 32, peak learning rate 0.003, weight decay 0.01.
+- Busy rooms: seed 2042, 3,680 training, 375 validation and 475 test images, fingerprint
+  starting `67788eff0a13`. See `docs/scenes_preview.png`.
+- FlatShapeNet: 1,120 training, 205 validation and 280 test images.
+- Photos: 19 for training, 11 for testing. Not in git.
+- Settings: seed 42, 36 epochs, batch size 32, peak learning rate 0.003, weight decay 0.01.
 - PyTorch 2.16.0, on a processor. Choices were made on validation images. The test images
   were scored after the settings were final.
 - All numbers are in `reports/cnn/*.json`.
@@ -238,5 +253,5 @@ difference. The last two trials were stopped early, so read these as a direction
 - In `extra.py`, move `"trapezoid"` to `TRAINED_KINDS`, generate the images into a new folder
   and train with `--extra-data`. Do the look-alikes improve?
 - Change `epochs` to 10 in `training.py`, train, and look at the curves.
-- In `network.py`, replace `remove_color(images)` with `images`, and `conv_block(1, 16, layers=1)`
-  with `conv_block(3, 16, layers=1)`. Does it still learn? The first model did not.
+- In `predictor.py`, set `CLOSER_LOOKS` to `()` and run `evaluate_cnn.py --photos`. Which
+  photos does the program no longer recognize?

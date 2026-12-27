@@ -1,5 +1,6 @@
 """The training loop: show images, measure the error, adjust the network, repeat."""
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ class TrainingConfig:
     """The settings you choose. The network's weights are what training chooses."""
 
     seed: int = 42
-    epochs: int = 40  # one epoch = every training image seen once
+    epochs: int = 36  # one epoch = every training image seen once
     batch_size: int = 32  # images looked at before each adjustment
     learning_rate: float = 0.003  # peak size of each adjustment
     warm_up_share: float = 0.4  # shadow and noise reach full use after 40% of the epochs
@@ -59,23 +60,22 @@ def train(
     checkpoint_path: Path,
     config: TrainingConfig,
     device: torch.device,
-    scenes_dir: Path | None = None,
+    more_dirs: Sequence[Path] = (),
     photos_dir: Path | None = None,
 ) -> list[EpochResult]:
     """Train a new network and keep the version that does best on validation images.
 
-    Scenes (drawn busy rooms) and photos (from your webcam) are optional.
+    `more_dirs` are further sets of drawn pictures, such as data/scenes. Photos are
+    optional, and so is each of their splits: you may have test photos only.
     """
     set_seed(config.seed)
-    drawn_dirs = [folder for folder in (data_dir, extra_dir, scenes_dir) if folder]
+    drawn_dirs = [data_dir, extra_dir, *more_dirs]
     train_parts = [ShapeDataset(folder, "train", augment=True) for folder in drawn_dirs]
-    if photos_dir:
-        photos = ShapeDataset(photos_dir, "train", augment=True, move=True)
+    if photos_dir and (photos_dir / "train").is_dir():
+        photos = ShapeDataset(photos_dir, "train", augment=True, move=True, complete=False)
         train_parts += [photos] * config.photo_repeats
     train_set = ConcatDataset(train_parts)
-    validation_set = make_validation_set(
-        data_dir, extra_dir, scenes_dir, photos_dir, config.photo_repeats
-    )
+    validation_set = make_validation_set(data_dir, extra_dir, more_dirs, photos_dir)
     # Shuffling matters: otherwise the first batches would hold only circles.
     train_loader = DataLoader(train_set, config.batch_size, shuffle=True)
     validation_loader = DataLoader(validation_set, batch_size=128)
@@ -131,9 +131,8 @@ def train(
 def make_validation_set(
     data_dir: Path,
     extra_dir: Path,
-    scenes_dir: Path | None = None,
+    more_dirs: Sequence[Path] = (),
     photos_dir: Path | None = None,
-    photo_repeats: int = 1,
 ) -> ConcatDataset:
     """Clean images, the same ones with shadow and noise, and the other sets.
 
@@ -143,10 +142,9 @@ def make_validation_set(
     clean = ShapeDataset(data_dir, "validation")
     spoiled = torch.stack([add_shadow_and_noise(image) for image in clean.images])
     parts = [clean, TensorDataset(spoiled, clean.labels), ShapeDataset(extra_dir, "validation")]
-    if scenes_dir:
-        parts.append(ShapeDataset(scenes_dir, "validation"))
-    if photos_dir:
-        parts += [ShapeDataset(photos_dir, "validation")] * photo_repeats
+    parts += [ShapeDataset(folder, "validation") for folder in more_dirs]
+    if photos_dir and (photos_dir / "validation").is_dir():
+        parts.append(ShapeDataset(photos_dir, "validation", complete=False))
     return ConcatDataset(parts)
 
 

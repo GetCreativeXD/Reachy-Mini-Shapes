@@ -4,7 +4,8 @@
   "dataset_fingerprints": {
     "shapes": "2a26d3c1d8d0a2022691775e894972b7b21e07913f69b5324c6178f1cb2fee66",
     "extra": "85b540881c9b58daf809b300a41b72b408674a72c3feb17eba4dbee2f3b901b1",
-    "scenes": "af16e12c710b402deac6641e8f78f2804fe92872bb47fdc3d02700eda977e2a5"
+    "scenes": "67788eff0a13e364bd1eaae45230c4fe1de82e28aec301272d5fa0a6ef566531",
+    "flatshapenet": "not repeatable: the original program uses no seed"
   },
   "answer_names": [
     "circle",
@@ -14,14 +15,14 @@
     "unknown"
   ],
   "image_count": 240,
-  "accuracy": 0.9708333611488342,
+  "accuracy": 0.9750000238418579,
   "confusion": [
     [
-      57,
+      60,
       0,
       0,
       0,
-      3
+      0
     ],
     [
       0,
@@ -33,9 +34,9 @@
     [
       0,
       0,
-      58,
-      0,
-      2
+      56,
+      4,
+      0
     ],
     [
       0,
@@ -53,71 +54,66 @@
     ]
   ],
   "recall": {
-    "circle": 0.949999988079071,
+    "circle": 1.0,
     "triangle": 1.0,
-    "square": 0.9666666388511658,
+    "square": 0.9333333373069763,
     "rectangle": 0.9666666388511658,
     "unknown": 0.0
   },
   "precision": {
     "circle": 1.0,
     "triangle": 1.0,
-    "square": 0.9830508232116699,
-    "rectangle": 1.0,
+    "square": 0.9824561476707458,
+    "rectangle": 0.9354838728904724,
     "unknown": 0.0
   },
   "f1": {
-    "circle": 0.9743589162826538,
+    "circle": 1.0,
     "triangle": 1.0,
-    "square": 0.9747898578643799,
-    "rectangle": 0.9830508232116699,
+    "square": 0.9572649598121643,
+    "rectangle": 0.9508196711540222,
     "unknown": 0.0
   },
   "threshold": 0.8,
-  "answered": 223,
-  "answered_accuracy": 1.0,
+  "answered": 226,
+  "answered_accuracy": 0.991150438785553,
   "mistakes": [
     {
-      "file": "circle/circle_0350.png",
-      "truth": "circle",
-      "guess": "unknown",
-      "confidence": 0.6951
-    },
-    {
-      "file": "circle/circle_0361.png",
-      "truth": "circle",
-      "guess": "unknown",
-      "confidence": 0.4959
-    },
-    {
-      "file": "circle/circle_0392.png",
-      "truth": "circle",
-      "guess": "unknown",
-      "confidence": 0.8966
-    },
-    {
-      "file": "square/square_0372.png",
+      "file": "square/square_0361.png",
       "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.6917
+      "guess": "rectangle",
+      "confidence": 0.393
+    },
+    {
+      "file": "square/square_0369.png",
+      "truth": "square",
+      "guess": "rectangle",
+      "confidence": 0.6843
     },
     {
       "file": "square/square_0382.png",
       "truth": "square",
+      "guess": "rectangle",
+      "confidence": 0.8649
+    },
+    {
+      "file": "square/square_0397.png",
+      "truth": "square",
+      "guess": "rectangle",
+      "confidence": 0.5231
+    },
+    {
+      "file": "rectangle/rectangle_0341.png",
+      "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.6151
+      "confidence": 0.7824
     },
     {
       "file": "rectangle/rectangle_0365.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.6126
-    },
-    {
-      "file": "rectangle/rectangle_0393.png",
-      "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.5382
+      "confidence": 0.9729
     }
-  ]
+  ],
+  "with_closer_looks": null
 }

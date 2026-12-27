@@ -3,8 +3,8 @@
     python scripts/train_cnn.py                 the real run
     python scripts/train_cnn.py --epochs 2      a quick try-out
 
-Uses data/shapes, data/extra and data/scenes, and your webcam photos in data/photos if
-there are any. Uses the training and validation images only. The test images stay untouched
+Uses data/shapes, data/extra, data/scenes and data/flatshapenet, and your photos in
+data/photos if there are any. Uses the training and validation images only. The test images stay untouched
 until scripts/evaluate_cnn.py. Running this again replaces the checkpoint.
 """
 
@@ -32,7 +32,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train the shape CNN.")
     parser.add_argument("--data", type=Path, default=PROJECT / "data" / "shapes")
     parser.add_argument("--extra-data", type=Path, default=PROJECT / "data" / "extra")
-    parser.add_argument("--scenes", type=Path, default=PROJECT / "data" / "scenes")
+    parser.add_argument(
+        "--more", type=Path, nargs="*", help="further sets of drawn pictures",
+        default=[PROJECT / "data" / "scenes", PROJECT / "data" / "flatshapenet"],
+    )
     parser.add_argument("--photos", type=Path, default=PROJECT / "data" / "photos")
     parser.add_argument(
         "--checkpoint", type=Path, default=PROJECT / "models" / "shape_cnn.pt"
@@ -52,7 +55,7 @@ def main() -> None:
     start = time.perf_counter()
     try:
         history = train(
-            args.data, args.extra_data, args.checkpoint, config, device, args.scenes, photos
+            args.data, args.extra_data, args.checkpoint, config, device, args.more, photos
         )
     except FileNotFoundError as error:
         raise SystemExit(f"{error}. See docs/cnn.md for the commands that create images.")

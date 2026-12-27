@@ -2,37 +2,37 @@
   "clean": {
     "images": 240,
     "embedding_same_label": 1.0,
-    "pixels_same_label": 0.29083333333333333,
+    "pixels_same_label": 0.2825,
     "supports_cnn": 1.0,
     "named_wrong": 0,
     "named_wrong_and_doubted": 0,
-    "named_right": 240,
+    "named_right": 239,
     "named_right_but_doubted": 0
   },
   "shadow": {
     "images": 240,
-    "embedding_same_label": 0.94,
-    "pixels_same_label": 0.24666666666666667,
-    "supports_cnn": 0.9708333333333333,
-    "named_wrong": 2,
+    "embedding_same_label": 0.9316666666666666,
+    "pixels_same_label": 0.24583333333333332,
+    "supports_cnn": 0.9833333333333333,
+    "named_wrong": 7,
     "named_wrong_and_doubted": 0,
     "named_right": 212,
     "named_right_but_doubted": 0
   },
   "noise": {
     "images": 240,
-    "embedding_same_label": 0.9783333333333334,
-    "pixels_same_label": 0.2725,
-    "supports_cnn": 0.9916666666666667,
+    "embedding_same_label": 0.8958333333333334,
+    "pixels_same_label": 0.2841666666666667,
+    "supports_cnn": 0.9875,
     "named_wrong": 0,
     "named_wrong_and_doubted": 0,
-    "named_right": 219,
+    "named_right": 183,
     "named_right_but_doubted": 0
   },
   "outlined and unknown": {
     "images": 228,
-    "embedding_same_label": 1.0,
-    "pixels_same_label": 0.19824561403508772,
+    "embedding_same_label": 0.9991228070175439,
+    "pixels_same_label": 0.18596491228070175,
     "supports_cnn": 1.0,
     "named_wrong": 0,
     "named_wrong_and_doubted": 0,
@@ -40,13 +40,13 @@
     "named_right_but_doubted": 0
   },
   "busy room": {
-    "images": 360,
-    "embedding_same_label": 0.9477777777777778,
-    "pixels_same_label": 0.22833333333333333,
-    "supports_cnn": 0.9833333333333333,
-    "named_wrong": 2,
+    "images": 375,
+    "embedding_same_label": 0.9216,
+    "pixels_same_label": 0.21653333333333333,
+    "supports_cnn": 0.9573333333333334,
+    "named_wrong": 11,
     "named_wrong_and_doubted": 0,
-    "named_right": 224,
+    "named_right": 209,
     "named_right_but_doubted": 0
   }
 }

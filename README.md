@@ -47,6 +47,8 @@ python -m pytest
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |
 | Create shapes in a busy room | `python scripts/generate_scenes.py` | [docs/webcam_photos.md](docs/webcam_photos.md) |
 | Take webcam photos for training | `python scripts/take_photos.py --split train --place desk` | [docs/webcam_photos.md](docs/webcam_photos.md) |
+| Add photos from a phone | `python scripts/import_photos.py --help` | [docs/webcam_photos.md](docs/webcam_photos.md) |
+| Import FlatShapeNet pictures | `python scripts/import_flatshapenet.py --help` | [docs/flatshapenet.md](docs/flatshapenet.md) |
 | Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
 | Score the OpenCV baseline | `python scripts/run_opencv_baseline.py` | [docs/opencv_baseline.md](docs/opencv_baseline.md) |
 | Train the PyTorch model | `python scripts/train_cnn.py` | [docs/cnn.md](docs/cnn.md) |
@@ -56,7 +58,7 @@ python -m pytest
 | Name a shape and show similar examples | `python scripts/find_similar.py photo.png` | [docs/vector_search.md](docs/vector_search.md) |
 | Score the similarity search | `python scripts/evaluate_search.py` | [docs/vector_search.md](docs/vector_search.md) |
 
-Create all three sets of images first. Scoring and predicting also need a trained model in
+Create the first three sets of images, and have `data/flatshapenet`, before you train. Scoring and predicting also need a trained model in
 `models/shape_cnn.pt`. Build the vector store again after training a new model.
 
 ## Where to find things

@@ -7,6 +7,7 @@
                                                          outlined and unknown shapes
     python scripts/evaluate_cnn.py --split validation --scenes
                                                          drawn shapes in a busy room
+    python scripts/evaluate_cnn.py --flatshapenet        wobbly pen drawings
     python scripts/evaluate_cnn.py --photos              your own webcam photos
     python scripts/evaluate_cnn.py                       the final test score
 
@@ -36,7 +37,7 @@ from shape_ai.model.checkpoint import load_checkpoint  # noqa: E402
 from shape_ai.model.dataset import ShapeDataset  # noqa: E402
 from shape_ai.model.evaluation import Evaluation, evaluate  # noqa: E402
 from shape_ai.model.plots import plot_confusion_matrix, plot_examples  # noqa: E402
-from shape_ai.model.predictor import DEFAULT_THRESHOLD  # noqa: E402
+from shape_ai.model.predictor import DEFAULT_THRESHOLD, ShapePredictor  # noqa: E402
 
 STRESS_KINDS = ("noise", "shadow", "covered", "overlap", "clutter")
 BASELINE_REPORTS = PROJECT / "reports" / "opencv_baseline"
@@ -55,6 +56,9 @@ def main() -> None:
     images.add_argument(
         "--scenes", action="store_true", help="use the shapes in a busy room instead"
     )
+    images.add_argument(
+        "--flatshapenet", action="store_true", help="use the FlatShapeNet drawings instead"
+    )
     images.add_argument("--photos", action="store_true", help="use your webcam photos instead")
     parser.add_argument("--data", type=Path, default=PROJECT / "data" / "shapes")
     parser.add_argument("--extra-data", type=Path, default=PROJECT / "data" / "extra")
@@ -66,7 +70,7 @@ def main() -> None:
     args = parser.parse_args()
 
     # The other sets of pictures, if one was chosen.
-    other = next((name for name in ("extra", "scenes", "photos") if getattr(args, name)), None)
+    other = next((name for name in ("extra", "scenes", "flatshapenet", "photos") if getattr(args, name)), None)
     folder = args.data
     if other:
         folder = args.extra_data if other == "extra" else PROJECT / "data" / other
@@ -74,7 +78,7 @@ def main() -> None:
     args.reports = args.reports or PROJECT / "reports" / ("photos" if args.photos else "cnn")
 
     model, checkpoint = load_checkpoint(args.checkpoint)
-    dataset = ShapeDataset(folder, args.split)
+    dataset = ShapeDataset(folder, args.split, complete=not args.photos)
     if args.stress:
         dataset.images = stressed_images(dataset, args.data, args.split, args.stress)
     result = evaluate(model, dataset, args.threshold)
@@ -120,6 +124,13 @@ def main() -> None:
             note = "  never seen in training" if kind in HELD_OUT_KINDS else ""
             print(f"  {kind:22}{values['cnn']:7.0%}{values['opencv']:9.0%}{note}")
 
+    replies = None
+    if not args.stress:  # stressed pictures are not stored as files
+        replies = score_replies(ShapePredictor(args.checkpoint, args.threshold), dataset)
+        print("\nThe program's reply, with closer looks when unsure:")
+        print(f"  right {replies['right']}, wrong shape {replies['wrong']}, "
+              f"\"I'm not sure\" about one of our shapes {replies['unsure']}")
+
     args.reports.mkdir(parents=True, exist_ok=True)
     details = asdict(result)
     del details["confidences"], details["replies"]  # hundreds of values nobody will read
@@ -129,6 +140,7 @@ def main() -> None:
         "dataset_fingerprints": checkpoint["dataset_fingerprints"],
         "answer_names": ANSWER_NAMES,
         **details,
+        "with_closer_looks": replies,
     }
     if other:
         report["kinds"] = kinds
@@ -174,6 +186,18 @@ def score_kinds(dataset: ShapeDataset, result: Evaluation) -> dict[str, dict[str
     }
 
 
+def score_replies(predictor: ShapePredictor, dataset: ShapeDataset) -> dict[str, int]:
+    """Count what a person would hear. Silence about an unknown shape is right."""
+    counts = {"right": 0, "wrong": 0, "unsure": 0}
+    for path, label in zip(dataset.paths, dataset.labels):
+        reply = predictor.predict(load_image(path)).label or UNKNOWN_NAME
+        if reply == ANSWER_NAMES[label]:
+            counts["right"] += 1
+        else:
+            counts["unsure" if reply == UNKNOWN_NAME else "wrong"] += 1
+    return counts
+
+
 def draw_examples(
     dataset: ShapeDataset, result: Evaluation, folder: Path, name: str
 ) -> None:
@@ -181,7 +205,7 @@ def draw_examples(
     by_file = {f"{path.parent.name}/{path.name}": i for i, path in enumerate(dataset.paths)}
     wrong = {by_file[mistake.file]: mistake for mistake in result.mistakes}
 
-    mistakes_picture = folder / f"{name}_mistakes.png"
+    mistakes_picture = folder / f"{name}_mistakes.jpg"
     mistakes_picture.unlink(missing_ok=True)  # do not leave one from an older run
     if wrong:
         shown = list(wrong.items())[:12]
@@ -200,7 +224,7 @@ def draw_examples(
                 f"{ANSWER_NAMES[dataset.labels[i]]}\n({result.confidences[i]:.0%} sure)"
                 for i in hardest
             ],
-            folder / f"{name}_correct_least_sure.png",
+            folder / f"{name}_correct_least_sure.jpg",
         )
 
 

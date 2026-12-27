@@ -34,7 +34,9 @@ class ShapeApp:
         # The answer is complete before the search starts, so the similar examples
         # cannot change the shape, the confidence or the sentence.
         message = self.responses.build(prediction)
-        matches = self.finder.find(image) if self.finder else []
+        # If the answer came from a closer look, search with that part of the picture.
+        seen = image if prediction.view is None else prediction.view
+        matches = self.finder.find(seen) if self.finder else []
         return ShapeResult(
             picture=picture,
             shape=prediction.label,

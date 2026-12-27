@@ -48,13 +48,14 @@ def main() -> None:
 
     # Two separate questions. The second answer never changes the first.
     prediction = predictor.predict(image)  # which shape is it?
-    matches = store.search(embed_image(predictor.model, image), args.count)  # what is like it?
+    seen = image if prediction.view is None else prediction.view  # after a closer look
+    matches = store.search(embed_image(predictor.model, seen), args.count)  # what is like it?
 
     evidence = compare(prediction, matches)
     print(evidence.sentence())
     for match in matches:
         print(f"  {match.similarity:.3f}  {match.example.kind:20} {match.example.path}")
-    plot_similar(image, evidence, PROJECT, args.picture)
+    plot_similar(seen, evidence, PROJECT, args.picture)
     print(f"Picture: {args.picture}")
 
 

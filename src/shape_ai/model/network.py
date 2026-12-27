@@ -26,6 +26,20 @@ def remove_color(images: torch.Tensor) -> torch.Tensor:
     return (gray - average) / (spread + 0.05)  # 0.05: never divide by almost zero
 
 
+def show_lines(gray: torch.Tensor) -> torch.Tensor:
+    """Compare every pixel with its surroundings instead of with the whole picture.
+
+    In a photo, a thin pen line is only a little darker than the paper, while a window or a
+    dark cupboard differs a lot. After remove_color the line is therefore almost nothing.
+    Subtracting the average of the 9x9 pixels around each pixel, and dividing by their
+    spread, makes such a line as visible as a strong edge.
+    """
+    average = nn.functional.avg_pool2d(gray, 9, stride=1, padding=4, count_include_pad=False)
+    squares = nn.functional.avg_pool2d(gray**2, 9, stride=1, padding=4, count_include_pad=False)
+    spread = (squares - average**2).clamp(min=0).sqrt()
+    return (gray - average) / (spread + 0.1)  # 0.1: do not blow up speckle on empty paper
+
+
 def conv_block(channels_in: int, channels_out: int, layers: int) -> nn.Sequential:
     """Look for small patterns, then halve the image size.
 
@@ -58,16 +72,17 @@ def conv_block(channels_in: int, channels_out: int, layers: int) -> nn.Sequentia
 class ShapeCNN(nn.Module):
     """RGB image in, one score per answer out.
 
-    Shapes of the data, for a batch of N images of 96x96 pixels:
+    Shapes of the data, for a batch of N images of 160x160 pixels:
 
-        (N, 3, 96, 96)   the color images, values 0..1
-        (N, 1, 96, 96)   after remove_color
-        (N, 16, 48, 48)  after block 1: edges
-        (N, 32, 24, 24)  after block 2: corners and curves
-        (N, 64, 12, 12)  after block 3: parts of shapes
-        (N, 128, 6, 6)   after block 4: whole shapes
-        (N, 256)         the embedding: the average and the maximum of each filter
-        (N, 5)           one score ("logit") per answer: four shapes and "unknown"
+        (N, 3, 160, 160)  the color images, values 0..1
+        (N, 2, 160, 160)  the gray picture, and the one that shows thin lines
+        (N, 16, 80, 80)   after block 1: edges
+        (N, 32, 40, 40)   after block 2: corners and curves
+        (N, 64, 20, 20)   after block 3: parts of shapes
+        (N, 128, 10, 10)  after block 4: small shapes
+        (N, 128, 5, 5)    after block 5: large shapes
+        (N, 256)          the embedding: the average and the maximum of each filter
+        (N, 5)            one score ("logit") per answer: four shapes and "unknown"
 
     The words on the right are the usual intuition for what the blocks learn,
     not something we told the network or measured.
@@ -76,10 +91,11 @@ class ShapeCNN(nn.Module):
     def __init__(self, answer_count: int) -> None:
         super().__init__()
         self.blocks = nn.Sequential(
-            conv_block(1, 16, layers=1),
+            conv_block(2, 16, layers=1),
             conv_block(16, 32, layers=2),
             conv_block(32, 64, layers=2),
-            conv_block(64, EMBEDDING_SIZE // 2, layers=2),
+            conv_block(64, 128, layers=2),
+            conv_block(128, EMBEDDING_SIZE // 2, layers=1),
         )
         # Dropout hides a random 20% of the embedding during training, so the
         # network cannot lean on a single number. It is off during prediction.
@@ -96,7 +112,8 @@ class ShapeCNN(nn.Module):
 
         src/shape_ai/search/ stores these numbers to find similar images.
         """
-        found = self.blocks(remove_color(images))
+        gray = remove_color(images)
+        found = self.blocks(torch.cat([gray, show_lines(gray)], dim=1))
         return torch.cat([found.mean(dim=(2, 3)), found.amax(dim=(2, 3))], dim=1)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:

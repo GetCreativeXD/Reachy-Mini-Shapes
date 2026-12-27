@@ -22,6 +22,9 @@ from shape_ai.model.predictor import ShapePredictor, decide
 from shape_ai.model.training import TrainingConfig, make_validation_set, train
 
 
+PICTURE = np.zeros((120, 160, 3), dtype=np.uint8)
+
+
 @pytest.fixture(scope="module")
 def tiny_data(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("shapes")
@@ -87,17 +90,17 @@ def test_moving_a_photo_keeps_a_square_square():
         # The spread around the middle is equal in every direction for a square.
         spread = torch.linalg.eigvalsh(torch.cov(points)).sqrt()
         assert spread[1] / spread[0] < 1.05
-        assert 0.8**2 * 900 * 0.9 < len(rows) < 1.15**2 * 900 * 1.1
+        assert 0.8**2 * 900 * 0.9 < len(rows) < 1.4**2 * 900 * 1.1
 
 
 def test_training_uses_scenes_and_photos(tiny_data: Path, tmp_path: Path):
     config = TrainingConfig(epochs=1, batch_size=16, photo_repeats=2)
     train(
         tiny_data, tiny_data, tmp_path / "model.pt", config, torch.device("cpu"),
-        scenes_dir=tiny_data, photos_dir=tiny_data,
+        more_dirs=[tiny_data], photos_dir=tiny_data,
     )
-    # Clean, spoiled, extra and scenes, plus the photos twice; 32 pictures each.
-    assert len(make_validation_set(tiny_data, tiny_data, tiny_data, tiny_data, 2)) == 6 * 32
+    # Clean, spoiled, extra, one more set and the photos; 32 pictures each.
+    assert len(make_validation_set(tiny_data, tiny_data, [tiny_data], tiny_data)) == 5 * 32
 
 
 def test_shadow_and_noise_change_the_image_but_stay_in_range():
@@ -163,11 +166,55 @@ def test_predictor_accepts_any_image_size(tmp_path: Path):
     assert sum(prediction.probabilities.values()) == pytest.approx(1, abs=1e-5)
 
 
+def fake_network(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, answers: list) -> ShapePredictor:
+    """A predictor whose looks give these (answer number, confidence) pairs in order."""
+    save_checkpoint(tmp_path / "model.pt", ShapeCNN(len(ANSWER_NAMES)), {}, {})
+    predictor = ShapePredictor(tmp_path / "model.pt")
+    looks = iter(answers)
+
+    def look(image: np.ndarray, threshold: float):
+        answer, confidence = next(looks)
+        probabilities = torch.full((5,), (1 - confidence) / 4)
+        probabilities[answer] = confidence
+        return decide(probabilities, threshold)
+
+    monkeypatch.setattr(predictor, "_look", look)
+    return predictor
+
+
+def test_a_sure_answer_needs_no_closer_look(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    prediction = fake_network(monkeypatch, tmp_path, [(0, 0.85)]).predict(PICTURE)
+    assert prediction.label == "circle" and prediction.view is None
+
+
+def test_surely_unknown_needs_no_closer_look(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # Closer looks would cut off parts of a star, until it may look like a triangle.
+    prediction = fake_network(monkeypatch, tmp_path, [(4, 0.9)]).predict(PICTURE)
+    assert prediction.label is None and prediction.best_guess == "unknown"
+
+
+def test_a_closer_look_must_be_surer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # 85% is enough for the whole picture, but not for a closer look.
+    looks = [(4, 0.6), (0, 0.85), (1, 0.95)]
+    prediction = fake_network(monkeypatch, tmp_path, looks).predict(PICTURE)
+    assert prediction.label == "triangle"
+    assert prediction.view.shape == (90, 90, 3)  # 75% of the middle 120x120
+
+
+def test_the_first_answer_stays_if_no_look_is_sure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    looks = [(2, 0.5), (0, 0.6), (1, 0.6), (4, 0.7)]
+    prediction = fake_network(monkeypatch, tmp_path, looks).predict(PICTURE)
+    assert prediction.label is None and prediction.best_guess == "square"
+
+
 def test_evaluation_counts_add_up(tiny_data: Path):
     dataset = ShapeDataset(tiny_data, "validation")
     result = evaluate(ShapeCNN(len(ANSWER_NAMES)), dataset, threshold=0.0)
-    assert sum(map(sum, result.confusion)) == len(dataset) == result.answered
+    assert sum(map(sum, result.confusion)) == len(dataset)
+    called_unknown = sum(row[-1] for row in result.confusion)
+    assert result.answered == len(dataset) - called_unknown
     right = sum(result.confusion[i][i] for i in range(4))
     assert result.accuracy == pytest.approx(right / len(dataset))
     assert len(result.mistakes) == len(dataset) - right
-    assert result.answered_accuracy == pytest.approx(result.accuracy)
+    if result.answered:  # none of these pictures is truly unknown
+        assert result.answered_accuracy == pytest.approx(right / result.answered)

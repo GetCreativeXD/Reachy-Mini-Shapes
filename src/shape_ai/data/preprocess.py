@@ -8,13 +8,14 @@ model sees something at prediction time that it never learned from.
 import numpy as np
 from PIL import Image
 
-DEFAULT_SIZE = 96
+# Large enough that a thin pen line on a page is still visible.
+DEFAULT_SIZE = 160
 
 
 def letterbox(image: np.ndarray, size: int = DEFAULT_SIZE) -> np.ndarray:
     """Fit an RGB uint8 image inside a size x size square without stretching.
 
-    Squashing 160x120 straight to 96x96 would shrink the width more than the
+    Squashing 160x120 straight to 160x160 would shrink the width more than the
     height, and a square would turn into a rectangle. Instead we shrink both
     sides by the same factor and fill the empty strips. The fill is the typical
     color of the image border, so the strips do not add strong fake edges.
@@ -40,8 +41,8 @@ def letterbox(image: np.ndarray, size: int = DEFAULT_SIZE) -> np.ndarray:
 def center_square(image: np.ndarray) -> np.ndarray:
     """Cut the largest square out of the middle of a camera picture.
 
-    A webcam picture is much wider than tall. Fitted into 96x96 as a whole, it would be
-    only 54 pixels tall, and a held-up shape would get very few of them. The sides of
+    A webcam picture is much wider than tall. Fitted into 160x160 as a whole, it would be
+    only 90 pixels tall, and a held-up shape would get very few of them. The sides of
     the picture mostly show the room, so we leave them out.
     """
     height, width = image.shape[:2]

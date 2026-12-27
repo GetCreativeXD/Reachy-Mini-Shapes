@@ -67,7 +67,7 @@ were red, it could learn "red" instead of "round". So color, position, rotation,
 noise and area are picked the same way for every class.
 
 **Batch.** The model learns from a few images at a time, called a batch. A batch
-of 32 has the shape `(32, 3, 96, 96)`: 32 images, 3 color channels, 96 x 96 pixels.
+of 32 has the shape `(32, 3, 160, 160)`: 32 images, 3 color channels, 160 x 160 pixels.
 
 **Augmentation.** Each time a training image is used, it is randomly mirrored,
 turned and brightened or darkened, so the model sees more variety. This happens
@@ -87,12 +87,13 @@ Side ratio means long side divided by short side.
 In geometry a square is also a rectangle, so we need our own rule. A shape with
 ratio 1.05 looks like a square to anyone, and calling it a rectangle would teach
 the model from labels nobody can see. The gap keeps every label clear. The cost:
-the model never sees shapes inside the gap, so its answers there are guesses.
+these pictures have no shapes inside the gap. The busy-room pictures
+start rectangles at 1.2, because people also draw and name shorter ones.
 
 ## Why preprocessing adds strips
 
 The images are 160 x 120, wider than tall like a camera frame. The model gets
-96 x 96. Squashing one into the other shrinks width more than height, and a square
+160 x 160. Squashing one into the other shrinks width more than height, and a square
 comes out as a rectangle. `letterbox` shrinks both sides equally and fills the
 empty strips with the usual border color. Use the same function for webcam and
 robot frames later.
@@ -101,16 +102,17 @@ robot frames later.
 
 - **Folder.** Step 01 says `data/raw/`. The originals are in `data/shapes/`,
   already split. Preprocessing happens in memory, so it never changes them.
-- **Size.** Step 02 suggests a size "such as 128x128". We use 96 x 96, which
-  trains faster and still shows the corners.
-- **Online images.** None are used, so there are no licenses to record yet.
+- **Size.** Step 02 suggests a size "such as 128x128". We began with 96 x 96, which
+  trains faster. Thin pen lines in photos disappeared at that size, so it is now 160 x 160.
+- **Online images.** None were downloaded. One set was made with somebody else's program;
+  its license is in [flatshapenet.md](flatshapenet.md).
 
 ## Choices that were guesses
 
 All of these are in `config.py` and easy to change:
 
 - the 1.4 minimum rectangle ratio
-- the 160 x 120 image size (the model size, 96, is in `preprocess.py`)
+- the 160 x 120 image size (the model size, 160, is in `preprocess.py`)
 - triangles have no corner under 45 degrees
 - shapes are filled, fully visible, and clearly lighter or darker than the background
 

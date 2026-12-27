@@ -46,9 +46,12 @@ def main() -> None:
         raise SystemExit(str(error))
     # The same examples, but compared pixel by pixel. If the network's embedding were
     # no better than this, there would be no reason to use it.
-    prepared = [to_model_input(load_image(PROJECT / e.path)) for e in store.examples]
-    stored_images = torch.from_numpy(np.stack(prepared))
-    pixel_store = EmbeddingStore(pixels(stored_images), store.examples, "pixels", args.engine)
+    # One picture at a time: all of them together would need several gigabytes of memory.
+    stored_pixels = np.concatenate([
+        pixels(torch.from_numpy(to_model_input(load_image(PROJECT / e.path)))[None])
+        for e in store.examples
+    ])
+    pixel_store = EmbeddingStore(stored_pixels, store.examples, "pixels", args.engine)
 
     clean, extra, scenes = (ShapeDataset(d, args.split) for d in (SHAPES, EXTRA, SCENES))
     image_sets = {

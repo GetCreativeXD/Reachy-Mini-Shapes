@@ -19,12 +19,19 @@ class ShapeDataset(Dataset):
     Works for data/shapes, and for data/extra, data/scenes and data/photos, which also
     have an "unknown" folder.
 
+    `complete=False` allows a class without images, which happens with a few photos.
+
     Everything is loaded into memory once, which is fine for a few thousand
     small images and makes each epoch fast.
     """
 
     def __init__(
-        self, data_dir: Path, split: str, augment: bool = False, move: bool = False
+        self,
+        data_dir: Path,
+        split: str,
+        augment: bool = False,
+        move: bool = False,
+        complete: bool = True,
     ) -> None:
         self.augment = augment
         self.move = move  # also shift, turn and zoom; for photos, of which we have few
@@ -35,10 +42,12 @@ class ShapeDataset(Dataset):
         for label, name in enumerate(ANSWER_NAMES):
             # sorted: the order of files on disk differs between computers.
             found = sorted((data_dir / split / name).glob("*.png"))
-            if not found and name != UNKNOWN_NAME:
+            if not found and name != UNKNOWN_NAME and complete:
                 raise FileNotFoundError(f"no .png images in {data_dir / split / name}")
             self.paths += found
             labels += [label] * len(found)
+        if not self.paths:
+            raise FileNotFoundError(f"no .png images in {data_dir / split}")
         self.labels = torch.tensor(labels)
         self.images = torch.stack(
             [torch.from_numpy(to_model_input(load_image(path))) for path in self.paths]
@@ -82,7 +91,7 @@ def move_image(image: torch.Tensor) -> torch.Tensor:
     Both directions are zoomed by the same amount, so a square stays a square.
     """
     angle = 2 * math.pi * float(torch.rand(1))
-    zoom = 0.8 + 0.35 * float(torch.rand(1))  # 0.8 to 1.15 times as large
+    zoom = 0.8 + 0.6 * float(torch.rand(1))  # 0.8 to 1.4 times as large
     shift_x, shift_y = (0.2 * torch.rand(2) - 0.1).tolist()  # up to 5% of the picture
     cos, sin = math.cos(angle) / zoom, math.sin(angle) / zoom
     # This table says, for every new pixel, where in the old picture to look.

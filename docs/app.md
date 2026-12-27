@@ -110,11 +110,11 @@ such as a threshold of 80 where 0.80 was meant.
 ## Checked
 
 - All 240 clean test images and the 510 outlined and unknown ones were sent through the
-  app. It named all 240 clean shapes correctly. Of the other 510, it was right 500 times,
+  app. It named all 240 clean shapes correctly. Of the other 510, it was right 501 times,
   counting "I'm not sure" as right for an unknown shape.
 - A blank picture and pure noise both give "I'm not sure."
 - The app's `--webcam` option was not tested with a real camera yet, only with a fake one.
-  The CNN has so far learned only from drawn pictures. How to add your own photos is in
+  The CNN has learned from only 19 photos. How to add more is in
   [webcam_photos.md](webcam_photos.md).
 
 ## Files

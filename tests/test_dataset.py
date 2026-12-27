@@ -147,7 +147,7 @@ def test_letterbox_keeps_a_square_square(frame):
     side = min(frame) // 2
     image[10 : 10 + side, 10 : 10 + side] = 255
     result = letterbox(image)
-    assert result.shape == (96, 96, 3)
+    assert result.shape == (160, 160, 3)
     assert drawn_side_ratio(result) == pytest.approx(1.0, abs=0.08)
 
 
