@@ -10,7 +10,7 @@ The search never changes the CNN's answer. This covers step 06 of the plan.
 ![A square and the five most similar stored pictures](../reports/search/example_square.jpg)
 
 The first picture is the question. The matches have other colors and places in the image,
-and two are only outlines, but all are squares, tilted about the same way.
+and one is only an outline, but all are squares, tilted about the same way.
 
 ## Run it
 
@@ -52,7 +52,7 @@ way have similarity 1; at a right angle it is 0. We first scale every arrow to l
 (*normalizing*), so only the direction counts.
 
 **A similarity is not a probability.** Two stored pictures with *different* labels already
-score about 0.60 on average, and two with the same label about 0.82. So 0.70 does not mean
+score about 0.55 on average, and two with the same label about 0.79. So 0.70 does not mean
 "70% alike". Use the numbers to rank matches.
 
 **Nearest-neighbor search.** Compare the new arrow with every stored one and keep the
