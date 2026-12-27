@@ -10,6 +10,7 @@ from shape_ai.data.config import ANSWER_NAMES, UNKNOWN_NAME
 from shape_ai.data.preprocess import center_square, to_model_input
 
 from .checkpoint import load_checkpoint
+from .drawing_finder import cut_drawings
 
 # A starting guess, not a proven value. Raise it for fewer wrong answers and
 # more "I'm not sure"; lower it for the opposite.
@@ -50,14 +51,27 @@ class ShapePredictor:
     def predict(self, image: np.ndarray) -> Prediction:
         """Classify an RGB uint8 image of shape (height, width, 3).
 
-        The first sure answer counts, also when it is "unknown". Every extra look is one more chance to be wrong, so
-        the closer looks must be surer: 90% when the threshold is 80%. If none is sure
-        enough, the answer about the whole picture stays.
+        It looks up to five times, and the first sure answer counts:
+
+        1. At the largest pen drawing, if there is one anywhere in the picture. This look
+           only counts when it names a shape: the "drawing" may be a crease in a hand.
+        2. At the whole picture. "Unknown" counts as a sure answer from here on.
+        3. At the middle of the picture, closer and closer.
+
+        Every extra look is one more chance to be wrong, so looks at a part of the picture
+        must be surer: 90% when the threshold is 80%. If no look is sure enough, the
+        answer about the whole picture stays.
         """
+        closer_threshold = (1 + self.threshold) / 2
+        for view in cut_drawings(image, most=1):
+            drawing = self._look(view, closer_threshold)
+            if drawing.label is not None:
+                return replace(drawing, view=view)
+
         first = self._look(image, self.threshold)
         if first.confidence >= self.threshold:
             return first
-        closer_threshold = (1 + self.threshold) / 2
+
         middle = center_square(image)
         for share in CLOSER_LOOKS:
             view = cut_middle(middle, share)

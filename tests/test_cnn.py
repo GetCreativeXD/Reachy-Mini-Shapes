@@ -201,6 +201,18 @@ def test_a_closer_look_must_be_surer(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert prediction.view.shape == (90, 90, 3)  # 75% of the middle 120x120
 
 
+def test_a_named_drawing_wins_and_an_unknown_one_does_not_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    drawing = PICTURE[:50, :50]
+    monkeypatch.setattr("shape_ai.model.predictor.cut_drawings", lambda image, most: [drawing])
+    named = fake_network(monkeypatch, tmp_path, [(1, 0.95)]).predict(PICTURE)
+    assert named.label == "triangle" and named.view is drawing
+    # Sure that the drawing is unknown: the whole picture still gets its turn.
+    whole = fake_network(monkeypatch, tmp_path, [(4, 0.95), (0, 0.9)]).predict(PICTURE)
+    assert whole.label == "circle" and whole.view is None
+
+
 def test_the_first_answer_stays_if_no_look_is_sure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     looks = [(2, 0.5), (0, 0.6), (1, 0.6), (4, 0.7)]
     prediction = fake_network(monkeypatch, tmp_path, looks).predict(PICTURE)

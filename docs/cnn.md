@@ -39,8 +39,8 @@ Unseen test images. The CNN's settings were final before these were scored.
 | Clean (240) | **100%** | 0 |
 | Outlined shapes and unknown shapes (510) | 98% | 9 |
 | Drawn busy room and notebook pages (475) | 89% | 17 |
-| FlatShapeNet, wobbly and dashed lines (280) | 97% | 5 |
-| **Ben's photos (11)** | **8 of 11** | **0** |
+| FlatShapeNet, wobbly and dashed lines (280) | 96% | 7 |
+| **Ben's photos (11)** | **9 of 11** | **0** |
 
 This is what the program says, with the 80% rule and the closer looks explained below. "I'm
 not sure" is the right reply for an unknown shape. With shadow the model alone gets 97.5%
@@ -56,7 +56,7 @@ photos will probably score lower.
 
 | | Before photos | Now |
 | --- | --- | --- |
-| Ben's 11 test photos, right | 2 | 8 (5 without closer looks) |
+| Ben's 11 test photos, right | 2 | 9 (5 with one look at the whole picture) |
 | Clean test images | 100% | 100% |
 | FlatShapeNet shapes, right | 57% | 97% |
 | Lines in the background (not trained, validation) | 81.7% | 65.8% |
@@ -73,10 +73,31 @@ The first photos were nearly all "I'm not sure". Four changes helped:
 1. **Larger pictures:** 160x160 instead of 96x96. A thin pen line was less than a pixel wide.
 2. **A second view of the picture** that shows thin lines (`show_lines` in `network.py`).
 3. **More lifelike practice pictures:** notebook pages, faint pen lines, objects with prints.
-4. **Closer looks.** When the model is unsure, the program looks at the middle of the
+4. **Closer looks.** The program first looks for a pen drawing, see the next part. When the model is unsure, the program looks at the middle of the
    picture, then closer still. A small triangle that got 38% in the whole picture got nearly
    100% close up. A closer look must be 90% sure, and it stops once the model is sure that
    the shape is unknown. Without that last rule, it named 40 unknown shapes wrongly, not 9.
+
+### Finding the drawing (`drawing_finder.py`)
+
+Ben's first webcam triangle got "I'm not sure". A second picture of the same drawing was
+named correctly, but not after we moved it toward an edge or shrank it to half its size.
+The closer looks only covered the middle, so the likely cause was the place of the drawing.
+
+Now the program first searches the whole picture for a pen drawing: thin dark lines with
+even, empty paper around them. It cuts out a square around the largest one, and the CNN
+judges that square. The search never decides the shape. This needed no new training.
+
+| Right answers | Middle only | With the search |
+| --- | --- | --- |
+| Ben's 11 test photos | 8 | 9 |
+| The same photos, moved or made smaller in five ways (55) | 11 | 41 |
+| Wrong names among those 55 | 2 | 2 |
+| FlatShapeNet (280) | 271 | 269 |
+
+The clean, outlined and busy-room test sets kept the same scores. The search finds lines on
+paper, not objects: a Kindle or a cut-out shape still has to be near the middle and large.
+A pentagon drawing among the training photos is still called a rectangle.
 
 ### "I'm not sure"
 
@@ -231,6 +252,7 @@ difference. The last two trials were stopped early, so read these as a direction
 | `src/shape_ai/model/evaluation.py` | Accuracy, precision, recall, F1, confusion matrix |
 | `src/shape_ai/model/plots.py` | Draws the pictures in `reports/cnn/` |
 | `src/shape_ai/model/predictor.py` | Classifies one image, or says "I'm not sure" |
+| `src/shape_ai/model/drawing_finder.py` | Finds a pen drawing anywhere in the picture |
 | `scripts/*_cnn.py`, `scripts/generate_extra_images.py` | The commands above |
 
 ## Experiment record
