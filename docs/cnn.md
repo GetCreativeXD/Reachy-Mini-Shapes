@@ -38,13 +38,14 @@ Unseen test images. The CNN's settings were final before these were scored.
 | Test images | Right reply | Named a wrong shape |
 | --- | --- | --- |
 | Clean (240) | **100%** | 0 |
-| Outlined shapes and unknown shapes (510) | 98% | 9 |
-| Drawn busy room and notebook pages (475) | 91% | 12 |
-| FlatShapeNet, wobbly and dashed lines (280) | 96% | 6 |
+| Outlined shapes and unknown shapes (510) | 97% | 14 |
+| Drawn busy room and notebook pages (475) | 89% | 31 |
+| FlatShapeNet, wobbly and dashed lines (280) | 95% | 8 |
 | **Ben's photos (11)** | **10 of 11** | **1** |
-| **Photos of real objects (175)** | **66%** | **24** |
+| **Photos of real objects (175)** | **71%** | **26** |
 
-This is what the program says, with the 80% rule and the closer looks explained below. "I'm
+This is what the program says, with the 80% rule, the closer looks explained below, and the
+[outline finder](outline_finder.md) for objects you hold up. "I'm
 not sure" is the right reply for an unknown shape. With shadow or with very strong noise the model
 alone gets 95.0% right, when it must always answer. OpenCV rules get 68.3%
 and 65.8%.
@@ -55,6 +56,8 @@ but some of them showed us what to improve, and they were taken in the same room
 photos will probably score lower.
 
 ### Versions of the model
+
+These scores are from before the outline finder was added.
 
 | Right replies | Drawn pictures only | With Ben's photos | With object photos (now) |
 | --- | --- | --- | --- |

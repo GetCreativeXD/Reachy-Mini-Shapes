@@ -7,7 +7,7 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 - [ ] **Test more real objects with the webcam.** Try about 20, five per shape, and write down
       what you held up and what the program said. Hold each one close, with its flat side toward
       the camera.
-- [ ] **Run the automatic tests on the Mac.** All 216 should pass.
+- [ ] **Run the automatic tests on the Mac.** All 240 should pass.
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
@@ -18,7 +18,7 @@ python scripts/run_app.py --webcam
 
 In the webcam window, press space for an answer and `q` to stop.
 
-- [ ] **Back up the model and your photos.** `models/shape_cnn.pt`, `data/photos/` and
+- [ ] **Back up the model and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`, `data/photos/` and
       `data/webcam/` are not on GitHub, on purpose. Copy them to a private place, such as an
       external drive.
 
@@ -34,7 +34,9 @@ Known weak spots, from our tests:
 | Uneven squares | Between 1.15 and 1.3 times as long as wide, it can say square, rectangle or "not sure" | Photos of 5 to 10 different hand-drawn squares |
 | Small or off-center objects | 8 of 55 moved or shrunken test photos got a wrong name | A search that finds objects, not only pen lines |
 | Empty pages | 6 of 15 drawn empty pages were called a rectangle | More pictures of empty pages |
-| Trapezoids | 6 of 30 got a wrong, confident name | Training on them, after choosing a new shape for the "never seen" test |
+| Unknown shapes in a busy room | Wrong names went from 12 to 31 of 475 when we added the outline finder | Training the outline judge on more unknown shapes |
+| Shiny or strongly tilted boxes | A red cloth in a shiny bag still gets "not sure" | More webcam photos of such objects |
+| Trapezoids | 10 of 30 got a wrong, confident name | Training on them, after choosing a new shape for the "never seen" test |
 
 - [ ] Take new photos of squares, triangular objects and rectangles. The steps are in
       [docs/webcam_photos.md](docs/webcam_photos.md).

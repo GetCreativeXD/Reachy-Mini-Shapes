@@ -47,3 +47,9 @@ triangular. So the model sees few other triangular objects.
 Some kinds of objects are only in the test: flying discs, light switches, calculators,
 envelopes, teapots, and triangular sandwiches and pizza slices. If the model names those
 correctly, it learned the shape and not only the objects.
+
+## Rooms and covers
+
+The same script also saves 617 photos of rooms, people, posters and books in
+`data/backgrounds`. They have no label. They are the material for the practice pictures of
+the [outline finder](outline_finder.md).

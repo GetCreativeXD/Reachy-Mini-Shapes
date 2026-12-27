@@ -20,7 +20,8 @@ space. The answer appears under the picture and in the terminal. Try as many sha
 like, and press `q` to stop. Every picture it judged is saved in `data/webcam/`, which git
 ignores, so you can look up why an answer was wrong.
 
-You need the trained model in `models/shape_cnn.pt`. The similar examples also need the
+You need the trained model in `models/shape_cnn.pt`. If `models/outline_finder.pt` is there
+too, the app also finds [objects you hold up](outline_finder.md). The similar examples also need the
 vector store. If it is missing, run `python scripts/build_vector_store.py`.
 
 The first picture gives:

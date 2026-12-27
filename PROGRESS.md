@@ -359,6 +359,29 @@ Commits: `2e1f19a`, `5d8ee52`, `3189588`, `0de9b41`. Ben saved this point as `63
 Commits: `a066510`, `ca67aed`, `41ec654`, `8fd54be`. Guide:
 [docs/object_photos.md](docs/object_photos.md)
 
+## Objects held up to the webcam (2026-12-27)
+
+**Problem:** Ben held up seven objects. The plate was right, but five of the six rectangular
+ones got "I'm not sure". Busy covers, fingers and the room behind them confused the model.
+
+1. First try: 3,388 practice pictures of printed objects in front of real rooms, and more
+   training. It did not help, so that model was not used.
+2. Second try: two small extra networks. One finds the outline of the held object, the other
+   names the outline. They are used only when the shape model names nothing.
+3. A rule keeps a drawing more important than the page it is on.
+
+| Test pictures | Right before | Right now | Wrong before | Wrong now |
+| --- | --- | --- | --- | --- |
+| Ben's 7 objects | 2 | 6 | 0 | 0 |
+| All 32 webcam pictures | 23 | 28 | 1 | 1 |
+| Made pictures of held objects (318) | 112 | 229 | 12 | 13 |
+| Photos of real objects (175) | 116 | 125 | 24 | 26 |
+| Drawn busy rooms (475) | 431 | 424 | 12 | 31 |
+
+**Worse:** unknown shapes, such as a cross, get a wrong name more often.
+
+Guide: [docs/outline_finder.md](docs/outline_finder.md)
+
 ## Where we stopped
 
 **Scores of the current model** on pictures it did not train on:
@@ -366,15 +389,15 @@ Commits: `a066510`, `ca67aed`, `41ec654`, `8fd54be`. Guide:
 | Test pictures | Right | Wrong name | Not sure, but should have known |
 | --- | --- | --- | --- |
 | Clean drawn shapes (240) | 240 | 0 | 0 |
-| Outlined and unknown shapes (510) | 501 | 9 | 0 |
-| FlatShapeNet drawings (280) | 269 | 6 | 5 |
-| Drawn busy rooms (475) | 431 | 12 | 32 |
-| Photos of real objects (175) | 116 | 24 | 35 |
+| Outlined and unknown shapes (510) | 496 | 14 | 0 |
+| FlatShapeNet drawings (280) | 267 | 8 | 5 |
+| Drawn busy rooms (475) | 424 | 31 | 20 |
+| Photos of real objects (175) | 125 | 26 | 24 |
 | Ben's phone photos (11) | 10 | 1 | 0 |
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** the number grew from 99 with the first model to 216. All 216 pass on
+**Automatic tests:** the number grew from 99 with the first model to 240. All 240 pass on
 Claude's Linux computer. The full set has not been confirmed on the Mac.
 
 **On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal

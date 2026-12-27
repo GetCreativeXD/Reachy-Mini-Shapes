@@ -53,6 +53,8 @@ python -m pytest
 | Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
 | Score the OpenCV baseline | `python scripts/run_opencv_baseline.py` | [docs/opencv_baseline.md](docs/opencv_baseline.md) |
 | Train the PyTorch model | `python scripts/train_cnn.py` | [docs/cnn.md](docs/cnn.md) |
+| Train the network that finds a held object | `python scripts/train_outline_finder.py` | [docs/outline_finder.md](docs/outline_finder.md) |
+| Create test pictures of held objects | `python scripts/generate_held.py` | [docs/outline_finder.md](docs/outline_finder.md) |
 | Score the PyTorch model | `python scripts/evaluate_cnn.py` | [docs/cnn.md](docs/cnn.md) |
 | Name the shape in one image | `python scripts/predict_cnn.py photo.png` | [docs/cnn.md](docs/cnn.md) |
 | Store the examples for similarity search | `python scripts/build_vector_store.py` | [docs/vector_search.md](docs/vector_search.md) |
