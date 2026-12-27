@@ -48,6 +48,7 @@ python -m pytest
 | Create shapes in a busy room | `python scripts/generate_scenes.py` | [docs/webcam_photos.md](docs/webcam_photos.md) |
 | Take webcam photos for training | `python scripts/take_photos.py --split train --place desk` | [docs/webcam_photos.md](docs/webcam_photos.md) |
 | Add photos from a phone | `python scripts/import_photos.py --help` | [docs/webcam_photos.md](docs/webcam_photos.md) |
+| Get photos of real objects | `python scripts/download_open_images.py` | [docs/object_photos.md](docs/object_photos.md) |
 | Import FlatShapeNet pictures | `python scripts/import_flatshapenet.py --help` | [docs/flatshapenet.md](docs/flatshapenet.md) |
 | Load an image from a file or webcam | `python scripts/load_image.py --help` | [docs/image_sources.md](docs/image_sources.md) |
 | Score the OpenCV baseline | `python scripts/run_opencv_baseline.py` | [docs/opencv_baseline.md](docs/opencv_baseline.md) |
@@ -58,7 +59,8 @@ python -m pytest
 | Name a shape and show similar examples | `python scripts/find_similar.py photo.png` | [docs/vector_search.md](docs/vector_search.md) |
 | Score the similarity search | `python scripts/evaluate_search.py` | [docs/vector_search.md](docs/vector_search.md) |
 
-Create the first three sets of images, and have `data/flatshapenet`, before you train. Scoring and predicting also need a trained model in
+Create the first three sets of images, and have `data/flatshapenet`, before you train.
+Scoring and predicting also need a trained model in
 `models/shape_cnn.pt`. Build the vector store again after training a new model.
 
 ## Where to find things

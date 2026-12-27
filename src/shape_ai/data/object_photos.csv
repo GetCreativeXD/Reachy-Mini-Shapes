@@ -1,0 +1,785 @@
+split,label,object,collection,image,left,right,top,bottom,author,license,page
+test,circle,bicycle-wheel,open-images-train,bd0457168ff2c515,0.2537,0.4669,0.5950,0.8892,ilaria,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/1la/3549068031
+test,circle,coin,open-images-train,05d02944612cdcc6,0.1756,0.7569,0.0933,0.8475,Naval History &amp; Heritage Command,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/navalhistory/5208923063
+test,circle,coin,open-images-train,56cbe94aacb5f34b,0.1169,0.4025,0.0483,0.4175,rychlepozicky.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rychlepozicky/4956279723
+test,circle,coin,open-images-train,59f9d61e6d40b7ac,0.3422,0.5750,0.3323,0.6240,Kyle MacDonald,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kylemacdonald/71672358
+test,circle,coin,open-images-train,985b71c6aed5991f,0.0981,0.4431,0.2850,0.7450,Sids1,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sids1/2589956364
+test,circle,coin,open-images-train,e51a1b4c91ae15e8,0.0637,0.3399,0.7124,0.9657,Renzelle Mae Abasolo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/maehabasolo/10113896736
+test,circle,cookie,open-images-train,59c365df33fd5123,0.5212,0.9356,0.0265,0.4854,Mike Mozart,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jeepersmedia/13938544596
+test,circle,donut,openverse,donut_01.jpg,0,1,0,1,rodrigomezs,by 2.0,https://www.flickr.com/photos/54422072@N03/5140531540
+test,circle,doughnut,open-images-train,59732f6cd221fd1c,0.2516,0.7859,0.2484,0.7688,dee &amp; tula monstah,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/deel/11687819966
+test,circle,drum,open-images-train,14eb0936d6b31442,0.0219,0.4819,0.0000,0.5633,Konstantinos Koukopoulos,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kkoukopoulos/5505188779
+test,circle,flying-disc,open-images-train,471abf33083772e3,0.1862,0.7925,0.0888,0.9183,Laramie Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lcarlsonphotography/8511300094
+test,circle,flying-disc,open-images-train,4dfb589c0cb53cda,0.2125,0.8225,0.1350,0.9059,Laramie Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lcarlsonphotography/8511300116
+test,circle,flying-disc,open-images-train,50da74954185db3a,0.0642,0.4925,0.2213,0.8350,Laramie Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lcarlsonphotography/8739286162
+test,circle,flying-disc,open-images-train,5c4ab889b80489a2,0.1719,0.8066,0.0977,0.9128,tiarescott,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tiarescott/33613726
+test,circle,flying-disc,open-images-train,6631ff82f3af617a,0.2338,0.8087,0.1083,0.9076,Laramie Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lcarlsonphotography/8510189883
+test,circle,flying-disc,open-images-train,7e8f7d143488835c,0.2188,0.8087,0.1066,0.9112,Laramie Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lcarlsonphotography/8510189913
+test,circle,flying-disc,open-images-train,87a92c54027ff9bf,0.1675,0.8313,0.0099,0.9666,John Fischer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/stickergiant/5665595034
+test,circle,flying-disc,open-images-train,8cbdf2663318c17d,0.1888,0.7738,0.0977,0.9254,Laramie Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lcarlsonphotography/8511300052
+test,circle,flying-disc,open-images-test,eb5251accb19511e,0.4168,0.9823,0.2749,1.0000,Dan Fornal,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dfornal/4532828672
+test,circle,frying-pan,open-images-train,40e7af10f6a5e468,0.2863,0.6088,0.5883,0.9917,Kyle MacDonald,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kylemacdonald/64154848
+test,circle,orange-fruit,open-images-train,c68a48b9a1492e70,0.4825,0.8506,0.4126,0.9038,John Blyberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jblyberg/5347034596
+test,circle,pizza,openverse,pizza_03.jpg,0,1,0,1,simsimt,by-sa 2.0,https://www.flickr.com/photos/51797879@N00/6559894035
+test,circle,plate,open-images-train,045e2dcda25d0726,0.1469,0.8431,0.1404,0.8719,Ashley Van Haeften,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wikimediacommons/16251702478
+test,circle,plate,open-images-train,dbe85655f0f3732d,0.0398,0.9249,0.1419,0.8620,FaceMePLS,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/faceme/5585321976
+test,circle,tire,open-images-train,032697049827fb78,0.1694,0.4331,0.5505,0.9957,Jim Frost,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jimf0390/8038173986
+test,circle,tire,open-images-train,0342682d45235ee5,0.0950,0.4856,0.2835,0.9543,Tiago,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/t_fern/8669657075
+test,circle,traffic-sign,open-images-train,3fc3f9590b7c69ec,0.0488,0.3119,0.0553,0.4325,Ronnie Macdonald,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ronmacphotos/18232331211
+test,circle,traffic-sign,open-images-train,46330787365e39e3,0.1081,0.8250,0.0300,0.9283,The Tire Zoo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/new_and_used_tires/6549496903
+test,circle,traffic-sign,open-images-train,53ad34f771474bac,0.4981,0.9275,0.3242,0.8975,Frédéric BISSON,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zigazou76/3631733716
+test,circle,traffic-sign,open-images-train,5839703556a9f415,0.2031,0.5557,0.3594,0.8516,hansol,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansol/137904090
+test,circle,traffic-sign,open-images-train,68cc122212c2eb06,0.1934,0.8809,0.3132,0.7598,Joerg Moellenkamp,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/c0t0d0s0/66258388
+test,circle,traffic-sign,open-images-train,6b6843740e68219c,0.2800,0.7825,0.2033,0.8383,Ludovic Tristan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kama17/9279705214
+test,circle,traffic-sign,open-images-train,9640b8937a778b25,0.3262,0.6512,0.2419,0.6863,Ieva Haa,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/125828976@N06/16477058038
+test,circle,traffic-sign,open-images-train,9caf6afb4431ceca,0.0138,0.3019,0.1923,0.6351,DenisDenis,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/denisdenis/14756288155
+test,circle,traffic-sign,open-images-train,ac1627d5f804b082,0.1837,0.8538,0.0350,0.9083,Karoly Lorentey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lorentey/162491396
+test,circle,wall-clock,open-images-train,2fc84c0863aa0a1d,0.1422,0.8693,0.2010,0.8905,Carlos Pacheco,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/carlos-pacheco/8501108124
+test,circle,wall-clock,open-images-train,9eff7189b2e65fe6,0.3077,0.7045,0.4813,0.7362,Anssi Koskinen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ansik/334430198
+test,circle,wall-clock,open-images-train,de4d46cd2bef95e0,0.0612,0.6863,0.0432,0.9427,Alan Levine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cogdog/3876906762
+test,rectangle,book,open-images-train,8f2a8bfa4d7752ac,0.2110,0.7871,0.2244,0.7863,ESTAL,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/estal_art-school/7738984900
+test,rectangle,calculator,open-images-train,0959604a69fbd9e6,0.3588,0.6506,0.3292,0.9667,Ross Griff,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rossaroni/6046984241
+test,rectangle,calculator,open-images-train,0c346a0299f3e857,0.3894,0.6794,0.1608,0.8700,Asim Bijarani,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/asimzb/3365191018
+test,rectangle,calculator,open-images-train,425240d2aa223cc7,0.2856,0.7169,0.0452,0.9765,Dave Jones,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eevblog/15069043087
+test,rectangle,calculator,open-images-train,c5207ef8da13d6fe,0.1600,0.3406,0.4770,0.9239,ajmexico,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ajmexico/3281140935
+test,rectangle,calculator,open-images-validation,cf5c3c91e3591b4e,0.0996,0.7035,0.1696,0.8068,Abdulla Al Muhairi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/serdal/14818113246
+test,rectangle,computer-monitor,open-images-train,b049762f7daaa12f,0.0175,0.4931,0.0928,0.8061,Jeff Wilcox,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jeffwilcox/4566374722
+test,rectangle,door,open-images-train,4da4bb576cfe0106,0.6660,0.9118,0.5231,0.9094,Ptérodactyl Ivo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jfjv2/8273928835
+test,rectangle,envelope,open-images-test,138411b803d94d40,0.0505,0.9892,0.1841,0.8556,Stephan Mosel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/moe/16671146573
+test,rectangle,envelope,open-images-train,2915474c59f0ed28,0.0000,0.9993,0.4994,0.9981,Richard,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rich701/10522898335
+test,rectangle,envelope,open-images-train,2de73c68624b0b2b,0.0644,0.4931,0.3250,0.6442,Wystan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/70251312@N00/12914665185
+test,rectangle,mobile-phone,open-images-train,61575cb611abba99,0.2958,0.7558,0.2431,0.7969,raneko,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/raneko/3667338222
+test,rectangle,mobile-phone,open-images-train,c16ca926ce64fa57,0.3613,0.6400,0.2188,0.9381,Gabriele Barni,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/scruch/6395098657
+test,rectangle,picture-frame,open-images-train,f483f7855cc07afa,0.5044,0.6956,0.0934,0.8331,Incase,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/goincase/5162055614
+test,rectangle,poster,open-images-train,16b685163870ea57,0.2587,0.4313,0.3133,0.9200,InnDEA Valencia,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/inndeavalencia/15513734619
+test,rectangle,remote-control,open-images-train,50803c8f3fba178c,0.2288,0.6716,0.1569,0.9984,Stephen  Heywood,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/thetechbuzz/8171042755/
+test,rectangle,tablet-computer,open-images-train,0825d1af3e1f99e7,0.2139,0.8500,0.2336,0.8582,Metropolitan Transportation Authority of the State of New York,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mtaphotos/9393381396
+test,rectangle,tablet-computer,open-images-train,2d891cb20df39ac0,0.5539,0.8776,0.1492,0.8066,Michael Aulia,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/michaelaulia/4738567314
+test,rectangle,television,open-images-train,54b3f5552f2a2660,0.0667,0.8422,0.1520,0.5173,Zhao !,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kodomut/5089925954
+test,rectangle,traffic-sign,open-images-train,00c861b91a81039a,0.3882,0.6429,0.3294,0.6606,Patrick Feller,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nakrnsm/4323924750
+test,rectangle,traffic-sign,open-images-train,25ab2d7d93a86854,0.1462,0.6637,0.1008,0.4450,Larry &amp; Teddy Page,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/igboo/7456386334
+test,rectangle,traffic-sign,open-images-train,50125f15c9dc16f8,0.4506,0.9237,0.0350,0.9017,Alan Levine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cogdog/16683304630
+test,rectangle,traffic-sign,open-images-train,9e34d06297b66747,0.2950,0.6750,0.3925,0.6950,Ethan Prater,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eprater/3158244799
+test,rectangle,traffic-sign,open-images-train,a37deffa417ef485,0.3067,0.7689,0.2350,0.6067,Jamie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jbcurio/2523590862
+test,rectangle,traffic-sign,open-images-train,a8ef00439aa6ae28,0.5381,0.7631,0.0462,0.5689,"Ivan Dub, who never materialized",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/elenchos-seattle/5076976965
+test,rectangle,traffic-sign,open-images-train,d6d68248bb970593,0.3081,0.7175,0.2608,0.5550,WWW ?,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/35492603@N02/3328694870/
+test,rectangle,vehicle-registration-plate,open-images-train,7014c035d5d0b2f7,0.1494,0.7819,0.3980,0.8503,Global X,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/globalx/4054722050
+test,rectangle,vehicle-registration-plate,open-images-train,f6fc2cad4946d265,0.1619,0.8163,0.4118,0.8987,Eli Christman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/gammaman/4842693322
+test,rectangle,whiteboard,open-images-train,598f18cb13d47193,0.3833,0.9989,0.2133,0.8783,Poakpong,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/poakpong/6056010100
+test,square,book,open-images-train,40c5874fdaf7bc98,0.1613,0.8325,0.0517,0.9558,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/3563498971
+test,square,box,open-images-train,f8c6e0a702fe73c8,0.1419,0.5725,0.1223,0.7955,Yuko Hara,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/yuko_ppp/7697042824
+test,square,clock,open-images-train,c45998f47526872a,0.4500,0.8413,0.3443,0.9313,Ralph Aichinger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sooperkuh/4190199520
+test,square,dice,open-images-test,359cf4b3fccd009a,0.1656,0.4422,0.6000,0.8917,Lucía Puertas,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/notallpotatoescanswim/6088489546/
+test,square,digital-clock,open-images-train,0245497d0c801eb1,0.0169,0.4694,0.0831,0.5288,LG전자,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lge/14507399524
+test,square,light-switch,open-images-train,09d430e41bd56e0d,0.2275,0.7075,0.2994,0.6481,Richard Akerman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rakerman/9055094101/
+test,square,light-switch,open-images-validation,0d015e83e8534047,0.3953,0.7891,0.2229,0.7104,BeckyF,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/beckyfiedler/6430386759
+test,square,light-switch,open-images-train,385cb813b307e28c,0.1769,0.6569,0.2400,0.8692,Rachel Medina,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rachelmedina/4878504163
+test,square,light-switch,open-images-train,46e344332f867034,0.2263,0.7100,0.2433,0.8658,Nicolas Nova,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nnova/2015208277
+test,square,light-switch,open-images-train,4f7ff8f9933952e1,0.0175,0.4825,0.0655,0.9263,Leonid Mamchenkov,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mamchenkov/134524774
+test,square,light-switch,open-images-train,7427f046f1a28e5c,0.2931,0.7081,0.2552,0.8804,lamdogjunkie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lamdogjunkie/9646626441
+test,square,light-switch,open-images-test,803f1fb3af0e2309,0.1787,0.8141,0.1949,0.8285,whatleydude,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/whatleydude/22057326392/
+test,square,light-switch,open-images-train,824e4867ddc36b8b,0.2164,0.7969,0.2756,0.7281,lamdogjunkie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lamdogjunkie/8711528326
+test,square,light-switch,open-images-validation,950d35c989766b0d,0.2080,0.7891,0.0619,0.9358,Adrien Lebrun,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/adrileb/3674318699
+test,square,light-switch,open-images-train,b4a9b963921d2c57,0.1552,0.7738,0.1733,0.7682,brankomaster,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/brankomaster/3667186115
+test,square,light-switch,open-images-train,cd89f1fc4ab90d38,0.2619,0.7356,0.1727,0.7625,lamdogjunkie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lamdogjunkie/9296951538
+test,square,light-switch,open-images-train,e38c40c24feec4e3,0.5269,0.7863,0.3600,0.6942,Betsssssy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/betsssssy/2133992220
+test,square,light-switch,open-images-validation,eddf7b61eead02f5,0.3058,0.7317,0.2385,0.7741,Brian Jackson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jaxzin/5751706244
+test,square,light-switch,open-images-train,fc89c6719591369f,0.3463,0.5637,0.3143,0.6463,Andreas Ivarsson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/andreasivarsson/6208407508
+test,square,picture-frame,open-images-train,329a9b295b1bd31c,0.2338,0.8600,0.1133,0.9725,Incase,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/goincase/7937966982
+test,square,picture-frame,open-images-train,687f17fc28b0711a,0.5591,0.9081,0.6419,0.8875,MIKI Yoshihito,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mujitra/15743787615
+test,square,picture-frame,open-images-train,ee4ab6d4ff0edf77,0.2313,0.7844,0.1275,0.9728,Jorge Láscar,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jlascar/18974421052
+test,square,pillow,open-images-train,287fc3714d90245f,0.1319,0.6837,0.1092,0.7800,Mykl Roventine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/myklroventine-events/3832855312
+test,square,pillow,open-images-train,8856cf579c2507a4,0.0194,0.4188,0.0698,0.9065,Rishabh Mathur,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rishabh_m/19465289101
+test,square,pillow,open-images-train,ae37764f4efc49a6,0.0310,0.9619,0.1232,0.8054,Wicker Paradise,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wicker-furniture/9291337306
+test,square,pillow,open-images-test,bd875268187f0d7e,0.0501,0.5258,0.2350,0.9002,Cindy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hazeldog/11847308934
+test,square,poster,open-images-train,52217d94cbc8bc17,0.3056,0.8588,0.2067,0.9508,Ken Ratcliff,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kenspix/6190760492/
+test,square,poster,open-images-train,6058c3a7dcc5833a,0.0075,0.5031,0.0503,0.9762,CHRIS DRUMM,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cdrummbks/10040358704
+test,square,poster,open-images-train,a9fcf5107346f83d,0.0071,0.5132,0.0434,0.9692,CHRIS DRUMM,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cdrummbks/18031446733
+test,square,power-plugs-and-sockets,open-images-train,8126fed2c7dd3199,0.0470,0.8909,0.2259,0.9242,Falk Lademann,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/coreforce/6847033705
+test,square,power-plugs-and-sockets,open-images-train,d51cd268dc604644,0.1588,0.7762,0.0458,0.8950,IvanWalsh.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ivanwalsh/4467184770
+test,square,traffic-sign,open-images-train,002bdd2550665a64,0.1613,0.8187,0.0000,0.8267,SMcGarnigle,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mcbarnicle/4030630210
+test,square,traffic-sign,open-images-train,0d496288f70810d1,0.3744,0.7519,0.0700,0.6025,Ricardo Yasuda,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shadow11/4418535115
+test,square,traffic-sign,open-images-train,1830a2bd5d91e77e,0.2549,0.5855,0.0338,0.3038,Carlos Martinez,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kumanday/4508948073
+test,square,traffic-sign,open-images-train,229e83f5048cccf8,0.2058,0.9217,0.2062,0.7338,haymarketrebel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/26557483@N08/5957346772
+test,square,traffic-sign,open-images-train,3c59b139b80475f0,0.0500,0.4775,0.0208,0.6050,Kazuhiko Maeda,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/monoooki/2451395107
+test,square,traffic-sign,open-images-train,50c6f40d08e576f7,0.4375,0.7163,0.2270,0.6313,Espen Klem,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eklem/3131757187
+test,square,traffic-sign,open-images-train,5a781c9a880b7a4c,0.0715,0.8634,0.0836,0.6125,Paul Downey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/psd/60192243
+test,square,traffic-sign,open-images-train,6172a32c9f66a639,0.0833,0.9211,0.0792,0.6442,David Drexler,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/drexler/2670902729
+test,square,traffic-sign,open-images-train,643c63910c99ca2c,0.2981,0.5175,0.1081,0.4470,Nicholas A. Tonelli,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nicholas_t/3715341948
+test,square,traffic-sign,open-images-train,87059fc308bc6634,0.4725,0.6813,0.5835,0.8837,jpmueller99,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/redarrow101/1834925922
+test,square,traffic-sign,open-images-train,8f7c1f283ab4da8e,0.1656,0.4550,0.3411,0.9011,surprise truck,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/just1page/15292334842
+test,square,traffic-sign,open-images-train,b845370ef279cf22,0.5150,0.8275,0.0967,0.5133,doublejworks,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/52808227@N04/4869672731
+test,square,traffic-sign,open-images-train,bbcf7529da578ef4,0.3275,0.5444,0.1942,0.5272,David Lofink,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lofink/7996649372
+test,square,traffic-sign,open-images-train,be7c6136b9918d16,0.3711,0.8250,0.0997,0.6203,Kate Ter Haar,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/katerha/8374045110
+test,square,traffic-sign,open-images-train,e654560e09d3fd8c,0.1172,0.8141,0.0521,0.9479,Clyde Robinson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/crobj/1140149654
+test,square,traffic-sign,open-images-train,e8240cdd301284a9,0.5900,0.9269,0.2370,0.6995,Tino Rossini,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/stradablog/4574557227
+test,square,traffic-sign,open-images-train,e865d38c0ac8ada8,0.1456,0.6900,0.0592,0.8583,Peter Shanks,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/botheredbybees/3478556800
+test,square,wall-clock,open-images-test,3ab74389d3bcb310,0.3060,0.6741,0.3735,0.6103,Martin Pettitt,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mdpettitt/4514127329
+test,square,window,open-images-train,f5970fbc54436aa1,0.4525,0.6813,0.1678,0.6033,Mr Thinktank,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tahini/9272984642
+test,triangle,cheese,open-images-train,d8176c744a90886e,0.3929,0.7331,0.3962,0.5900,CCFoodTravel.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cumidanciki/16732322593
+test,triangle,pizza,open-images-train,67faba61c244b950,0.0875,0.3117,0.4615,0.7812,Tim Patterson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/timpatterson/313666818
+test,triangle,pizza,open-images-train,68b60617ae517ecb,0.2338,0.9006,0.0042,0.7308,danjo paluska,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sixmilliondollardan/4015900722/
+test,triangle,pizza,open-images-train,86002e0979e5e594,0.2844,0.7641,0.2156,0.7797,Tony Alter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/78428166@N00/16560820089
+test,triangle,pizza,open-images-train,9a3a9f781549090b,0.2069,0.6969,0.1060,0.7495,City Foodsters,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cityfoodsters/10132063766
+test,triangle,pizza,open-images-train,dc0234155125a3e7,0.1750,0.5000,0.6141,0.8672,Daniel Means,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/supa_pedro/15789693831
+test,triangle,sandwich,open-images-train,02b4c6ca5decb4f9,0.0859,0.5156,0.2234,0.5813,Ryan Nagelmann,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ryannagelmann/11184518006
+test,triangle,sandwich,open-images-train,21003ef0d91a0d81,0.4375,0.9363,0.1700,0.8150,@joefoodie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/montage_man/378574804
+test,triangle,sandwich,open-images-train,58164aead9f2faca,0.0081,0.4238,0.2400,0.8083,Steven Depolo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/10506540@N07/16982608792
+test,triangle,sandwich,open-images-train,a64d0237507bea16,0.3488,0.5763,0.3625,0.6600,jonom1,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jonom1/5724452168
+test,triangle,tent,open-images-train,2396bfaceddb3a33,0.0594,0.7094,0.2283,0.8725,ㇹヮィㇳ,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shirokazan/4679318121
+test,triangle,traffic-sign,open-images-train,00c1515e0f6ed4a7,0.3314,0.6941,0.1169,0.3206,Taymaz Valley,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/taymazvalley/4782299493
+test,triangle,traffic-sign,open-images-train,0a80d580b82b6631,0.0962,0.8598,0.0819,0.5333,Map of the Urban Linguistic Landscape,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mapurbanlinguisticlandscape/17291237436
+test,triangle,traffic-sign,open-images-train,11fdbf0fb2a5dd44,0.4931,0.9069,0.1726,0.8302,Jimmy Harris,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jimmyharris/2259715604
+test,triangle,traffic-sign,open-images-train,1cdfdfdd1998577e,0.2037,0.8269,0.1315,0.9224,Alexandru Panoiu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexpanoiu/4992023702
+test,triangle,traffic-sign,open-images-train,1d489440ed39a854,0.3438,0.6925,0.1694,0.4650,Ali from Riyadh : ),https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rainsong/7785430384
+test,triangle,traffic-sign,open-images-train,4bcff1f1ba6fcb1c,0.1381,0.7256,0.0792,0.9608,Sili[k],https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/silik/420229304
+test,triangle,traffic-sign,open-images-train,4e44d6d520f2b404,0.2119,0.7950,0.1715,0.8841,Alexandru Panoiu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexpanoiu/4991417917
+test,triangle,traffic-sign,open-images-train,4e7f1f47877068f8,0.5531,0.7953,0.2979,0.6021,B. Carlson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bcinfrance/3366058822/
+test,triangle,traffic-sign,open-images-train,be2ac1a289c5ff4c,0.6737,0.9281,0.3358,0.6475,Daniel Thornton,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/danielthornton/15335360329
+test,triangle,traffic-sign,open-images-train,c635a2db49f842c0,0.3484,0.7703,0.0391,0.4188,Church Iglesia,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/church4u2/14181550445
+test,triangle,traffic-sign,open-images-test,c8b3ee6984721a12,0.1771,0.7833,0.1395,0.6834,GenevaLife,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/25108545@N08/2713487170
+test,triangle,traffic-sign,open-images-train,e9f61b45d38e927b,0.2506,0.6631,0.0994,0.6632,Enrico,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/onefromrome/1228916053
+test,triangle,traffic-sign,open-images-train,eccd977c319f3048,0.1358,0.8336,0.0769,0.9445,Andrey Belenko,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/belenko/4257754772
+test,triangle,traffic-sign,open-images-train,ef6af705c6120746,0.2035,0.8327,0.2744,1.0000,Carlos Cunha,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/carlpuentes/7036903
+test,triangle,traffic-sign,open-images-train,f00cc83bcbaedc22,0.1525,0.4044,0.0730,0.5140,billy1125,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/billy1125/15152750133
+test,triangle,watermelon,open-images-train,2e6879e2692750f1,0.1462,0.4450,0.6386,0.9981,Suzette - www.suzette.nu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/suzettesuzette/4616323698
+test,unknown,banana,open-images-test,89ed54d428adb296,0.2047,0.8375,0.2083,0.6937,k.steudel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/snaks/7532313220
+test,unknown,bird,open-images-test,890d0ec57b76b52b,0.3761,0.9676,0.1656,0.9272,Frédérique Voisin-Demery,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vialbost/5845463868
+test,unknown,boot,open-images-test,13ee0efbfc21d99f,0.4667,0.7167,0.0000,0.9652,Miccostumes Cosplay Shop,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/miccostumes/7484282882
+test,unknown,cat,open-images-validation,97a73a0bb5d24ed8,0.0016,0.5750,0.1545,1.0000,frankieleon,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/armydre2008/3838342976
+test,unknown,chair,open-images-test,804480ba31b2ab50,0.1926,0.3897,0.3769,0.8049,"Kurman Communications, Inc.",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kurmanphotos/13252969914
+test,unknown,cheese,open-images-test,b41a5fc209ee5683,0.2516,0.7484,0.3875,0.6604,Mychal Stanley,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/urthstripe/210681864
+test,unknown,dog,open-images-test,6fa14c2ee5b3d0ba,0.1475,0.6578,0.0288,0.9646,Lennart Tange,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lennartt/7624475918
+test,unknown,duck,open-images-test,9e38e554494bd9a5,0.2078,0.7641,0.2667,0.7125,shankar s.,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shankaronline/16257587049
+test,unknown,fish,open-images-validation,19e442df205806b1,0.3859,0.9406,0.4521,0.7917,king damus,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kingdamus/3734674428
+test,unknown,glove,open-images-test,a7fabb52ec005d7d,0.3109,0.5969,0.1583,0.8583,Elise Dicharry,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/93574830@N00/82953347
+test,unknown,headphones,open-images-test,38203f98ddc7c854,0.2953,0.7031,0.1792,0.6896,mmilin32,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/53909025@N05/4989487924
+test,unknown,houseplant,open-images-test,b0c0f13301377420,0.6968,0.9972,0.2482,0.8478,VasenkaPhotography,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vasenka/4935755278
+test,unknown,kite,open-images-train,592eb49090d1d05b,0.7677,0.9764,0.1338,0.5281,THOR,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/geishaboy500/2793496645
+test,unknown,mug,open-images-test,f5f7f727c98e2554,0.1321,0.8126,0.0430,0.8775,julie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/roosterfarm/2543358037
+test,unknown,sandwich,open-images-train,c093a551d04f3076,0.3331,0.8694,0.2792,0.8975,erik forsberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hepp/16547621332
+test,unknown,scissors,open-images-test,0353cfce0c0809e7,0.4585,0.8339,0.1137,0.7545,Frédéric BISSON,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zigazou76/5950967899
+test,unknown,teapot,open-images-validation,37052661d85d40b2,0.0225,0.4752,0.4783,0.6826,homestilo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/homestilo/8524107481
+test,unknown,teapot,open-images-validation,553144e7947c8314,0.3141,0.9906,0.0000,0.8688,Jeremy Keith,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/adactio/225392589/
+test,unknown,teapot,open-images-validation,668233ba2eb61801,0.0408,0.4577,0.3688,0.6958,Garry Knight,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/8176740@N05/6147191008
+test,unknown,teapot,open-images-validation,67bad60ec0f7af00,0.1047,0.7562,0.0688,0.9375,sammydavisdog,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/25559122@N06/4988243063
+test,unknown,teapot,open-images-test,8fe06005883d0d9b,0.1781,0.8969,0.0187,0.8604,bfishadow,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bfishadow/4450376422
+test,unknown,teapot,open-images-test,94c61c02cc0a99eb,0.0157,0.9776,0.2023,0.8515,Alexandra,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/maliciousfairy/6908070694
+test,unknown,teapot,open-images-test,987d6a2d7793e1e8,0.2743,0.7198,0.0796,0.8960,Jess Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/28600623@N03/5842840879/
+test,unknown,teapot,open-images-test,9ed8c4eb03506a5f,0.0758,0.9567,0.3069,0.8700,Debbie Tingzon,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ilove9and23/8806338011
+test,unknown,teddy-bear,open-images-test,3175e68c5a5e76ca,0.2408,0.7766,0.2391,0.8526,jmv,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jmv/85308462
+test,unknown,toy,open-images-test,21d4980d1e02d2de,0.0934,0.5217,0.0749,0.9413,Heather,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lovethatvintage/3558172108
+test,unknown,traffic-sign,open-images-train,1d93b2763abba323,0.3631,0.6863,0.0900,0.5517,The Tire Zoo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/new_and_used_tires/6549501977
+test,unknown,traffic-sign,open-images-test,acb0ad30dff621ff,0.1070,0.8877,0.0750,0.8830,Ron Cogswell,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/22711505@N05/5769113323/
+test,unknown,traffic-sign,open-images-train,ce924fe52d00e437,0.0906,0.3563,0.2495,0.6032,Elvert Barnes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/perspective/456790001
+test,unknown,tree,open-images-test,30c8e36253d9f6a1,0.0000,0.2198,0.0000,0.7345,Kevin McCarthy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kevin1024/17168470047
+test,unknown,wall-clock,open-images-train,9633ab1756acfe68,0.1553,0.8613,0.0924,0.9154,Ralph Daily,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ralphandjenny/343065128
+train,circle,bicycle-wheel,open-images-train,044b7edd129d66ae,0.0025,0.4300,0.4192,0.9992,Umberto Brayj,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ubrayj02/5098190130
+train,circle,bicycle-wheel,open-images-validation,0668a217b33e5a36,0.0605,0.4204,0.3827,0.9049,netspi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/netspi/11484364375
+train,circle,bicycle-wheel,open-images-test,61b8a57a28449a0e,0.1777,0.4266,0.5401,0.8819,Funk Dooby,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/funkdooby/9265154807
+train,circle,bicycle-wheel,open-images-test,7ceb41f0d2d1e060,0.0578,0.4344,0.2542,0.7375,Sam Schlueter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/114830499@N08/15068115703/
+train,circle,bicycle-wheel,open-images-test,c91d4e37eedf74f5,0.3186,0.5383,0.5465,0.8805,www.GlynLowe.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/glynlowe/15104798746
+train,circle,coin,open-images-train,02950c5cafb18c2d,0.0184,0.4956,0.0462,0.9513,manhhai,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/13476480@N07/9632813887
+train,circle,coin,open-images-train,04986b11177cb903,0.1094,0.9044,0.0813,0.9102,Ashley Van Haeften,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wikimediacommons/16255702957
+train,circle,coin,open-images-train,071670e563de3f48,0.0843,0.9398,0.0537,0.9613,Jean-Pierre Dalbéra,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dalbera/6715606929
+train,circle,coin,open-images-train,092f90312f844589,0.0050,0.4994,0.0085,0.9782,Jean-Michel Moullec,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/enez35/17400697476
+train,circle,coin,open-images-train,097a642ee75bb059,0.0225,0.4888,0.0125,0.9440,Thomas Shahan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/49580580@N02/13921288026
+train,circle,coin,open-images-train,09b6b0f5e77c1bde,0.3675,0.6619,0.2367,0.6408,James Cridland,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jamescridland/7700174580
+train,circle,coin,open-images-train,0d95157bf4cd5dac,0.1075,0.9125,0.0590,0.9638,David,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bootbearwdc/4802089816
+train,circle,coin,open-images-train,108f6c9f4677b614,0.3369,0.6488,0.2591,0.6171,Camera Eye Photography,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/camera_is_a_mirror_with_memory/16159618933
+train,circle,coin,open-images-train,12715beceba206c3,0.0381,0.4713,0.0282,0.9570,mantas j photography,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mantas_j_photography/8704746240
+train,circle,coin,open-images-train,13382b7bfc8f7d33,0.0234,0.4854,0.0331,0.9454,Thomas Bresson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/computerhotline/18310459180
+train,circle,coin,open-images-train,14e7b9ca0df07847,0.0200,0.4969,0.0167,0.9808,Compte d&#x27;Artagnan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/106700177@N03/10518728606/
+train,circle,coin,open-images-train,25d624e9841da7d9,0.0176,0.4971,0.1962,0.9151,Shardayyy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shardayyy/7854932374
+train,circle,coin,open-images-train,4ca9d2d3d49c9e95,0.0516,0.4578,0.2160,0.8099,Da Boss,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/chicago_disorder_preservation_society/5492581478
+train,circle,coin,open-images-train,67b0d9968dc83989,0.0262,0.7756,0.0233,0.9832,Thomas Pesek,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/112461966@N05/11568981425
+train,circle,coin,open-images-train,92527555b4cd1a38,0.0075,0.4919,0.0281,0.9804,Jean-Michel Moullec,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/enez35/8253039840
+train,circle,coin,open-images-train,a6ea879c5ab77af9,0.0000,0.3175,0.0000,0.4935,IK&#x27;s World Trip,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ikkoskinen/4157905639
+train,circle,coin,open-images-train,b439ad85c0bdfcb8,0.5274,0.9694,0.0165,0.9076,USW-UniLife,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/glamlife/4362137336
+train,circle,coin,open-images-train,b7041dd76c93d0cd,0.5600,0.9731,0.3083,0.7808,Joel Kramer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/75001512@N00/4939345754
+train,circle,coin,open-images-train,cc46923dea028ff1,0.1562,0.3688,0.2822,0.6678,Indi Samarajiva,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/85113745@N00/3054397399
+train,circle,coin,open-images-train,cc6d9c7d964d0a78,0.2462,0.4656,0.5833,0.8733,stephen boisvert,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/srboisvert/7474558414/
+train,circle,coin,open-images-test,e506bd1184ed24d8,0.4357,0.7470,0.2048,0.7566,amateur photography by michel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/119886413@N05/14671116498
+train,circle,coin,open-images-test,e93a66504e3ec7b2,0.0139,0.9861,0.1833,0.9787,Aussie~mobs,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hwmobs/9629608616
+train,circle,coin,open-images-train,f43cdd6df11c3ec9,0.0672,0.9328,0.0208,0.9325,manhhai,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/13476480@N07/8381604539
+train,circle,compact-disc,openverse,compact-disc_01.jpg,0,1,0,1,Ivan Radic,by 2.0,https://www.flickr.com/photos/26344495@N05/48927873288
+train,circle,cookie,open-images-train,890887c407b8459d,0.2026,0.5180,0.4216,0.7059,Arnold Gatilao,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/arndog/6527022795
+train,circle,cookie,open-images-train,cbceb454b83ec7c3,0.0333,0.4667,0.0267,0.4700,Filter Forge,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/filterforge/8511898953
+train,circle,donut,openverse,donut_07.jpg,0,1,0,1,C Jill Reed,by-sa 2.0,https://www.flickr.com/photos/57505599@N00/390590798
+train,circle,doughnut,open-images-train,08b4443cc5b6f005,0.0619,0.2589,0.5991,0.9070,Incase,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/goincase/4176343345
+train,circle,doughnut,open-images-train,0cccda8260beace9,0.1016,0.3859,0.6328,0.9313,Rodrigo Galindez,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rodrigogalindez/12105002273
+train,circle,doughnut,open-images-train,2fcaede54dee8b7c,0.1083,0.4533,0.7075,0.9550,Joy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/joyosity/8343366345
+train,circle,doughnut,open-images-test,6818afe6b9f7569b,0.1859,0.5199,0.1643,0.4079,Timothy Vollmer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sixteenmilesofstring/9705074574
+train,circle,doughnut,open-images-train,6b68fc10e440a1a8,0.4213,0.7056,0.0592,0.4500,Jason Eppink,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jasoneppink/5506904713
+train,circle,doughnut,open-images-test,d2b891a3d42a3195,0.3312,0.8156,0.1500,0.8354,Rachel Kramer Bussel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rachelkramerbusseldotcom/14239327740
+train,circle,drum,open-images-train,a6703702497da4aa,0.3133,0.5867,0.6325,0.8700,Daniel Souza,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jacksana/5171456701
+train,circle,frisbee,openverse,frisbee_01.jpg,0,1,0,1,jurvetson,by 2.0,https://www.flickr.com/photos/44124348109@N01/4992446602
+train,circle,frying-pan,open-images-train,5eb2ee5ddd485c01,0.1307,0.8560,0.0341,0.9336,Tom Hilton,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tomhilton/158979950
+train,circle,orange-fruit,open-images-train,003d3be546fe8fc2,0.2567,0.5867,0.4562,0.6850,Brian Fitzgerald,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/brian-fitzgerald/4018680629
+train,circle,orange-fruit,open-images-test,30e5bf76da7b0e30,0.1435,0.7762,0.1649,0.9345,Cherrie Mio Rhodes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cherriemio/7301269422/
+train,circle,orange-fruit,open-images-validation,34ab650dd6093346,0.2292,0.7509,0.0289,0.5433,Jon Lee Clark,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jon-clark/6395167611/
+train,circle,pizza,open-images-train,2edef77a0e55cbdc,0.0000,0.3903,0.2832,0.9932,Neil Conway,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/neilconway/7538342648
+train,circle,pizza,openverse,pizza_01.jpg,0,1,0,1,derobert,by-sa 2.0,https://www.flickr.com/photos/60044868@N00/5116044528
+train,circle,pizza,openverse,pizza_05.jpg,0,1,0,1,matsuyuki,by-sa 2.0,https://www.flickr.com/photos/12173213@N00/14064528334
+train,circle,pizza,openverse,pizza_06.jpg,0,1,0,1,ZTurtleMan,by-sa 2.0,https://www.flickr.com/photos/50379390@N04/5665782941
+train,circle,pizza,openverse,pizza_07.jpg,0,1,0,1,jetalone,by 2.0,https://www.flickr.com/photos/92203585@N00/51534495
+train,circle,plate,open-images-test,07444f92cdb8b4c6,0.1109,0.7625,0.0000,0.7792,Courtney Gibbons,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/virtualcourtney/4473105397
+train,circle,plate,open-images-train,19916eed8e75c072,0.1925,0.7981,0.0867,0.8758,Global Reactions,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lmlienau/2443739543
+train,circle,plate,open-images-train,1ad8066663d3636f,0.0325,0.9249,0.0775,0.9250,t siebert,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/51214840@N06/4707326004
+train,circle,plate,open-images-train,5b93b8f508219405,0.5200,0.9475,0.4233,0.9450,Tim Regan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dumbledad/315698945
+train,circle,plate,open-images-train,5fe4c8a648fd9da4,0.1950,0.8426,0.1462,0.7919,Mark Morgan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/markmorgantrinidad/5132148692
+train,circle,plate,open-images-test,72f47bb5f0c2186a,0.1875,0.9000,0.0083,0.9563,Alexander Korchik,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zac_allan/4474434560
+train,circle,plate,open-images-test,7402eddf9fb8c9ec,0.1750,0.8313,0.1187,0.9729,Ran Zwigenberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/26923422@N07/2673380373
+train,circle,plate,open-images-train,90b2608486238f31,0.6485,0.9297,0.3312,0.7375,Jorge Gobbi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/morrissey/7524350532
+train,circle,tire,open-images-test,0c2b82da80cae566,0.0879,0.9104,0.0138,0.9764,Barney Moss,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/barneymoss/8760021512
+train,circle,tire,open-images-test,226d284e986f5641,0.3547,0.8500,0.0583,0.7229,Nacho,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/gonmi/12349788523
+train,circle,tire,open-images-test,267eac09ed941465,0.4000,0.7597,0.3832,0.9569,Christopher Sessums,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/csessums/4661480921
+train,circle,tire,open-images-validation,5904afd3361a8f7c,0.5155,0.7592,0.4062,0.7660,RSdBarros,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/papa-leguas/19879476784
+train,circle,tire,open-images-test,93968f1164cfd7b9,0.1256,0.3781,0.5585,0.9161,Mark Hunter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/toolstop/4730043968
+train,circle,tire,open-images-train,9e91dc4672757a10,0.5850,0.9067,0.4667,0.9556,"Turol Jones, un artista de cojones",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/10352740@N03/14638324028
+train,circle,tire,openverse,tire_07.jpg,0,1,0,1,bmb,by-sa 2.0,https://www.flickr.com/photos/40843407@N00/7742233
+train,circle,traffic-sign,open-images-train,2a7ebb878bd83f3b,0.3125,0.6312,0.1302,0.5656,Metro Centric,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/16782093@N03/3096262154
+train,circle,traffic-sign,open-images-train,2abb5c261d66e3aa,0.3319,0.8512,0.0988,0.8993,Pixelteufel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/99667320@N06/9517688713
+train,circle,traffic-sign,open-images-train,2b87a6d0aaf7a47f,0.0450,0.4812,0.1475,0.4925,peter boer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/minuseleven/15727642496
+train,circle,traffic-sign,open-images-validation,2fbe14d7e980e019,0.0421,0.9490,0.1044,0.7029,Anka Albrecht,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/134465805@N06/21668959751
+train,circle,traffic-sign,open-images-train,30be7da08da417f6,0.0756,0.4587,0.1494,0.8543,Christian H.,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/chrishimself/3490507243
+train,circle,traffic-sign,open-images-train,3463f56fb100b2eb,0.2642,0.7083,0.4500,0.7863,Arnaud Abadie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/arnaudabadie/7855612982
+train,circle,traffic-sign,open-images-train,353e68e3e4336688,0.1125,0.8344,0.0854,0.9354,Mike Mozart,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jeepersmedia/14334091854
+train,circle,traffic-sign,open-images-train,38a17279ba92bcad,0.0650,0.4169,0.1795,0.5747,Jeremy Segrott,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/126337928@N05/15061887096
+train,circle,traffic-sign,open-images-train,3dc3cd0b2602a5b7,0.3438,0.7178,0.2364,0.8150,Joshua Kehn,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/joshkehn/6608902439
+train,circle,traffic-sign,open-images-train,41a0e5ae031c3af0,0.2712,0.8225,0.1285,0.9475,Elias Gayles,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/elias_daniel/6015966739
+train,circle,traffic-sign,open-images-train,4522c67f3c2083e2,0.7052,0.9432,0.1538,0.4710,mozzercork,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mozzercork/1812910823
+train,circle,traffic-sign,open-images-train,481927fbabd1a253,0.1780,0.6790,0.0405,0.8096,Eric Groom,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/egroom/9139568342
+train,circle,traffic-sign,open-images-train,489be62ff802648b,0.2328,0.8641,0.0781,0.7297,Betsy Weber,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/betsyweber/15617116889
+train,circle,traffic-sign,open-images-train,48a4ca0d451ff6cf,0.1494,0.8225,0.0450,0.9992,R/DV/RS,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/redvers/2449451261
+train,circle,traffic-sign,open-images-train,4c91839bd5e076d0,0.3200,0.8169,0.0058,0.6550,Udo Springfeld,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/springfeld/8634464683
+train,circle,traffic-sign,open-images-train,4d006207826f62df,0.2900,0.7706,0.3750,0.9008,Stephan Mosel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/moe/43534589
+train,circle,traffic-sign,open-images-train,530b99654e48cc42,0.2700,0.9050,0.0419,0.4938,Dinica peromaneste,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/peromaneste/4243165368
+train,circle,traffic-sign,open-images-train,581934d247b3b7fd,0.1444,0.4625,0.1382,0.8029,Post Memes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/postmemes/14991298884
+train,circle,traffic-sign,open-images-train,5aa25fdb0941152e,0.4969,0.8337,0.1375,0.6025,Procsilas Moscas,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/procsilas/100107350
+train,circle,traffic-sign,open-images-train,61794c2e0940f17a,0.3601,0.6143,0.3352,0.7008,Bosc d&#x27;Anjou,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/boscdanjou/8018346065
+train,circle,traffic-sign,open-images-train,6c4fbb4c4bd52f6d,0.2888,0.7050,0.1634,0.8848,Alejandro Zürcher,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/23609673@N05/15322576509
+train,circle,traffic-sign,open-images-train,7e0a3d260387928a,0.0788,0.6744,0.1833,0.9825,A of DooM,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/a_of_doom/2925927163
+train,circle,traffic-sign,open-images-train,86a2d7376fd15c3c,0.2112,0.9463,0.0000,0.9233,Mr. Brian,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mrbd/6308637130
+train,circle,traffic-sign,open-images-train,87909d84f0f56f72,0.0531,0.6125,0.2108,0.9183,Bit Boy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bitboy/2042820946
+train,circle,traffic-sign,open-images-train,8f3b6a77052fedf5,0.0881,0.5569,0.1947,0.8890,Federation European Cyclists&#x27;,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eucyclistsfed/7048167723
+train,circle,traffic-sign,open-images-train,95f2428e348faa0d,0.2913,0.5231,0.3542,0.7057,Keen Report,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/132720526@N05/18580156773
+train,circle,traffic-sign,open-images-train,9a6fccc8b56be3d1,0.1213,0.8889,0.2130,0.8472,Cirofono,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ciroduran/19587029231
+train,circle,traffic-sign,open-images-train,9b609337886cb7a8,0.0325,0.2975,0.5033,0.8433,Su Yin Khoo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ksuyin/3557622979
+train,circle,traffic-sign,open-images-train,acdf1c058a9bdbae,0.1925,0.4875,0.0600,0.5019,Paul Sableman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pasa/14222685578
+train,circle,traffic-sign,open-images-train,ae0f870bf4b9a2dd,0.0361,0.6523,0.0322,0.9736,Shehal Joseph,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shehal/5438440925
+train,circle,traffic-sign,open-images-train,aef255b366dcc7c5,0.3500,0.6792,0.4975,0.7200,Frédéric BISSON,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zigazou76/8650218610
+train,circle,traffic-sign,open-images-train,b31825066d4c8d82,0.1533,0.5588,0.1669,0.4331,Anssi Koskinen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ansik/1545109733
+train,circle,traffic-sign,open-images-train,ba19cace88a2df1f,0.4343,0.8229,0.0385,0.3362,Örlygur Hnefill,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hnefill/243464343
+train,circle,traffic-sign,open-images-train,bc89de367a20f16a,0.6806,0.9569,0.1191,0.5422,Kitty Terwolbeck,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kittysfotos/21166448456
+train,circle,traffic-sign,open-images-train,bd35846c9e78cd28,0.6512,0.8575,0.6673,0.9680,Bit Boy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bitboy/96552266
+train,circle,traffic-sign,open-images-train,cb246f3ac6682346,0.4113,0.6125,0.1689,0.5047,Dennis Carr,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/postal67/1142853419
+train,circle,traffic-sign,open-images-train,ce685b2caf5b07b9,0.0489,0.3178,0.0000,0.2870,Tejvan Pettinger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tejvan/3886799660
+train,circle,traffic-sign,open-images-train,db1da1644cd194d2,0.6575,0.9331,0.5304,0.9139,Kārlis Dambrāns,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/janitors/9330516628
+train,circle,traffic-sign,open-images-train,e498f32ccbb9f8ed,0.2555,0.7023,0.1257,0.8978,Mac-Jordan Degadjor,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/macjordangh/5281593907
+train,circle,traffic-sign,open-images-train,e4a4538397f38a57,0.1713,0.7419,0.1008,0.9552,Andrey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/akras/5536167475
+train,circle,traffic-sign,open-images-train,e66f15cd0ca11867,0.0844,0.5494,0.0225,0.7420,Blondinrikard Fröberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/blondinrikard/9232798627
+train,circle,traffic-sign,open-images-train,ebc6c2ef13d55a0e,0.1542,0.8509,0.0493,0.9184,Dan4th Nicholas,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dan4th/153645937
+train,circle,traffic-sign,open-images-train,f63c95b2e69f4e36,0.3556,0.6819,0.2383,0.7258,Elliott Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ell-r-brown/7083874405
+train,circle,traffic-sign,open-images-train,fadf80f8d87e1908,0.5138,0.7944,0.2008,0.6304,Björn Erlingur Flóki Björnsson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bjornerlingurfloki/6060991984
+train,circle,wall-clock,open-images-train,02f0ac108b626e03,0.2950,0.7483,0.0481,0.3981,ismael villafranco,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/maelvillafranco/7044377219
+train,circle,wall-clock,open-images-train,07d93530a46c8e3a,0.3500,0.7894,0.1375,0.7375,Erik Drost,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/edrost88/7382158132/
+train,circle,wall-clock,open-images-train,0a23aaafeeb788d0,0.2197,0.5459,0.1586,0.6593,Matt Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/londonmatt/18294879702
+train,circle,wall-clock,open-images-train,123523b33c865986,0.1244,0.4813,0.2644,0.7415,frankieleon,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/armydre2008/8711603321
+train,circle,wall-clock,open-images-train,15070f0394b4e1b0,0.3200,0.7442,0.4644,0.7381,Elliott Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ell-r-brown/4572268110
+train,circle,wall-clock,open-images-train,50f5f62c82e81951,0.2796,0.6238,0.6687,0.9137,holding graz,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/holdinggraz/17170144597
+train,circle,wall-clock,open-images-train,6c0277be12da282a,0.2525,0.7700,0.6138,0.9894,Elliott Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ell-r-brown/8128342519
+train,circle,wall-clock,open-images-train,6d7bf243cd06ba06,0.4256,0.7856,0.2927,0.7786,Helge Thomas,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/helgethomas/14435060046
+train,circle,wall-clock,open-images-train,75a8e3ed3bfccd71,0.4281,0.8281,0.3969,0.8047,Elías Fernández,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/elifermar/18919361288
+train,circle,wall-clock,open-images-train,c399ad167fa92bbc,0.2958,0.9050,0.2256,0.7000,Yoshiki,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/e29616/1418418700
+train,circle,wall-clock,open-images-train,f90be87d617d3060,0.3106,0.6525,0.2783,0.7175,Mikael Leppä,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/54544400@N00/7030132285
+train,circle,wall-clock,open-images-test,fc9b8a01e93fae58,0.0594,0.3797,0.3063,0.7042,Sam Levin,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/samlevin/20079726408
+train,circle,wall-clock,openverse,wall-clock_05.jpg,0,1,0,1,alexkerhead,by 2.0,https://www.flickr.com/photos/26354629@N02/3571836813
+train,rectangle,book,open-images-train,0b2ceda8bcf5a07f,0.6631,0.8881,0.3383,0.7375,Bart Everson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/editor/544330395
+train,rectangle,book,open-images-train,c6f5c8f48564a2ac,0.2750,0.7294,0.1208,0.9317,Lucy Fisher,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/37553027@N02/8294349342
+train,rectangle,computer-monitor,open-images-train,10c0135ded0182f9,0.0443,0.6014,0.1140,0.7054,Sinchen.Lin,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/linsinchen/15531042877
+train,rectangle,computer-monitor,open-images-train,7d5c99954a359406,0.5332,0.9769,0.1384,0.5837,Priit Tammets,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tammets/8539160334
+train,rectangle,door,open-images-train,2cad7945535a48ff,0.2650,0.4200,0.2224,0.6289,Inner Urban,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/18507765@N00/4370586781
+train,rectangle,door,open-images-test,36cb9b0c5a930f0b,0.0000,0.4016,0.0604,1.0000,Steve Moses,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/smoses/16305099715/
+train,rectangle,door,open-images-train,8eb9d3dc635e252c,0.2906,0.7289,0.3613,0.9556,Roberto Verzo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/verzo/20193502624
+train,rectangle,door,open-images-train,d571610dc41e0e06,0.1692,0.8006,0.3162,0.8747,lartnouveauenfrance,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/59810064@N07/5646147874
+train,rectangle,mobile-phone,open-images-train,079a43fc3fb25fc6,0.1484,0.4906,0.1082,0.8729,Vernon Chan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vernieman/10966627814
+train,rectangle,mobile-phone,open-images-train,2a9586b8d7ec1ccb,0.1684,0.4316,0.0916,0.8923,iStore Guatemala,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/60220222@N07/5510211994
+train,rectangle,mobile-phone,open-images-train,68a6000daa19bf84,0.0000,0.5469,0.0000,0.9344,Frank Hemme,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/franciscodelossantos/14185614431
+train,rectangle,mobile-phone,open-images-train,6aa3d8ce5b39a9db,0.7250,0.9269,0.2667,0.7583,Blake Patterson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/blakespot/2379207649
+train,rectangle,mobile-phone,open-images-train,6f1a0c8d6e6be3b3,0.3669,0.6744,0.1092,0.8493,bfishadow,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bfishadow/4289690337
+train,rectangle,mobile-phone,open-images-train,9d5c2b0124d442c1,0.2458,0.7692,0.1737,0.8419,LG전자,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lge/8549482193
+train,rectangle,picture-frame,open-images-train,3299eaf80f246596,0.2177,0.8242,0.4076,0.9645,Francis Bijl,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/frenkieb/264240172
+train,rectangle,picture-frame,open-images-train,c1d8b34e20256578,0.0600,0.2687,0.4487,0.8467,Magnus D,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/magnus_d/4063878877
+train,rectangle,picture-frame,open-images-train,ccb233b8e746d4b8,0.0242,0.3120,0.5288,0.9437,Ted and Jen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tedandjen/11056574504
+train,rectangle,poster,open-images-train,21f2da829854652c,0.1173,0.7609,0.0800,0.6556,Neil H,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/neilghamilton/6305999006
+train,rectangle,poster,open-images-train,28e3ac9492bb2d8c,0.2863,0.9000,0.1671,0.8469,Eric,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/deadling/2327447076
+train,rectangle,poster,open-images-train,48af506b1c5979cd,0.0000,0.3287,0.0000,0.9988,準建築人手札網站 Forgemind ArchiMedia,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eager/5473511610
+train,rectangle,remote-control,open-images-test,10e0f8261feb1736,0.4143,0.5167,0.0329,0.9151,Sam Churchill,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/samchurchill/15359380740
+train,rectangle,remote-control,open-images-train,323cd30dcc54ef38,0.2463,0.5415,0.0208,0.9635,Windell Oskay,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/oskay/297852800
+train,rectangle,remote-control,open-images-train,750d2551ed5c1b66,0.2200,0.7113,0.0825,0.9317,Robert Nelson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/robertnelson/2435957491
+train,rectangle,tablet-computer,open-images-train,0139829d39dc5cd4,0.1123,0.8848,0.1068,0.8970,leo_prince008,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/97863165@N04/9590624386
+train,rectangle,tablet-computer,open-images-train,013fe07952fb5de2,0.0340,0.4920,0.0580,0.9360,Adnan Islam,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/adnanbangladesh/8250602299
+train,rectangle,tablet-computer,open-images-train,047de0e7a087f192,0.1013,0.7738,0.3002,0.9278,Maurizio Pesce,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pestoverde/12440306064
+train,rectangle,tablet-computer,open-images-train,3d4461e142e8986a,0.3481,0.7262,0.1223,0.4694,Alexander Pfeiffenberger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexanderpf/5961117143
+train,rectangle,tablet-computer,open-images-train,55cc9c7c712f04a1,0.0000,0.9886,0.1242,0.8725,EhsanCinematic,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ehsancinematic/8393041468
+train,rectangle,tablet-computer,open-images-train,77298a20ce1f9b33,0.0047,0.9778,0.1650,0.7800,inUse Experience,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/inusebilder/4922400837
+train,rectangle,tablet-computer,open-images-train,b0a99973d939fcb7,0.1598,0.9105,0.5206,0.9506,Kenta Hayashi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/gabuken/5663089584
+train,rectangle,tablet-computer,open-images-train,d508fb8d230e90d7,0.3937,0.7619,0.0783,0.8017,Steren Giannini,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/steren/4726607799
+train,rectangle,television,open-images-train,2e5c15f1c438a215,0.1589,0.9349,0.2275,0.6562,Gavin Stewart,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/gavinandrewstewart/3409111643
+train,rectangle,television,open-images-train,997bb10b622c19a2,0.2963,0.5744,0.0800,0.3242,Jean-Pierre Dalbéra,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dalbera/3599258685
+train,rectangle,television,open-images-train,d70ae5ade9b99630,0.1933,0.7717,0.1481,0.3787,Mark Guim,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mackarus/3617766725
+train,rectangle,traffic-sign,open-images-train,004cc310bb32da6a,0.7194,0.9650,0.3807,0.7190,Phillip Capper,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/flissphil/6161689571
+train,rectangle,traffic-sign,open-images-train,00bfede2ca38636c,0.4115,0.7976,0.2362,0.4188,Charles Starrett,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/starrett/5269223805
+train,rectangle,traffic-sign,open-images-train,02a4653c7e00cdfd,0.5256,0.8113,0.0658,0.3350,Paul Sableman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pasa/8132866507
+train,rectangle,traffic-sign,open-images-train,02d917734485b2d8,0.1619,0.7431,0.3933,0.5708,Miguel Cornejo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/miguelcornejo/3270279428
+train,rectangle,traffic-sign,open-images-train,0b5b1c43a4902d06,0.1364,0.5757,0.0500,0.3337,Jack Versloot,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jackversloot/391990281
+train,rectangle,traffic-sign,open-images-train,13a9630e454c374e,0.4675,0.6969,0.2999,0.5867,Garrett,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/countylemonade/5915874637
+train,rectangle,traffic-sign,open-images-train,1a717a01a070cc1a,0.3162,0.8275,0.3617,0.5667,stuart.childs,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/stuartchilds/2720042665
+train,rectangle,traffic-sign,open-images-train,1d9c82705c765f75,0.1812,0.8231,0.3375,0.4667,David Howard,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/satguru/3757940233
+train,rectangle,traffic-sign,open-images-train,25ea186af76bbad8,0.6094,0.8850,0.3668,0.6989,Yuya Sekiguchi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/yuyasekiguchi/8384529622
+train,rectangle,traffic-sign,open-images-train,27631b119855203b,0.3025,0.6088,0.2329,0.8038,swong95765,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/29487672@N07/9707951388
+train,rectangle,traffic-sign,open-images-train,31330fe57403b490,0.3588,0.6081,0.2796,0.7570,Darien Graham-Smith,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dariengs/4755834504
+train,rectangle,traffic-sign,open-images-train,31576880da861b78,0.5275,0.8983,0.0544,0.4656,Roy Luck,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/royluck/13534851333/
+train,rectangle,traffic-sign,open-images-train,32a2ad53b1ca6367,0.5908,0.9258,0.4492,0.7799,Icemoon,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/23066640@N08/3709846846
+train,rectangle,traffic-sign,open-images-train,3da110b2c81fb3d9,0.2842,0.7871,0.0437,0.5375,Ildar Sagdejev,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/the-specious/5416239300
+train,rectangle,traffic-sign,open-images-train,3ef6795c689380ff,0.1703,0.4444,0.3013,0.5781,Joe Shlabotnik,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/joeshlabotnik/251861322
+train,rectangle,traffic-sign,open-images-train,45f35dc977bcc613,0.4081,0.9519,0.3133,0.9634,Oskari Kettunen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aok/355276353
+train,rectangle,traffic-sign,open-images-train,642758e832f3064a,0.1719,0.7725,0.3725,0.7242,Eamon Curry,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eamoncurry/5157565065
+train,rectangle,traffic-sign,open-images-train,7877f21487ba09a3,0.1056,0.4744,0.1829,0.7401,Alan Levine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cogdog/15754810455
+train,rectangle,traffic-sign,open-images-train,79f4fdf91ab44345,0.6481,0.9375,0.4262,0.7215,fPat Murray,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/fpat/3779749228
+train,rectangle,traffic-sign,open-images-train,947689952a8d2eeb,0.6456,0.9788,0.1150,0.4404,Josh Beasley,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/silenus81/4583144360
+train,rectangle,traffic-sign,open-images-train,94b8bd413d3f6a38,0.4631,0.8638,0.0858,0.9542,total 13,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/total13/3631042572/
+train,rectangle,traffic-sign,open-images-train,96b9189b89d5ab08,0.2047,0.8227,0.2911,0.7102,Aaron Volkening,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/87297882@N03/17625269966
+train,rectangle,traffic-sign,open-images-train,a088f4f7de6d43c0,0.3325,0.9256,0.5036,0.9056,Michael (a.k.a. moik) McCullough,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ex_magician/6149174122
+train,rectangle,traffic-sign,open-images-train,a97703508766a7df,0.2730,0.7297,0.0112,0.3394,Laurie Avocado,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/auntylaurie/5401824736
+train,rectangle,traffic-sign,open-images-train,acad31959fdc4544,0.1523,0.5527,0.2174,0.4948,david__jones,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cloudsoup/300084983
+train,rectangle,traffic-sign,open-images-train,b29fa1494534466d,0.0762,0.9897,0.2051,0.4942,JAXPORT,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jaxport/3077531776
+train,rectangle,traffic-sign,open-images-train,bf6b27a38295748c,0.3477,0.6117,0.2708,0.6927,spacedust2019,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ruben9/804322474
+train,rectangle,traffic-sign,open-images-train,cbb1434f9e5a3cd5,0.2269,0.8508,0.2397,0.9263,Sadie Hart,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sadiehart/7613182610
+train,rectangle,traffic-sign,open-images-train,d571af63999232af,0.6750,0.9556,0.0419,0.4757,Pat Hawks,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pathawks/1483705663
+train,rectangle,traffic-sign,open-images-train,db169a28e3a7db6b,0.3719,0.6281,0.2258,0.6925,William F. Yurasko,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wfyurasko/3827933990
+train,rectangle,traffic-sign,open-images-train,dbbf521a1924cb9c,0.3050,0.6700,0.3031,0.6756,Lenore Edman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lenore-m/1476478820
+train,rectangle,traffic-sign,open-images-train,e74fd22c0fe87a0a,0.1283,0.5775,0.1412,0.4331,Infrogmation of New Orleans,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/infrogmation/3546631200
+train,rectangle,traffic-sign,open-images-train,ed75d18056c9f0f6,0.0425,0.3525,0.1632,0.3958,Julie Jordan Scott,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/juliejordanscott/5724711979
+train,rectangle,vehicle-registration-plate,open-images-train,033a703a4771ba75,0.1775,0.7325,0.4558,0.8125,Javier Vidal,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zanaguara/4546436567
+train,rectangle,vehicle-registration-plate,open-images-train,1a66e52d4fe5c92c,0.1594,0.8406,0.4281,0.9030,Global X,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/globalx/4358151394
+train,rectangle,vehicle-registration-plate,open-images-train,3b90d4e4dd9d5a17,0.2062,0.7069,0.6250,0.9658,John Johnston,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ateabutnoe/1189035633/
+train,rectangle,vehicle-registration-plate,open-images-train,763ab0fa8760b2ae,0.3531,0.6825,0.3578,0.5963,Lin Mei,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/leomei/2047116797
+train,rectangle,vehicle-registration-plate,open-images-train,9923fac0a926923e,0.1875,0.7650,0.3133,0.7133,Aoife,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aoifecitywomanchile/4626383365
+train,rectangle,vehicle-registration-plate,open-images-train,c26864934f1ce5f6,0.1989,0.7907,0.4844,0.9184,David,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bootbearwdc/3224590826/
+train,rectangle,vehicle-registration-plate,open-images-train,f77dc92e1844cce3,0.2578,0.7225,0.2623,0.7699,David,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bootbearwdc/675973981
+train,rectangle,whiteboard,open-images-train,c959744bc008f52e,0.2489,0.7945,0.0111,0.6219,kimubert,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/treevillage/5993684450
+train,rectangle,whiteboard,open-images-train,f4dad1086ca2fa65,0.1100,0.8500,0.1367,0.7758,Jarrod Lombardo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jarrodlombardo/103498256
+train,square,book,open-images-train,216b2e1d9012430f,0.3875,0.7067,0.0912,0.3300,rochelle hartman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tinfoilraccoon/5012383690
+train,square,book,open-images-train,4ce006a27a5772ac,0.1412,0.8500,0.0242,0.9675,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/3567957398
+train,square,book,open-images-train,6d6736927c2dd2fe,0.1588,0.8275,0.0583,0.9575,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/5193941115
+train,square,book,open-images-train,7aecccea9676b2f4,0.0000,0.1981,0.6553,0.9989,Tyler Merbler,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/37527185@N05/15384645610
+train,square,box,open-images-train,401031f210eec4dc,0.4681,0.9781,0.0283,0.9336,Ray Dehler,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/raybdbomb/2363397110
+train,square,box,open-images-train,868372cd0601c4f3,0.1412,0.4769,0.4733,0.9050,z287marc,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/z287marc/3192570532
+train,square,box,open-images-train,bd3d56e93322590b,0.5919,0.9537,0.0042,0.4658,Andrew Ratto,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/andydr/44547635
+train,square,clock,open-images-train,5e097e3f068fb622,0.3650,0.5913,0.4140,0.7097,Robert Young,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/robertpaulyoung/296844382
+train,square,clock,open-images-train,92ef672c2f223d2a,0.2304,0.7206,0.2876,0.7680,Kazuhisa OTSUBO,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cytech/8115614860
+train,square,clock,open-images-train,ff495229e0faa009,0.2625,0.6294,0.2433,0.7900,jojo-bean,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jojo-bean/2622650106
+train,square,dice,open-images-test,1442ece3a294230e,0.0487,0.3510,0.1106,0.5708,Andrew Mason,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/a_mason/15170833
+train,square,dice,open-images-train,1757a17d053aeba7,0.0537,0.5394,0.1300,0.7683,Melanie Tata,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/melloveschallah/3304593555
+train,square,dice,open-images-train,ad1786d6a82ff8bc,0.2162,0.8600,0.0112,0.9981,Steve Johnson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/artbystevejohnson/5650007134
+train,square,digital-clock,open-images-train,154d0b6b7d924704,0.0359,0.2234,0.2361,0.7682,Melinda Seckington,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mseckington/8369459939
+train,square,digital-clock,open-images-test,2f594957e919bcbf,0.2242,0.7655,0.0841,0.9004,Kazuhiro Keino,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/djkeino/7802435052
+train,square,picture-frame,open-images-train,0061f530ca635675,0.1783,0.4775,0.5400,0.7612,Vikalpa | Groundviews | Maatram | CPA,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vikalpasl/9586796395
+train,square,picture-frame,open-images-train,1b0cdae5a6021d19,0.1675,0.4594,0.1558,0.5533,zeevveez,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zeevveez/6148671277
+train,square,picture-frame,open-images-train,2c19da716731fffe,0.0138,0.2625,0.0837,0.9559,janet farthing,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ravenjan/3087535560
+train,square,picture-frame,open-images-train,392ababeb9e4c01f,0.1613,0.8581,0.0308,0.9667,Ed Summers,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/inkdroid/14534898672
+train,square,picture-frame,open-images-train,3e7a2e16dc1786c9,0.3212,0.7031,0.2162,0.7867,Allie_Caulfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wm_archiv/4731117621
+train,square,picture-frame,open-images-train,6474f70f8f581f3b,0.0912,0.8519,0.0000,0.9992,virtusincertus,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/virtusincertus/4095193382
+train,square,picture-frame,open-images-train,7b13376345fd06b4,0.1406,0.7781,0.0273,0.9812,Wonderlane,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wonderlane/2097456356
+train,square,picture-frame,open-images-train,bb030149dab425f2,0.1631,0.5750,0.2363,0.8644,FaceMePLS,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/faceme/15634950258
+train,square,picture-frame,open-images-train,d4b0b7b35f386d9f,0.2213,0.8181,0.0000,0.9379,Ryan Somma,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ideonexus/5175315775
+train,square,picture-frame,open-images-train,e2aecfe2999a2be2,0.2900,0.9463,0.0792,0.9333,McD22,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/smcdevitt/3932132913
+train,square,picture-frame,open-images-train,f0cb340ffd238456,0.1594,0.8306,0.0058,0.9017,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/5145248665
+train,square,pillow,open-images-train,04f856964ed24ed1,0.0797,0.9095,0.0339,0.9557,artempano56,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/artempano56/16289042445
+train,square,pillow,open-images-train,0745279df1154c0a,0.1653,0.9406,0.1536,0.8608,Wicker Paradise,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wicker-furniture/10542295295
+train,square,pillow,open-images-train,0914b1ec79631e22,0.1350,0.8550,0.1400,0.8825,Wicker Paradise,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wicker-furniture/8516608810
+train,square,pillow,open-images-train,0a45f12145eb1d51,0.6053,0.9833,0.1980,0.7630,Jorge Mejía peralta,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mejiaperalta/5658057158
+train,square,pillow,open-images-train,10636dace60f3b29,0.0642,0.9029,0.1594,0.9137,Kajsa,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/36226088@N02/6674175469
+train,square,pillow,open-images-train,16f5600758e8c5de,0.0862,0.4550,0.3583,0.8183,Jelene Morris,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jelene/2363663997/
+train,square,pillow,open-images-train,239277f2011574e7,0.0394,0.4375,0.1175,0.6275,Loic Le Meur,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/loiclemeur/4427642286
+train,square,pillow,open-images-test,2ddb51b2f8fc6f1c,0.4774,0.7403,0.3653,0.7541,Mambembe Arts &amp; Crafts,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/coletivomambembe/3632370132
+train,square,pillow,open-images-train,72cb47fe278753ad,0.1462,0.8444,0.0400,0.9725,Mr Thinktank,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tahini/4048038047
+train,square,pillow,open-images-test,754740b4ad355ddb,0.1938,0.8667,0.0528,0.9528,qarylla,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/9976893@N04/6572539643
+train,square,pillow,open-images-test,9428a469a59b2e4f,0.0596,0.7924,0.2726,0.9765,She Quilts Alot,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shequiltsalot/20558322958
+train,square,pillow,open-images-train,997b20e734b29a3d,0.0490,0.4657,0.1962,0.7637,Emily May,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/emilysnuffer/14721161522
+train,square,pillow,open-images-train,9c1c8c7cc2c7eeda,0.5481,0.7906,0.0308,0.3383,rick,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/spine/214766161
+train,square,pillow,open-images-test,9d4a8afca8af8d8a,0.1553,0.8819,0.0786,0.9859,Hey Paul Studios,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hey__paul/9020676409
+train,square,pillow,open-images-train,a2acb0778c0d8a46,0.1250,0.8550,0.1325,0.8575,Wicker Paradise,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wicker-furniture/8516460232
+train,square,pillow,open-images-train,abd548fc50936db5,0.1200,0.9333,0.0467,0.8933,Wicker Paradise,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wicker-furniture/9015004555
+train,square,pillow,open-images-train,dcb5151cf7d3e992,0.1787,0.4012,0.5467,0.8417,Everjean,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/evert-jan/316652948
+train,square,pillow,open-images-train,ddeecf1f86c7482d,0.1938,0.8706,0.0198,0.9906,Rishabh Mathur,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rishabh_m/18838472664
+train,square,pillow,open-images-train,f37d5a2752c7842e,0.1375,0.8600,0.1400,0.8650,Wicker Paradise,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wicker-furniture/9445102764
+train,square,pillow,open-images-train,f68f4aa67ca452ad,0.1519,0.8506,0.0158,0.9533,DanaK~WaterPenny,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dana-k/4656685442/
+train,square,pillow,open-images-train,fa5d7853085b6454,0.0875,0.4531,0.1625,0.6917,Ged Carroll,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/renaissancechambara/4938132660
+train,square,poster,open-images-train,01e2c17d9ea1804d,0.1206,0.8156,0.0125,0.9408,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/4853026985
+train,square,poster,open-images-train,2516e4cba6c03052,0.0138,0.5212,0.0218,0.9700,CHRIS DRUMM,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cdrummbks/8464874115
+train,square,poster,open-images-train,3add9144de3e1291,0.0769,0.2888,0.3725,0.6983,The Conmunity -  Pop Culture Geek,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/popculturegeek/4940423557
+train,square,poster,open-images-test,4e7884b4a50d2fe8,0.0630,0.9331,0.0629,0.8063,zack Mccarthy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zack-attack/1851416699
+train,square,poster,open-images-train,6a320292ad70ac56,0.5200,0.9694,0.1711,0.9578,terencechisholm,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/22486514@N04/17750630968
+train,square,poster,open-images-train,6a65e14a4fcd97fc,0.1363,0.8163,0.0620,0.9967,Dean+Barb,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/barbanddean/221750024
+train,square,poster,open-images-train,6b549e81fe67d81f,0.0108,0.3292,0.0525,0.9525,Ce*Ci*,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/92002088@N02/8449486950
+train,square,poster,open-images-train,8eeadb8c98165091,0.1237,0.8519,0.0000,0.9733,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/4591998057
+train,square,poster,open-images-train,a4cea3e9420d8d0b,0.0762,0.8075,0.0167,0.9700,Mark Knobil,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/knobil/66825155
+train,square,poster,open-images-train,b0e7c0e8f769676d,0.1225,0.8263,0.0433,0.9658,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/3968780168
+train,square,poster,open-images-train,b19f686f2fdfc527,0.1275,0.8662,0.0058,0.9650,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/5214191746
+train,square,power-plugs-and-sockets,open-images-test,00f3addd05a6f8e8,0.1828,0.6188,0.1938,0.7750,Marcin Wichary,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mwichary/2503896186
+train,square,power-plugs-and-sockets,open-images-train,204d37462e4df6cd,0.1975,0.4888,0.3096,0.7214,Kevin Shorter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/28648582@N02/19140432582
+train,square,power-plugs-and-sockets,open-images-train,20683dc7f1a45408,0.2281,0.4963,0.3936,0.7872,Babak Farrokhi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/farrokhi/4484932532
+train,square,power-plugs-and-sockets,open-images-train,239a210d42def2a2,0.6183,0.8375,0.4864,0.8184,Jesús Alenda,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/susoalenda/8805911065
+train,square,power-plugs-and-sockets,open-images-train,24dd5539eb6a6546,0.2767,0.6372,0.2490,0.7070,Surian Soosay,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ssoosay/16774705405
+train,square,power-plugs-and-sockets,open-images-test,8d2e08a1f0dd4453,0.1953,0.7922,0.0875,0.9000,Sherrie Thai,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shaireproductions/2778963222
+train,square,power-plugs-and-sockets,open-images-test,ca7fe91567d8fc97,0.1979,0.5007,0.2870,0.7285,jaspernoordam,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/128448932@N03/15875158382
+train,square,power-plugs-and-sockets,open-images-test,f795cb3c601c143f,0.1504,0.7965,0.0265,0.9646,Stephen Shirley,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kormat/2777938654
+train,square,traffic-sign,open-images-train,010953557df3c574,0.2569,0.6969,0.2133,0.8350,Revolution_Ferg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/11795120@N06/3245442554
+train,square,traffic-sign,open-images-train,01c9483cf04cf8dc,0.3091,0.7061,0.1544,0.4144,John Fowler,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/snowpeak/5585524576
+train,square,traffic-sign,open-images-test,01e835e68b6af93d,0.0854,0.9125,0.2609,0.7438,Sean Loyless,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/haggismac/3274992844
+train,square,traffic-sign,open-images-train,026cd1abdba7e234,0.2019,0.5787,0.1689,0.7430,John Loo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/johnloo/16159429085
+train,square,traffic-sign,open-images-train,0351eb61ef958742,0.5938,0.8450,0.2364,0.6154,daveynin,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/daveynin/15204430443
+train,square,traffic-sign,open-images-train,056a66236e64de0c,0.3262,0.5587,0.2427,0.5453,Craig Howell,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/seat850/2429964317
+train,square,traffic-sign,open-images-train,07e09ca0181cd326,0.4756,0.9369,0.2792,0.8758,Ninian  Reid,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ninian_reid/15283219527/
+train,square,traffic-sign,open-images-train,0a83e04c46c233b3,0.7175,0.9700,0.0901,0.5629,Governo do Estado de São Paulo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/governosp/16509535349
+train,square,traffic-sign,open-images-train,0b256ad11e20418e,0.2531,0.7681,0.1227,0.8538,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/4049833668
+train,square,traffic-sign,open-images-train,0fcf9d8599c7df2d,0.3525,0.6250,0.0938,0.4479,Robert Ashworth,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/theslowlane/1455918309
+train,square,traffic-sign,open-images-train,10a670445e0eb640,0.3750,0.6594,0.2334,0.6003,Dru Bloomfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/athomeinscottsdale/2815346969
+train,square,traffic-sign,open-images-train,118a657f94e592f2,0.1756,0.6906,0.1341,0.9034,rachaelvoorhees,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rachaelvoorhees/589169284
+train,square,traffic-sign,open-images-train,1399813b688f241c,0.2350,0.7688,0.1800,0.8842,Frédéric BISSON,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zigazou76/3630917705
+train,square,traffic-sign,open-images-train,143d01ab879fafa6,0.1100,0.8462,0.0167,0.9817,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/148033504
+train,square,traffic-sign,open-images-train,16115b3135df21b0,0.2119,0.8008,0.0716,0.8854,Andy Arthur,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/andyarthur/6323476654
+train,square,traffic-sign,open-images-train,175230ebbecdc1bf,0.5162,0.9056,0.1285,0.7664,Felipe Skroski,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/felipeskroski/373755809
+train,square,traffic-sign,open-images-train,17dc254b4c04fe66,0.3201,0.7348,0.4981,0.8569,NeilsPhotography,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/neilspicys/2349769668
+train,square,traffic-sign,open-images-train,19201a6bd2de890f,0.3892,0.9483,0.0556,0.5019,Hsing Wei,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hsing/685884474
+train,square,traffic-sign,open-images-train,19201ace730a69c9,0.0587,0.7069,0.0103,0.9991,Alan Levine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cogdog/6440977157
+train,square,traffic-sign,open-images-train,1bd8ceb95380e4f3,0.1913,0.7800,0.1567,0.9017,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/148701160
+train,square,traffic-sign,open-images-train,1db8d8c37ca7c118,0.6188,0.8869,0.2655,0.6689,Alan Turkus,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aturkus/128522262
+train,square,traffic-sign,open-images-train,1eae2070c7801b2d,0.1649,0.8439,0.1385,0.6164,rumpleteaser,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rumpleteaser/3145881225
+train,square,traffic-sign,open-images-train,21fadacd3ec09085,0.7375,0.9756,0.3367,0.6358,Sam Beebe,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sbeebe/14031635026
+train,square,traffic-sign,open-images-train,242db0022e44608c,0.1350,0.8350,0.0933,0.5567,Bruce Fingerhood,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/springfieldhomer/393579047
+train,square,traffic-sign,open-images-test,2b3e4a4919cd47b4,0.3363,0.9587,0.0929,1.0000,Mickey Miranda | Photography,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ememmiranda/5623721480
+train,square,traffic-sign,open-images-train,2da6a46122c628a9,0.2362,0.7362,0.2867,0.6000,Scazon,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/scazon/3038349163
+train,square,traffic-sign,open-images-train,30acbece88a64c0d,0.3038,0.7150,0.1828,0.6701,Donald,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/31442518@N08/3969780666
+train,square,traffic-sign,open-images-train,3815fcb17474565f,0.2731,0.9487,0.0350,0.9283,Eric Fischer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/walkingsf/2394602307
+train,square,traffic-sign,open-images-train,38b114757128f6b4,0.3178,0.6880,0.0222,0.2688,John Greenfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/24858199@N00/17161342941
+train,square,traffic-sign,open-images-train,3a6f2b53c66c8e29,0.1967,0.6500,0.1125,0.4181,Lordcolus,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lordcolus/28133752
+train,square,traffic-sign,open-images-train,3d628a997564670e,0.1062,0.8063,0.0187,0.5672,Dan Taylor-Watt,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dantaylor/2329585982
+train,square,traffic-sign,open-images-train,3f2d13c846eb4541,0.1000,0.3700,0.1758,0.5408,Matthew Rutledge,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rutlo/5360345373
+train,square,traffic-sign,open-images-train,437b0f0809583112,0.2075,0.9533,0.0800,0.6375,Diógenes  ;),https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/diogeneselfilosofo/9699583488
+train,square,traffic-sign,open-images-train,46e0f8b130f2a5e7,0.0158,0.8292,0.1175,0.7000,Daniel Lobo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/daquellamanera/1387388820/
+train,square,traffic-sign,open-images-train,47b9050996489fbd,0.5948,0.9330,0.1258,0.4461,Brent Soderberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bikeride/9160546135
+train,square,traffic-sign,open-images-train,4a8f1edabf550998,0.0500,0.2725,0.6767,0.9667,Pierre Vignau,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vimages/2131780967
+train,square,traffic-sign,open-images-train,4ac41cb39a3fdaa0,0.1183,0.8721,0.1486,0.7636,Phil Parker,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/45131642@N00/15338167998
+train,square,traffic-sign,open-images-train,4b3559ff61663719,0.1025,0.9267,0.1856,0.8281,Jason Eppink,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jasoneppink/9215232499
+train,square,traffic-sign,open-images-train,4ef800a8b41667e7,0.2587,0.8425,0.1117,0.8967,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/257182978
+train,square,traffic-sign,open-images-train,5103499ec3f491b5,0.1363,0.3675,0.4308,0.7333,Rick Cooper,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/randa/6286338183/
+train,square,traffic-sign,open-images-train,5169a24119a13c89,0.1487,0.8594,0.0317,0.9633,CGP Grey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cgpgrey/4889062140
+train,square,traffic-sign,open-images-train,51a7bf7c4a7dca66,0.4219,0.6481,0.1942,0.5328,felixtsao,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/felixtsao/6662056929
+train,square,traffic-sign,open-images-train,51d5376cc8759cf0,0.2844,0.6937,0.1135,0.7298,Bill Bradford,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mrbill/5462765279
+train,square,traffic-sign,open-images-train,56bea761acd4ace4,0.2881,0.7288,0.2275,0.8017,Aslak Raanes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aslakr/172518410
+train,square,traffic-sign,open-images-train,5ad729c5a79534de,0.2213,0.7750,0.1371,0.9728,Peter Lindberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/plindberg/2702624581
+train,square,traffic-sign,open-images-train,64de238a85d4f233,0.0219,0.3506,0.0411,0.5393,Taro Taylor,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tjt195/5268074200
+train,square,traffic-sign,open-images-train,6671610e1921cd2c,0.5869,0.9023,0.2708,0.4622,Ian Burt,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/oddsock/5733359405
+train,square,traffic-sign,open-images-train,66ddcc1d9a1f8b38,0.1081,0.6294,0.0553,0.8559,Jennifer Woodard Maderazo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jenniferwoodardmaderazo/434748920
+train,square,traffic-sign,open-images-train,67e205730ebd4621,0.2819,0.5031,0.2146,0.5242,David Lofink,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lofink/7996645134
+train,square,traffic-sign,open-images-train,6b005e64dc6dae76,0.5256,0.8231,0.1127,0.5549,Nicolás Boullosa,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/faircompanies/2201862820
+train,square,traffic-sign,open-images-train,7077b2426b1647af,0.5615,0.9590,0.1289,0.7226,State Farm,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/statefarm/9903040135
+train,square,traffic-sign,open-images-train,7096354ea072174f,0.0308,0.9650,0.1650,0.8281,Pablo Fernández Burgueño,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pablofb/7119800187
+train,square,traffic-sign,open-images-train,786138f6ee19a75e,0.4633,0.7775,0.2013,0.4456,MoBikeFed,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mobikefed/11233217
+train,square,traffic-sign,open-images-train,7a7388cc57b063c1,0.0394,0.2856,0.0747,0.4323,Kathy Kimpel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kkimpel/3152222989
+train,square,traffic-sign,open-images-train,7ab4ef4cc52f7ac7,0.3556,0.8900,0.1083,0.8936,CGP Grey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cgpgrey/4891893067
+train,square,traffic-sign,open-images-train,7b18fb53912cfc25,0.1950,0.4856,0.3250,0.6444,Maggie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nile_red/5740368142
+train,square,traffic-sign,open-images-train,7f0c1c3e7cd1cfd4,0.3061,0.8352,0.1273,0.8694,Paul Arps,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/slapers/5333572420
+train,square,traffic-sign,open-images-train,82b78de1a5d9aa18,0.0433,0.9066,0.0644,0.6075,John Greenfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/24858199@N00/15372165557
+train,square,traffic-sign,open-images-train,878e2b4e2a989121,0.1737,0.6763,0.0829,0.8546,Mobilus In Mobili,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mobili/2515361854
+train,square,traffic-sign,open-images-train,8909f923e1ac9105,0.0911,0.5622,0.0367,0.3767,Marc Eschenlohr,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bakau64/347311354
+train,square,traffic-sign,open-images-train,892ab8362532c60f,0.2883,0.5367,0.4708,0.8104,Endlisnis,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/endlisnis/107042038
+train,square,traffic-sign,open-images-train,8f459dcbfe24dec6,0.1165,0.8593,0.6572,0.8833,brianegge,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/brianegge/297038688
+train,square,traffic-sign,open-images-train,9bd0622a0f2d46b8,0.4057,0.7412,0.3694,0.6512,Larry &amp; Teddy Page,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/igboo/2809467899
+train,square,traffic-sign,open-images-train,9da65a9e628e0cee,0.2025,0.8525,0.0933,0.9183,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/271111312
+train,square,traffic-sign,open-images-train,a01449dc31b7fd9c,0.3100,0.7419,0.0677,0.7377,Crystal,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/crystalflickr/236044811
+train,square,traffic-sign,open-images-train,a483d3e105eae582,0.1550,0.8450,0.0350,0.9567,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/148033565
+train,square,traffic-sign,open-images-train,a5292d629afc7d98,0.1394,0.4288,0.4000,0.8296,alexisnyal,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexisnyalphotography/5777720600
+train,square,traffic-sign,open-images-train,a688b81050eeabd9,0.1914,0.4857,0.2833,0.7425,Steve Davidson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/melburnian/19848790
+train,square,traffic-sign,open-images-train,a80fed14ca51aa88,0.0906,0.9003,0.0422,0.7546,Secretaría de Movilidad de Medellín,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/transitomedellin/7678488222
+train,square,traffic-sign,open-images-train,a9dc7501396f3d25,0.1862,0.6444,0.2058,0.7958,Kyle Taylor,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kyletaylor/2729823123
+train,square,traffic-sign,open-images-train,ab4e4dffa86001b6,0.5029,0.8643,0.1274,0.3907,Jarrett M,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/27619442@N06/7239283068
+train,square,traffic-sign,open-images-train,b24fd51a0b127d0c,0.3262,0.8799,0.1829,0.8542,Johan Larsson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/johanl/248045279
+train,square,traffic-sign,open-images-train,b5492e1e0954706f,0.1454,0.8464,0.1340,0.8154,Slipp D. Thompson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/slippyd/9201894625
+train,square,traffic-sign,open-images-train,b8309756fd658c32,0.2800,0.7306,0.1975,0.7766,Regina Rioux,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/87739302@N00/5530888456
+train,square,traffic-sign,open-images-train,b8329dc8db868822,0.4376,0.9435,0.0578,0.3797,Brad P.,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bpende/615041486
+train,square,traffic-sign,open-images-train,b876f0f371cbce7f,0.1887,0.8546,0.1867,0.6375,Bruce Fingerhood,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/springfieldhomer/2305936647
+train,square,traffic-sign,open-images-train,bfd73e289eb5fc1c,0.0854,0.8583,0.1944,0.7044,Garrett,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/countylemonade/5940223417
+train,square,traffic-sign,open-images-train,c20937debf09b43c,0.1590,0.4778,0.0330,0.5063,tadekk,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tadekk/721313671
+train,square,traffic-sign,open-images-train,e13a20ab3fa3f779,0.0816,0.9124,0.0739,0.7995,Secretaría de Movilidad de Medellín,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/transitomedellin/7678541912
+train,square,traffic-sign,open-images-train,e94a0c590ce9b714,0.2033,0.6967,0.2550,0.6300,chris,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/yellowpark/29926140
+train,square,traffic-sign,open-images-train,ea08c80498694034,0.4288,0.7131,0.1850,0.5892,U.S. Fish and Wildlife Service Northeast Region,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/usfwsnortheast/11805449696
+train,square,traffic-sign,open-images-train,f37a66b17091e155,0.3362,0.5763,0.1108,0.4383,Eric Fischer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/walkingsf/4677813784
+train,square,traffic-sign,open-images-train,fb9bf7bf0606886c,0.1400,0.8275,0.0367,0.9550,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/257183044
+train,square,traffic-sign,open-images-train,fbc3409efdaf17de,0.3794,0.6244,0.0582,0.4081,Vašek Vinklát,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vendin/9495103491
+train,square,traffic-sign,open-images-train,ff00758f190191a1,0.2000,0.7700,0.0099,0.9802,studio tdes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/thedailyenglishshow/5585174283
+train,square,traffic-sign,open-images-train,ff8664a8627a713c,0.1690,0.6373,0.2100,0.8115,Marco Gomes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/marcogomes/3647790364
+train,square,wall-clock,open-images-train,0748b75ad2fbbc6b,0.1385,0.7928,0.2451,0.7578,www.GlynLowe.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/glynlowe/16812308395
+train,square,wall-clock,open-images-train,14afa36e1e32c4f1,0.2778,0.7451,0.2255,0.6356,Andrew Hyde,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bouldair/8035087226
+train,square,wall-clock,open-images-test,392496f577017a1d,0.0719,0.9299,0.0309,0.9546,Phil Parker,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/45131642@N00/10514937206
+train,square,wall-clock,open-images-train,3f021e5260524eb5,0.2062,0.7063,0.1167,0.7750,dierk schaefer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dierkschaefer/5416871388
+train,square,wall-clock,open-images-train,b5093e8b0ee43c66,0.2875,0.6919,0.2000,0.7375,Arjan Richter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/arjanrichter/3887401432
+train,square,window,open-images-train,0eb5d1485aab0f8c,0.2859,0.5609,0.3984,0.6609,Pedro,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/fanega/14603566366
+train,square,window,open-images-train,11f9d915f0c5f5ec,0.3233,0.7075,0.5519,0.8656,Jeremy Levine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jeremylevinedesign/3410068861
+train,square,window,open-images-train,dc4d727344055b2b,0.3513,0.9313,0.1350,0.9550,Jon Gos,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jongos/191503462
+train,triangle,cheese,open-images-train,7aa0afcc71db2405,0.0508,0.8446,0.0975,0.7738,U.S. Department of Agriculture,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/usdagov/9736712732
+train,triangle,cheese,open-images-train,91908c5698641a3d,0.2000,0.8219,0.1481,0.8688,Joy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/joyosity/17022217431/
+train,triangle,cheese,open-images-train,9d556cdc784c2b89,0.4750,0.7425,0.5155,0.7887,jwalsh,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jwalsh_/10483386485
+train,triangle,tent,open-images-train,b16fb5b0f03b1e39,0.6494,0.9750,0.6692,0.9083,ben wiseley,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wiseleyb/6926866741
+train,triangle,traffic-sign,open-images-train,0180921a113990f0,0.2939,0.8066,0.1303,0.8594,Paul Reynolds,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bigtallguy/105808538/in/photostream/
+train,triangle,traffic-sign,open-images-train,026faa3234c0fbd3,0.2760,0.5253,0.0717,0.3357,Victor,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/v1ctor/5353579118
+train,triangle,traffic-sign,open-images-train,06d317cf67c08b97,0.0223,0.9725,0.0013,0.7019,Paul Downey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/psd/2109149029/
+train,triangle,traffic-sign,open-images-train,070b2458bb01217b,0.2256,0.7056,0.0533,0.6108,*** Fanch The System !!! ***,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/manannan_alias_fanch/5775239457
+train,triangle,traffic-sign,open-images-train,07667c5507ed8fea,0.2883,0.6850,0.1244,0.4169,Ladislav Boháč,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/56013034@N07/14801817234/
+train,triangle,traffic-sign,open-images-train,079702b60c3c862d,0.1486,0.8655,0.2425,0.6675,Clare Bell,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/southpaw2305/3404673735/
+train,triangle,traffic-sign,open-images-train,08a6b24e6f710735,0.4728,0.8454,0.1719,0.6521,Remko van Dokkum,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/remkovandokkum/69856449
+train,triangle,traffic-sign,open-images-train,08c7b28d9fa41987,0.4025,0.7181,0.1237,0.5354,Torsten Maue,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/erwinrommel/7669916354
+train,triangle,traffic-sign,open-images-train,08eb3684eb89b385,0.1175,0.8113,0.1617,0.8825,guibro@ymail.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/guibro/16536537859
+train,triangle,traffic-sign,open-images-train,0fbea5abca55cc61,0.5273,0.8459,0.5537,0.8462,Kuba Bożanowski,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jbozanowski/4202728365
+train,triangle,traffic-sign,open-images-train,11c1d1316e990dc1,0.0527,0.7057,0.0375,0.5413,skarpi.net,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/skarphedinn/5544760852
+train,triangle,traffic-sign,open-images-train,1213146a612e7b7f,0.3381,0.6725,0.1426,0.6782,Aslak Raanes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aslakr/2307693170
+train,triangle,traffic-sign,open-images-train,19451c35f531bd24,0.3400,0.6913,0.1720,0.6710,Anders Sandberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/arenamontanus/312263238
+train,triangle,traffic-sign,open-images-train,1e829ff28332f23c,0.4088,0.6800,0.3293,0.9774,Bill Smith,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/byzantiumbooks/14880372928
+train,triangle,traffic-sign,open-images-train,1ed835d31cc471c0,0.2205,0.8255,0.1756,0.5463,Anders Fagerjord,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/fagerjord/2848321240
+train,triangle,traffic-sign,open-images-train,1f085ea3d99fc6e9,0.3319,0.6531,0.6516,0.9718,homo_sapiens,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/homo_sapiens/4213010980
+train,triangle,traffic-sign,open-images-train,2086eeee8da419ac,0.5752,0.9619,0.0339,0.4844,Daniel Sancho,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/teclasorg/7160810076
+train,triangle,traffic-sign,open-images-train,22e2a1123bcde45b,0.0520,0.3660,0.0813,0.5093,Marta Nimeva Nimeviene,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/arte-urbano-calles-madrid/10842531373
+train,triangle,traffic-sign,open-images-test,25301a30e7c9b7d8,0.0604,0.8187,0.1055,0.6801,Jay Cross,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jaycross/229858394
+train,triangle,traffic-sign,open-images-train,26a200d1baeb5dfe,0.2306,0.6338,0.2417,0.7958,Dario Alvarez,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/darioalvarez/14304647792
+train,triangle,traffic-sign,open-images-train,276e2209abeefb48,0.1169,0.5787,0.6270,0.9109,ㇹヮィㇳ,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shirokazan/7577559724
+train,triangle,traffic-sign,open-images-train,3029ceb784f72051,0.3030,0.8668,0.4675,0.8094,Bymiljøetaten,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/46959880@N07/5413065914
+train,triangle,traffic-sign,open-images-train,308c3fbcb008362e,0.1338,0.5231,0.1289,0.6489,Ann Baekken,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/annspan/3889884469/
+train,triangle,traffic-sign,open-images-train,31383bda77a4eab8,0.3269,0.7819,0.1850,0.6983,Ungry Young Man,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/markusunger/6159986364/
+train,triangle,traffic-sign,open-images-train,313e94ebc464a5d4,0.2767,0.6142,0.1737,0.4200,jencu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jennycu/499811673
+train,triangle,traffic-sign,open-images-train,3305ddec81f41e38,0.3575,0.7042,0.1819,0.5469,Janne Heinonen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pikselia/10686497134
+train,triangle,traffic-sign,open-images-train,332869cf8c942a9a,0.2783,0.6492,0.0669,0.3419,dierk schaefer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dierkschaefer/6790755759
+train,triangle,traffic-sign,open-images-test,39aa876c04a3d4bc,0.1635,0.7275,0.0177,0.8248,Martin Thomas,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/martin_thomas/3292783660
+train,triangle,traffic-sign,open-images-train,3a2ed357f803ffe9,0.1333,0.5433,0.0619,0.3800,Elliott Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ell-r-brown/5685028568
+train,triangle,traffic-sign,open-images-train,46dc38bdfec972b4,0.1208,0.8292,0.1644,0.9381,Elliott Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ell-r-brown/5810101926
+train,triangle,traffic-sign,open-images-train,4877e6c27820ce73,0.3789,0.6943,0.1012,0.7889,Klearchos Kapoutsis,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/klearchos/5278307080
+train,triangle,traffic-sign,open-images-train,4b4eb03b0fda0913,0.0000,0.6444,0.0349,0.9284,fffroggi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/frogifotos/7187645956
+train,triangle,traffic-sign,open-images-train,4c3189f92325e02e,0.3088,0.6550,0.3483,0.7408,Jurgen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/300tdorg/2240912449
+train,triangle,traffic-sign,open-images-validation,55b7a4a581331b4b,0.0646,0.8875,0.2141,0.7438,Kristin Nador,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kristinnador/7654748238
+train,triangle,traffic-sign,open-images-train,572509d2e6b510fc,0.0900,0.4462,0.0610,0.5403,Jeremy Segrott,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/126337928@N05/20629253665
+train,triangle,traffic-sign,open-images-train,67a86ecac6c98891,0.0397,0.9760,0.0544,0.4369,Graham Richardson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/didbygraham/5565127574
+train,triangle,traffic-sign,open-images-train,6811a3ddcc36dd47,0.2669,0.7013,0.1978,0.8156,Paul Arps,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/slapers/15694050742
+train,triangle,traffic-sign,open-images-train,7399e9a746948a1c,0.2137,0.7725,0.1389,0.9423,Tim Parkinson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/timparkinson/2611527992
+train,triangle,traffic-sign,open-images-train,75c155dbf648ef10,0.1275,0.9450,0.6619,0.8706,Frédéric BISSON,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zigazou76/3905041064
+train,triangle,traffic-sign,open-images-train,7afb4d0e6aaecd39,0.2162,0.6444,0.2458,0.8152,David Lofink,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lofink/20257907178
+train,triangle,traffic-sign,open-images-test,836fa14b9a909258,0.1740,0.7640,0.1748,0.9226,Enrico,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/onefromrome/1229045953
+train,triangle,traffic-sign,open-images-train,89fe23a15ce611f2,0.2400,0.7575,0.0441,0.8593,Kecko,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/kecko/3817366471
+train,triangle,traffic-sign,open-images-train,9b440a0f6fb5861d,0.2700,0.7850,0.0470,0.8137,Frédéric BISSON,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/zigazou76/8661386418/
+train,triangle,traffic-sign,open-images-train,9c537ed016ad7780,0.2624,0.5879,0.6656,0.9482,Dr Zito,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/drzito/3359715460
+train,triangle,traffic-sign,open-images-train,9c61466f88d856f5,0.1938,0.7825,0.0865,0.8985,Markus Loeberbauer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/markusloeberbauer/14274187448
+train,triangle,traffic-sign,open-images-train,9ced24310e38f28f,0.4106,0.8838,0.1108,0.7533,Sancho McCann,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sanchom/2963913798
+train,triangle,traffic-sign,open-images-train,a128c9a4ca52db9a,0.4325,0.8131,0.0807,0.8649,Richard Allaway,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/geographyalltheway_photos/6880306697
+train,triangle,traffic-sign,open-images-train,a24500ad52149192,0.3663,0.6288,0.1837,0.4150,Anders Sandberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/arenamontanus/3086741245
+train,triangle,traffic-sign,open-images-train,a3275ff761f0afe5,0.2181,0.7987,0.1351,0.8574,Alexandru Panoiu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexpanoiu/4968450491
+train,triangle,traffic-sign,open-images-train,a43648694f5627d2,0.4175,0.7658,0.0225,0.2362,David Howard,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/satguru/5017772931
+train,triangle,traffic-sign,open-images-train,aa715f6c96716613,0.0794,0.5238,0.0497,0.6041,Blondinrikard Fröberg,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/blondinrikard/13036473155/
+train,triangle,traffic-sign,open-images-train,b1776e98bd4ad103,0.1406,0.8094,0.0319,0.9071,Masterbutler,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alwbutler/8189522686
+train,triangle,traffic-sign,open-images-train,b71ae5ce09c8d033,0.7206,0.9419,0.4559,0.7599,muffinn,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mwf2005/15929964134
+train,triangle,traffic-sign,open-images-train,b7daaa1ebfb28ab4,0.5125,0.7362,0.1600,0.4633,internets_dairy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/16339684@N00/2741815101
+train,triangle,traffic-sign,open-images-train,bc61793f8aa8fecf,0.2875,0.7356,0.0750,0.6632,Richard Allaway,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/geographyalltheway_photos/8154170335
+train,triangle,traffic-sign,open-images-train,c0140de9e4143aac,0.2583,0.7687,0.0249,0.6731,Gwydion M. Williams,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/45909111@N00/5882165576
+train,triangle,traffic-sign,open-images-train,ca0c513309e42281,0.3227,0.5667,0.6246,0.9359,Victor,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/v1ctor/4720859257
+train,triangle,traffic-sign,open-images-validation,cc0626b08c279b2e,0.1734,0.8281,0.1271,0.7479,Jacob Bøtter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jakecaptive/124691106
+train,triangle,traffic-sign,open-images-train,cf4d473a2b995517,0.1433,0.7608,0.2387,0.6381,Sjors Provoost,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/provoost/301758602
+train,triangle,traffic-sign,open-images-train,cfa2443f391535ec,0.3944,0.9094,0.4681,0.9437,savagecat,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/catrionasavage/2815008394
+train,triangle,traffic-sign,open-images-train,d1575b870343a594,0.5069,0.8800,0.0356,0.6126,Robbie Shade,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rjshade/235192063
+train,triangle,traffic-sign,open-images-train,d2255402930fbd50,0.2075,0.8431,0.0617,0.9058,R/DV/RS,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/redvers/955319912
+train,triangle,traffic-sign,open-images-train,d57d3384da15bfc7,0.1856,0.7913,0.1725,0.8350,Guttorm Flatabø,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dittaeva/3193192563
+train,triangle,traffic-sign,open-images-train,d976f76bdb505aaf,0.5919,0.7856,0.0233,0.3433,David Feltkamp,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/darwinist/29807524
+train,triangle,traffic-sign,open-images-train,dbe917efad505d05,0.5225,0.9092,0.1510,0.6979,nyuhuhuu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nyuhuhuu/9016670370
+train,triangle,traffic-sign,open-images-train,dec3b45b4e2dad2c,0.4256,0.6713,0.0517,0.3475,EURIST e.V.,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/38607288@N03/4088489538
+train,triangle,traffic-sign,open-images-test,e0f6bdc5e2e340b6,0.1703,0.8859,0.1542,0.8562,Eamon Curry,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eamoncurry/8213208725
+train,triangle,traffic-sign,open-images-train,e664e0dd7390813e,0.2037,0.7462,0.1382,0.8195,Alexandru Panoiu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexpanoiu/4968174755/
+train,triangle,traffic-sign,open-images-test,eaff4ea720f4181e,0.2124,0.7781,0.1133,0.7711,studio tdes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/thedailyenglishshow/6013710255
+train,triangle,traffic-sign,open-images-train,eeeb58e51992eccf,0.1467,0.8300,0.1700,0.5869,Andy Wright,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rightee/1038258370
+train,triangle,traffic-sign,open-images-train,f2b3d6f65009ac55,0.1570,0.4445,0.0455,0.4632,Bex Ross,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bexross/3435645159
+train,triangle,traffic-sign,open-images-train,f538384a01771aa9,0.1508,0.4875,0.0392,0.6541,Will Jackson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/willmx/4735721575
+train,triangle,traffic-sign,open-images-train,f6762a0fcf683baf,0.0942,0.5383,0.0131,0.3187,alainalele,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alainalele/17120653931
+train,triangle,traffic-sign,open-images-train,fcdbacda96e56ebd,0.0303,0.3301,0.2760,0.7253,karl baumann,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/54299082@N00/2910062800
+train,triangle,traffic-sign,open-images-train,fee39ae39245427a,0.6256,0.9878,0.4044,0.6006,Nacho,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/gonmi/9478922103
+train,triangle,traffic-sign,open-images-train,fffca93546fa9bdb,0.4930,0.9992,0.0083,0.6917,Metro Centric,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/16782093@N03/3059558164
+train,triangle,watermelon,open-images-train,4a7f6239b7f24a96,0.0762,0.4873,0.5593,0.9424,Ana Bastida,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ana_bastida/5696527814
+train,triangle,watermelon,open-images-test,c2f62b08a4fb33ba,0.1781,0.4656,0.3667,0.6813,Cameraton Cleric,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cameraton/8049633757
+train,unknown,banana,open-images-test,839a08e17cdbd22b,0.4115,0.5664,0.3164,0.9336,Abhisit Vejjajiva,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/thaigov/5585120865
+train,unknown,bird,open-images-test,074f155ff51c8236,0.1726,0.6571,0.2109,0.8746,Vijay Sonar,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/83613432@N02/15019507023
+train,unknown,bird,open-images-test,2e59a87f7708e0b7,0.0000,0.5294,0.3253,0.9363,Walter Saporiti,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/saporitiw/5095819363
+train,unknown,bird,open-images-test,abf99a11c362bb60,0.2418,1.0000,0.1663,0.8356,ianpreston,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/9750464@N02/20550863093
+train,unknown,bird,open-images-test,bc5f9eb43ec8b361,0.2596,0.6667,0.1726,0.8097,Mike Cattell,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mikecattell/9598141110
+train,unknown,bird,open-images-test,d6e59d55105e887e,0.2687,0.6578,0.1232,0.8434,Miguel Vieira,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/miguelvieira/6723871059
+train,unknown,boot,open-images-test,029982e657d83a54,0.1557,0.8091,0.0466,0.9180,"SPERA.de Designerschuhe, Taschen und Accessoires",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/spera-designerschuhe/16558435505
+train,unknown,boot,open-images-validation,0f613ee1869ab47c,0.0808,0.6417,0.0887,0.9401,"SPERA.de Designerschuhe, Taschen und Accessoires",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/spera-designerschuhe/16443677740
+train,unknown,boot,open-images-test,7b916911a2c65860,0.0507,0.5100,0.0361,0.9469,Josef Seibel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/josefseibel/5984682934
+train,unknown,boot,open-images-test,85c37b1f9444bd0e,0.1640,0.8220,0.0860,0.9280,Haydn Curtis,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/fotosbyflick/2810585866
+train,unknown,boot,open-images-test,9d227a882e60e96a,0.0507,0.9816,0.5227,0.9490,Post Memes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/postmemes/21105667565
+train,unknown,boot,open-images-test,db2b312ca617bcb5,0.2766,0.9938,0.2167,0.8000,Lee Coursey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/leeco/3164236024
+train,unknown,cat,open-images-validation,754929351aaeee60,0.2419,0.7139,0.0155,0.8717,Robert Scoble,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/scobleizer/3583808861
+train,unknown,cat,open-images-test,fce759856c77592d,0.3578,0.6922,0.2854,0.6250,maarjaara,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/maarjaara/202725416
+train,unknown,chair,open-images-test,07a550a345299a05,0.0363,0.3299,0.2534,0.8206,準建築人手札網站 Forgemind ArchiMedia,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/eager/15946628140
+train,unknown,chair,open-images-test,a9f0cdafc2584bcc,0.1047,0.4170,0.6029,1.0000,annie!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bohemiannie/17115064496
+train,unknown,chair,open-images-test,b19731b36617a18f,0.5672,0.9078,0.6542,1.0000,stacy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/iushosh/4523655763
+train,unknown,chair,open-images-test,e14fb9572affde6e,0.7844,1.0000,0.1854,0.5813,storebukkebruse,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tusnelda/17263907492/
+train,unknown,cheese,open-images-test,cd344d904796b13f,0.0936,0.6240,0.4217,0.6722,mark hollander,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/markoboni/15316611395
+train,unknown,dog,open-images-test,54fb3a0b32af6274,0.3250,0.7844,0.1146,0.7271,Gabi Lamberti,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/27025962@N00/3163353496
+train,unknown,dog,open-images-validation,b3e3825d6e622778,0.3142,0.5959,0.1748,0.6305,FromSandToGlass,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ericabreetoe/9361895189
+train,unknown,dog,open-images-test,f38844a16f1d46c9,0.1609,0.8843,0.0180,0.9550,Sheila in Moonducks,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aspis7/4876175928
+train,unknown,duck,open-images-test,b033c93c8e24e4f3,0.3555,0.9882,0.0597,0.9093,JD,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/plastic_camera/8280742099
+train,unknown,duck,open-images-validation,c9459208ae6ed435,0.2655,0.8518,0.4749,0.8850,biologyfishman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/43021596@N00/234880443
+train,unknown,duck,open-images-test,eb1b1ae30dfe0859,0.4222,0.6522,0.3542,0.7108,amateur photography by michel,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/119886413@N05/19449021886
+train,unknown,fish,open-images-test,7cebdd227d4a5c0f,0.2342,0.7275,0.0089,0.9268,Ratha Grimes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/64412371@N00/14445411353
+train,unknown,fish,open-images-test,8faeebcb7d095a9a,0.4978,0.8139,0.2274,0.7506,Eric Chan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/maveric2003/2090063047
+train,unknown,fish,open-images-test,9c2f793f7686233e,0.0000,0.8394,0.1697,0.8339,Timothy Vollmer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sixteenmilesofstring/13301876764
+train,unknown,glove,open-images-test,20c330a140128d67,0.5112,0.9688,0.0179,0.9315,Aur-yr,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/17899271@N04/2002436229
+train,unknown,glove,open-images-test,66313ff5fc5c0d1d,0.1859,0.5415,0.6480,0.9928,Irene Kårlin,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/solvarma_foton/16824038152
+train,unknown,glove,open-images-test,6b4a25f143c3eacc,0.0140,0.5940,0.0337,0.9972,cakersandco,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/knitgirl63/349194461
+train,unknown,glove,open-images-validation,8203e2339da4cc3d,0.2256,0.9675,0.1354,0.7130,rivalboxinggear,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rivalboxing/7296614892
+train,unknown,glove,open-images-test,a69b5390c7a2177a,0.2016,0.7984,0.0523,0.5439,xconesa,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/41589685@N06/14168605228
+train,unknown,glove,open-images-test,ebf5c9ee32168809,0.0400,0.4400,0.0719,0.9346,Epic Longboard Shop,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/27878901@N04/2599004153
+train,unknown,guitar,open-images-test,e5d2276889cd69f5,0.0043,0.4720,0.0938,0.8018,phoenix dosmilcatorce,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/3trim/14955861219
+train,unknown,headphones,open-images-test,32759aa0fbf4a564,0.4708,1.0000,0.8438,1.0000,Alessandro Bonvini,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alebonvini/3258274564
+train,unknown,headphones,open-images-test,3feb43a5976cfcb6,0.4766,0.8359,0.2979,1.0000,Kazutoshi Yamagishi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ykzts/3308737212/
+train,unknown,headphones,open-images-test,c50313ec973c3024,0.1968,0.6011,0.0487,1.0000,Raul Ramirez,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vuarnet/15515624786
+train,unknown,houseplant,open-images-test,2664ce031523e2f9,0.1588,0.7599,0.1047,0.8809,Michael,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/elschy/9899405365
+train,unknown,houseplant,open-images-test,3958153cb6fac885,0.1622,0.8643,0.0522,0.7056,AngieD.,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/51119016@N04/6142951831
+train,unknown,houseplant,open-images-validation,b8d431b676bb58f1,0.1313,0.4578,0.4625,0.7375,Melanie M,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/melanie-m/2673326527
+train,unknown,houseplant,open-images-test,ef116773a6825a37,0.0668,0.4134,0.2184,0.4838,Chuck Feder,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/125864073@N04/14555907012
+train,unknown,kite,open-images-test,592d2dd8acf1bf6c,0.3201,1.0000,0.2235,0.8872,City of Overland Park,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cityofop/15664144091
+train,unknown,kite,open-images-train,b167379dbdf253f7,0.1512,0.4238,0.1191,0.8180,Jared Tarbell,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/generated/5451953227
+train,unknown,kite,open-images-test,c1b974c1e3398f0c,0.2807,0.7794,0.0339,0.2513,Ognjen Odobasic,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ognjenodobasic/3916457809
+train,unknown,mug,open-images-test,0ea1549299380eec,0.0271,0.7906,0.1480,0.8574,Wes Schaeffer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/thesaleswhisperer/8745073815
+train,unknown,mug,open-images-test,3c053a412650e0cf,0.3520,0.6805,0.0000,0.2527,Jim G,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jimg944/8217786912
+train,unknown,mug,open-images-test,708de1ccd49b90ff,0.0993,0.9007,0.1155,0.9296,Phil Whitehouse,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/philliecasablanca/21504086102
+train,unknown,mug,open-images-test,7e956a04c4e6f886,0.1191,0.9296,0.1119,0.8628,Cássia Afini,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/euacreditava/7844082872
+train,unknown,mug,open-images-test,a0e4f1b5b3a876fd,0.0672,0.7984,0.0333,0.7167,Ratha Grimes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ratha/383416067
+train,unknown,mug,open-images-test,bc6993ce1ec99d60,0.3734,0.6922,0.1062,0.5125,Stefano Brivio,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/buggolo/283650755
+train,unknown,plate,open-images-train,1c8c967034d9da88,0.1588,0.8147,0.3314,0.8343,RITVIK CHAURASIYA,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/106675994@N07/12472543943/in/pool-baby_love
+train,unknown,scissors,open-images-test,9b77c5bdd93cf1dd,0.0000,0.6891,0.2229,0.5813,Lauri Rantala,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wstryder/3402442472
+train,unknown,scissors,open-images-test,b825b5d6df659de2,0.1823,0.7664,0.5709,0.8950,Cirofono,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ciroduran/2320353398
+train,unknown,teddy-bear,open-images-test,1eac9eb06a2a657f,0.0759,0.5870,0.0000,0.9010,David Masters,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/davidmasters/3306467394
+train,unknown,teddy-bear,open-images-test,51886d4e407cb925,0.2156,0.7547,0.1208,1.0000,nathanmac87,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nathanmac87/4442391079
+train,unknown,teddy-bear,open-images-test,8572129fbfc98cce,0.2394,0.4601,0.1792,0.6062,Irvin Chen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/irvin/13166196223
+train,unknown,teddy-bear,open-images-test,f8cc13aa865e17fb,0.2124,0.7035,0.6490,0.9646,waferboard,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/waferboard/12173054583
+train,unknown,toy,open-images-validation,88a2ef79752539c2,0.1254,0.7537,0.0000,1.0000,Brendan C,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/brendan-c/5110157893
+train,unknown,traffic-sign,open-images-train,0313da666081fffb,0.5170,0.8221,0.0756,0.2994,Joe Shlabotnik,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/joeshlabotnik/466778484
+train,unknown,traffic-sign,open-images-train,048e6f8bd215e50c,0.0544,0.4800,0.0604,0.5016,HRYMX,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/henrymaxm/4482659800
+train,unknown,traffic-sign,open-images-train,0d89ecbc30d09436,0.3516,0.7715,0.2796,0.9063,Sara  Apps,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/saraapps/8264625827/
+train,unknown,traffic-sign,open-images-test,1af769a9e200a9e3,0.2000,0.8172,0.0000,0.8479,Tracy Hunter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/tracyhunter/16861109168
+train,unknown,traffic-sign,open-images-test,1f2c589e49a3bcd0,0.2734,0.7438,0.0667,0.8812,Commodore Gandalf Cunningham,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/gandalfcunningham/9165086447
+train,unknown,traffic-sign,open-images-train,606ec160be03175e,0.6581,0.9325,0.0667,0.4683,eddie welker,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ed_welker/2844999726
+train,unknown,traffic-sign,open-images-train,7b7516265a1a5272,0.6044,0.8300,0.2589,0.5263,Garrett,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/countylemonade/6327634664
+train,unknown,traffic-sign,open-images-train,8ef58a23adf77935,0.1725,0.7425,0.0325,0.7817,Serge Melki,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sergemelki/4212005659
+train,unknown,traffic-sign,open-images-train,92bfdd348e2023e0,0.2969,0.7400,0.2375,0.8233,OurMonmouth,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ourmonmouth/2860712621
+train,unknown,traffic-sign,open-images-train,9a6f2a1f29bae26e,0.4681,0.6694,0.1454,0.4514,m01229,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/39908901@N06/6920376926
+train,unknown,traffic-sign,open-images-train,bbec9abc26fa2801,0.3833,0.6492,0.0806,0.4313,GanMed64,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ganmed64/8138656998
+train,unknown,traffic-sign,open-images-train,cc0f82b3141fb3ff,0.6542,0.9367,0.3506,0.5644,Garrett,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/countylemonade/5417833274
+train,unknown,traffic-sign,open-images-train,f03bec710d75e286,0.2542,0.6708,0.0219,0.3412,Jean Marconi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jmarconi/4223685540/
+train,unknown,tree,open-images-test,0bed8c891dedc76e,0.0000,0.9358,0.1165,0.7581,"Jim, the Photographer",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jcapaldi/9086944874
+train,unknown,tree,open-images-test,44968ec2ec414acc,0.5750,1.0000,0.1313,0.3229,Tamara Areshian,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aresh/2172028708
+train,unknown,tree,open-images-test,6d35768563661703,0.0000,0.2266,0.0042,0.4562,James Mostert,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/djeems/4451557288
+train,unknown,wall-clock,open-images-train,51bd99157ba3d4fa,0.2350,0.6837,0.1473,0.8715,Brandon Giesbrecht,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/naturegeak/8574394372
+validation,circle,bicycle-wheel,open-images-test,281f0d1e93d42a14,0.0531,0.6844,0.1062,0.9688,Jesús Rodriguez,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/39907732@N00/2924740386/
+validation,circle,coin,open-images-train,197c5fe966c56c3e,0.0344,0.4606,0.0563,0.9150,Turinboy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/turinboy/6344603607
+validation,circle,coin,open-images-train,4139e8bdb518ded0,0.0394,0.4906,0.0549,0.9200,Thomas Shahan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/49580580@N02/13944845894
+validation,circle,coin,open-images-test,86d5ae6d5fbbf3b7,0.1715,0.8195,0.2004,0.8303,John Johnston,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ateabutnoe/14713291645/
+validation,circle,coin,open-images-test,95428bb7c9e05c5a,0.0826,0.9174,0.1130,0.8783,Dave Conner,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/conner395/10520994795
+validation,circle,coin,open-images-train,d8a9187c927f26b3,0.1057,0.9159,0.0274,0.9178,IvanWalsh.com,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ivanwalsh/4695229544
+validation,circle,doughnut,open-images-train,20e7f98da22c5b78,0.5394,0.8538,0.4213,0.7250,Helen.Yang,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/saltwater_helen/11698799555
+validation,circle,orange-fruit,open-images-train,ca2d44da136157dd,0.4838,0.8500,0.1490,0.6134,kimubert,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/treevillage/5296356053
+validation,circle,pizza,open-images-train,000cc62f167d9fa4,0.2194,0.8538,0.0900,0.8600,joaquin uy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wakxy/15943240736
+validation,circle,plate,open-images-train,66f990e4f96fb377,0.1943,0.7432,0.1589,0.8841,Visões Desconstrutivas,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/visodesconstrut/4161873043
+validation,circle,tire,open-images-test,310a1547d1bb440e,0.2594,0.4969,0.5188,0.8313,mechnine,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mechnine/5959173102
+validation,circle,traffic-sign,open-images-train,5b9fd0b55654a8a7,0.3613,0.5913,0.2292,0.5267,francois schnell,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/frenchy/433842302
+validation,circle,traffic-sign,open-images-train,5edf30af50097f85,0.2756,0.7137,0.1258,0.8133,hszemi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hszemi/6843998358/
+validation,circle,traffic-sign,open-images-train,652addaac89783f3,0.0412,0.3752,0.0594,0.3875,Mary Madigan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/marypmadigan/339270452
+validation,circle,traffic-sign,open-images-train,899bf19e907a5ba5,0.5141,0.8891,0.1062,0.4859,Leonid Mamchenkov,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/mamchenkov/15422313036
+validation,circle,traffic-sign,open-images-train,8c2ddb3bdae106c3,0.6850,0.9100,0.2308,0.5567,quapan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hinkelstone/15879976016
+validation,circle,traffic-sign,open-images-train,afa81de55ceeccf3,0.0278,0.9185,0.2066,0.7934,Post Memes,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/postmemes/19973479119
+validation,circle,traffic-sign,open-images-train,c064638061e895cf,0.1625,0.4544,0.3935,0.8247,laurent gauthier,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/loranger/9347108259
+validation,circle,traffic-sign,open-images-train,e54400080babcb80,0.3145,0.8945,0.0556,0.8638,Cássio Abreu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/psicodrops/2125731543
+validation,circle,traffic-sign,open-images-train,f83e1a27bdeecf8e,0.3038,0.6538,0.1867,0.6775,Intelligent Car Leasing,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/133306120@N03/17933754401
+validation,circle,wall-clock,open-images-train,14e672d3d8b528d9,0.1573,0.7625,0.2859,0.7328,Andy Wright,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/rightee/8285599
+validation,circle,wall-clock,open-images-train,1daf5c822cc09d53,0.0392,0.9392,0.1588,0.8387,Petar Toushkov,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cellfourteen/9307821236
+validation,circle,wall-clock,open-images-train,95d7cdfc20fb21af,0.3100,0.6044,0.2981,0.7144,ㇹヮィㇳ,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shirokazan/8275545314
+validation,rectangle,door,open-images-train,406093b759e3e469,0.4387,0.6025,0.2275,0.8736,Sascha Pohflepp,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/saschapohflepp/6167021847
+validation,rectangle,mobile-phone,open-images-train,8219ab31b5a59f84,0.3094,0.6641,0.2703,0.9078,Franklin Graves,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/27646542@N03/15901077705
+validation,rectangle,picture-frame,open-images-train,bce48c9693ce0a9a,0.0828,0.8812,0.1349,0.8058,IMLS Digital Collections &amp; Content,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/imlsdcc/5169842865
+validation,rectangle,tablet-computer,open-images-validation,eb5dda7f35ed5fef,0.0367,0.3654,0.0768,0.7719,Dan Brickley,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/danbri/6099034961
+validation,rectangle,television,open-images-train,9e45bbd75ee91f25,0.0261,0.9886,0.0703,0.6781,jeremiah.andrick,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jandrick/17593588974
+validation,rectangle,traffic-sign,open-images-train,011b7997f8b19901,0.3881,0.6581,0.2183,0.7667,Eric Fischer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/walkingsf/5112926909
+validation,rectangle,traffic-sign,open-images-train,18b981215cfc9a0a,0.3969,0.7044,0.3050,0.6117,Dannielle Blumenthal,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dannielleblumenthal613/15464061819
+validation,rectangle,traffic-sign,open-images-train,27501154415b96a4,0.6194,0.8206,0.3405,0.6482,Garrett,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/countylemonade/6293913438
+validation,rectangle,traffic-sign,open-images-train,4f78c240fbce65ef,0.5675,0.8700,0.3127,0.7422,Vince Alongi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/vincealongi/5968722581
+validation,rectangle,traffic-sign,open-images-train,56461abf25a9ec80,0.6904,0.9056,0.0432,0.5320,David Lofink,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/lofink/4399899417
+validation,rectangle,traffic-sign,open-images-train,ce042fad2d6513c2,0.0990,0.9055,0.0324,0.3108,Oregon Department of Transportation,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/oregondot/5124405878
+validation,rectangle,traffic-sign,open-images-train,eca8a4ac44b918da,0.1572,0.5615,0.2318,0.4792,david__jones,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/cloudsoup/220218759
+validation,rectangle,vehicle-registration-plate,open-images-train,b57017784b95ef9f,0.1281,0.5094,0.6820,0.8565,Phalinn Ooi,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/phalinn/4262907994
+validation,square,book,open-images-train,900f536183586fbf,0.1138,0.8063,0.0308,0.9717,Piano Piano!,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hansthijs/4727076311
+validation,square,box,open-images-train,9075bc82ada23a69,0.3287,0.6144,0.5532,0.9708,Yuko Hara,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/yuko_ppp/6318015546
+validation,square,picture-frame,open-images-train,6696410129844b39,0.4313,0.8081,0.0750,0.6970,"Jim, the Photographer",https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jcapaldi/11371726353
+validation,square,picture-frame,open-images-train,868df632fec32c14,0.1490,0.4851,0.1481,0.3962,hiroooooki,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hiroooooki/1448339774
+validation,square,pillow,open-images-validation,0f8c04a91af8c42a,0.1252,0.9160,0.0551,0.9658,Melinda,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/melindasutton/7248423528
+validation,square,pillow,open-images-train,55f34c4c6c993473,0.1020,0.7440,0.1533,0.9400,Claudia Borralho,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/morgy/7138517461
+validation,square,pillow,open-images-train,aece620fdcf225f0,0.2953,0.5656,0.2953,0.5625,Heidi De Vries,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/veritatem/15681711960
+validation,square,pillow,open-images-train,e12582ade28fe5fe,0.6180,0.9180,0.3859,0.6201,Vanguard Conversions,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/62144866@N04/7144769321
+validation,square,poster,open-images-train,58b4be492500a629,0.1176,0.8833,0.0981,0.9019,Major Nelson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/majornelson/4819843892
+validation,square,poster,open-images-train,bbbf087a3b1e2951,0.1343,0.8156,0.0356,0.5006,Walter,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/walterpro/10505053096
+validation,square,power-plugs-and-sockets,open-images-train,27d0197cc9e4f0a3,0.1169,0.4387,0.3415,0.8241,Luke Hayfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/altoexyl/3456096527
+validation,square,power-plugs-and-sockets,open-images-test,5495ff2a8bc22dc7,0.0500,0.4984,0.1417,0.7333,edward stojakovic,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/akasped/11523887895/
+validation,square,traffic-sign,open-images-train,01747f42e0f2ad7d,0.4956,0.8469,0.0133,0.4675,The Tire Zoo,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/new_and_used_tires/7545588810
+validation,square,traffic-sign,open-images-train,018e736d0febce19,0.5294,0.7856,0.2058,0.5492,Kevin Stanchfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/sgt_spanky/23935624
+validation,square,traffic-sign,open-images-train,03747eeb1db1521b,0.4031,0.6562,0.4000,0.6562,Frontierofficial,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/frontierofficial/16910817366
+validation,square,traffic-sign,open-images-train,3abf2e2dc848ff96,0.1625,0.9008,0.0556,0.5887,hozdiamant,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/hozdiamante/2074115145
+validation,square,traffic-sign,open-images-train,3b910fc85183601d,0.6883,0.9510,0.0113,0.5849,Louise Python,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/louisepython/15945382211
+validation,square,traffic-sign,open-images-train,46fd6dddf9663046,0.7676,0.9876,0.3019,0.6581,jo.sau,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/johnas/8001442494
+validation,square,traffic-sign,open-images-train,66ea5f0df0be56b3,0.4231,0.8917,0.0732,0.4023,Simon Schoeters,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/schoeters/3980924050
+validation,square,traffic-sign,open-images-train,7229e055bc46cfb5,0.1638,0.8894,0.0175,0.9750,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/214728104
+validation,square,traffic-sign,open-images-train,7bd071a1cb5d241a,0.2050,0.8531,0.0675,0.9133,tim,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/frumbert/83756546
+validation,square,traffic-sign,open-images-train,9472d06281395aa8,0.3787,0.6075,0.2964,0.6398,Alessandro,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/obliot/1300150185
+validation,square,traffic-sign,open-images-train,996005b155c3ac74,0.2762,0.7556,0.1542,0.7825,shinazy shinazy,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/shinazy/7310398708
+validation,square,traffic-sign,open-images-train,bf360c55fd8cb4c7,0.6731,0.8744,0.1699,0.4779,State Farm,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/statefarm/19672183470
+validation,square,traffic-sign,open-images-train,cd937651df118386,0.0700,0.3402,0.2642,0.6104,Gene Bisbee,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/77751108@N00/6319132936
+validation,square,traffic-sign,open-images-train,d5f83bd56b7a82d4,0.1925,0.9050,0.0167,0.9850,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/148033658
+validation,square,traffic-sign,open-images-train,d6e40f5bf6070cda,0.2437,0.8175,0.1650,0.9217,Peter Firminger,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/wollombi/219025644
+validation,square,traffic-sign,open-images-train,e534e867b76610ba,0.3706,0.5913,0.3095,0.7046,Bryan Pocius,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/pocius/3986220298
+validation,square,traffic-sign,open-images-train,ef704cdb323d3bf7,0.1500,0.9077,0.1087,0.8775,Robbie Sproule,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/robbie1/5338116464
+validation,square,wall-clock,open-images-train,6ed13046a8a8f585,0.3542,0.6558,0.1519,0.3862,Roͬͬ͠͠͡͠͠͠͠͠͠͠͠sͬͬ͠͠͠͠͠͠͠͠͠aͬͬ͠͠͠͠͠͠͠ Menkman,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/r00s/19658717603
+validation,square,window,open-images-train,3fc1a0aa871b087b,0.3752,0.7073,0.3350,0.5625,Richard Corfield,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/m0rjc/5947498097
+validation,triangle,traffic-sign,open-images-train,01e1438ccafd8ccf,0.4141,0.7945,0.2292,0.6906,Andrew Kuchling,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/akuchling/122891720
+validation,triangle,traffic-sign,open-images-train,08ac8830e887c3e2,0.2617,0.7200,0.3394,0.6500,alainalele,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alainalele/5434208008
+validation,triangle,traffic-sign,open-images-train,1094fc83a42fca6d,0.2437,0.7706,0.1642,0.7583,Alexandru Panoiu,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexpanoiu/4959105152
+validation,triangle,traffic-sign,open-images-train,1b99ca0c89b6a308,0.1719,0.6550,0.0657,0.8921,Alan Turkus,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aturkus/280222563
+validation,triangle,traffic-sign,open-images-train,2481ad922e33ecd5,0.2550,0.7900,0.0537,0.4094,Graham Richardson,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/didbygraham/5565095298
+validation,triangle,traffic-sign,open-images-train,2a32f3f14cf7c6ed,0.4713,0.9050,0.0017,0.5442,Circula Seguro,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/circulaseguro/6184678207
+validation,triangle,traffic-sign,open-images-train,30e27782e166e109,0.4198,0.9644,0.5406,0.8137,crabchick,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/crabchick/7389456288
+validation,triangle,traffic-sign,open-images-train,48538c19f4fc83d5,0.3644,0.6294,0.0208,0.3467,JasonParis,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jasonparis/4796207718
+validation,triangle,traffic-sign,open-images-train,8f83ed0d5dddae06,0.0650,0.9113,0.0286,0.9048,Paul Downey,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/psd/2410990882
+validation,triangle,traffic-sign,open-images-train,9b5d6ed7fff3147d,0.2963,0.8075,0.0989,0.7533,Alex Brown,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/alexbrn/3357289708
+validation,triangle,traffic-sign,open-images-train,b3d682e715d904e7,0.2787,0.5694,0.2650,0.6233,Azchael,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/azchael/18955664444
+validation,triangle,traffic-sign,open-images-train,c3827bbf95e50ca8,0.2831,0.6369,0.0208,0.4896,Francisco Becerro,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/58743958@N04/11046482186
+validation,triangle,traffic-sign,open-images-train,c5162aefd17d99a6,0.1900,0.4700,0.5067,0.9086,Renato Guerreiro,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ghostboy/71272432
+validation,triangle,traffic-sign,open-images-train,cc6977785871fd2e,0.3019,0.8875,0.0884,0.8890,Anssi Koskinen,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/ansik/422125974
+validation,triangle,traffic-sign,open-images-train,e2bcb89e374f8d4f,0.3481,0.9513,0.1000,0.8100,dierk schaefer,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/dierkschaefer/4960304669
+validation,unknown,bird,open-images-test,256b7ac1ce11e2cd,0.2703,0.6531,0.1250,0.9625,Maria Meehan,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/126722943@N02/14827846176
+validation,unknown,boot,open-images-test,0075e5ecd0728123,0.2891,0.7758,0.0133,1.0000,bobbi vie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bobbivie/14950681478
+validation,unknown,chair,open-images-test,248568a890a5397e,0.1195,0.3319,0.3606,0.8075,Aigars Mahinovs,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/aigarius/3738073159
+validation,unknown,dog,open-images-test,9e3b2d3bf4a53d2f,0.0612,0.7896,0.3848,0.9800,NatalieMaynor,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/nataliemaynor/6155963604
+validation,unknown,duck,open-images-test,6034e211672e5380,0.0759,0.7173,0.2444,0.6263,Mike Fisher,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/bfs_man/5361034479
+validation,unknown,fish,open-images-validation,c149d986cde53029,0.3750,0.6250,0.2437,0.8438,ngresident,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/25521218@N07/15430996712
+validation,unknown,glove,open-images-test,a8d0fb906a13ac84,0.0848,0.6931,0.2762,0.9206,j bizzie,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/k9d/7766588716
+validation,unknown,houseplant,open-images-test,1df21e785a6f0595,0.0000,0.5922,0.0000,0.9458,janeyhenning,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/88979981@N00/2667520789
+validation,unknown,mug,open-images-test,050631743357d5f0,0.0187,0.8617,0.1693,0.9058,suzy spence,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/georgiapeachez/8458054581/
+validation,unknown,teddy-bear,open-images-test,ef7d8527d2b810d8,0.0281,0.3266,0.2188,0.6875,thotfulspot,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/thotfulspot/456781210
+validation,unknown,traffic-sign,open-images-validation,71c3eb3687efa946,0.3909,0.6932,0.1173,0.4292,JamesZ_Flickr,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/jamesz_flickr/4341215320
+validation,unknown,traffic-sign,open-images-train,7ea1925c45c44d53,0.3917,0.8691,0.0638,0.4988,Jeremy Buckingham,https://creativecommons.org/licenses/by/2.0/,https://www.flickr.com/photos/62459458@N08/7580648994

@@ -16,8 +16,8 @@ from shape_ai.data.preprocess import to_model_input
 class ShapeDataset(Dataset):
     """One split, read from <data_dir>/<split>/<label>/*.png.
 
-    Works for data/shapes, and for data/extra, data/scenes and data/photos, which also
-    have an "unknown" folder.
+    Works for data/shapes, and for data/extra, data/scenes, data/photos and data/objects, which
+    also have an "unknown" folder.
 
     `complete=False` allows a class without images, which happens with a few photos.
 
@@ -30,11 +30,12 @@ class ShapeDataset(Dataset):
         data_dir: Path,
         split: str,
         augment: bool = False,
-        move: bool = False,
+        zoom: tuple[float, float] | None = None,
         complete: bool = True,
     ) -> None:
         self.augment = augment
-        self.move = move  # also shift, turn and zoom; for photos, of which we have few
+        # Also shift, turn and zoom, between these two sizes. For photos, as we have few.
+        self.zoom = zoom
         # Share of images that may get shadow and noise. Training raises it from 0 to 1.
         self.effect_share = 1.0
         self.paths: list[Path] = []
@@ -59,8 +60,8 @@ class ShapeDataset(Dataset):
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         image = self.images[index]
         if self.augment:
-            if self.move:
-                image = move_image(image)
+            if self.zoom:
+                image = move_image(image, self.zoom)
             image = augment_image(image)
             if torch.rand(1) < self.effect_share:
                 image = add_shadow_and_noise(image)
@@ -85,13 +86,16 @@ def augment_image(image: torch.Tensor) -> torch.Tensor:
     return ((image - 0.5) * contrast + 0.5 + brightness).clamp(0, 1)
 
 
-def move_image(image: torch.Tensor) -> torch.Tensor:
+def move_image(
+    image: torch.Tensor, zoom_range: tuple[float, float] = (0.8, 1.4)
+) -> torch.Tensor:
     """Turn, zoom and shift a photo a little, as if you had held the shape differently.
 
     Both directions are zoomed by the same amount, so a square stays a square.
     """
     angle = 2 * math.pi * float(torch.rand(1))
-    zoom = 0.8 + 0.6 * float(torch.rand(1))  # 0.8 to 1.4 times as large
+    smallest, largest = zoom_range
+    zoom = smallest + (largest - smallest) * float(torch.rand(1))
     shift_x, shift_y = (0.2 * torch.rand(2) - 0.1).tolist()  # up to 5% of the picture
     cos, sin = math.cos(angle) / zoom, math.sin(angle) / zoom
     # This table says, for every new pixel, where in the old picture to look.

@@ -21,6 +21,9 @@ from shape_ai.model.dataset import ShapeDataset  # noqa: E402
 from shape_ai.search.embeddings import embed_batch, model_fingerprint  # noqa: E402
 from shape_ai.search.store import EmbeddingStore, Example  # noqa: E402
 
+# Sets that may be missing: your own photos and the photos of real objects.
+OPTIONAL = ("photos", "objects")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the store of similar examples.")
@@ -35,11 +38,11 @@ def main() -> None:
     examples: list[Example] = []
     # Only the training split: validation and test images must stay unseen, or the
     # search could "find" the very picture we are testing it with.
-    for name in ("shapes", "extra", "scenes", "flatshapenet", "photos"):
+    for name in ("shapes", "extra", "scenes", "flatshapenet", "photos", "objects"):
         folder = PROJECT / "data" / name
-        if name == "photos" and not (folder / "train").is_dir():
-            continue  # photos are optional
-        dataset = ShapeDataset(folder, "train", complete=name != "photos")
+        if name in OPTIONAL and not (folder / "train").is_dir():
+            continue
+        dataset = ShapeDataset(folder, "train", complete=name not in OPTIONAL)
         vectors.append(embed_batch(model, dataset.images))
         examples += [
             Example(

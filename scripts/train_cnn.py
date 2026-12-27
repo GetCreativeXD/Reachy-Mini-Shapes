@@ -4,8 +4,9 @@
     python scripts/train_cnn.py --epochs 2      a quick try-out
 
 Uses data/shapes, data/extra, data/scenes and data/flatshapenet, and your photos in
-data/photos if there are any. Uses the training and validation images only. The test images stay untouched
-until scripts/evaluate_cnn.py. Running this again replaces the checkpoint.
+data/photos and the photos of objects in data/objects if there are any. Uses the training
+and validation images only. The test images stay untouched until
+scripts/evaluate_cnn.py. Running this again replaces the checkpoint.
 """
 
 import argparse
@@ -37,6 +38,7 @@ def main() -> None:
         default=[PROJECT / "data" / "scenes", PROJECT / "data" / "flatshapenet"],
     )
     parser.add_argument("--photos", type=Path, default=PROJECT / "data" / "photos")
+    parser.add_argument("--objects", type=Path, default=PROJECT / "data" / "objects")
     parser.add_argument(
         "--checkpoint", type=Path, default=PROJECT / "models" / "shape_cnn.pt"
     )
@@ -52,10 +54,13 @@ def main() -> None:
     print(f"Network with {parameters:,} trainable numbers, seed {config.seed}, on {device}")
     photos = args.photos if args.photos.is_dir() else None
     print(f"Webcam photos: {photos or 'none yet, training on drawn pictures only'}")
+    objects = args.objects if (args.objects / "train").is_dir() else None
+    print(f"Photos of real objects: {objects or 'none'}")
     start = time.perf_counter()
     try:
         history = train(
-            args.data, args.extra_data, args.checkpoint, config, device, args.more, photos
+            args.data, args.extra_data, args.checkpoint, config, device, args.more,
+            photos, objects,
         )
     except FileNotFoundError as error:
         raise SystemExit(f"{error}. See docs/cnn.md for the commands that create images.")
