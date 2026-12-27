@@ -86,8 +86,8 @@
     }
   ],
   "with_closer_looks": {
-    "right": 202,
-    "wrong": 0,
+    "right": 201,
+    "wrong": 1,
     "unsure": 3
   },
   "kinds": {
