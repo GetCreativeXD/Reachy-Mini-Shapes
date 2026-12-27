@@ -1,0 +1,91 @@
+# To do
+
+What is left, with the most useful first. What is already done is in [PROGRESS.md](PROGRESS.md).
+
+## Start here next time
+
+- [ ] **Test more real objects with the webcam.** Try about 20, five per shape, and write down
+      what you held up and what the program said. Hold each one close, with its flat side toward
+      the camera.
+- [ ] **Run the automatic tests on the Mac.** All 216 should pass.
+- [ ] **Push to GitHub.** On the evening of December 26, the last four commits, plus the one
+      with this file, were only on the Mac.
+
+```bash
+cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
+source .venv/bin/activate
+python -m pytest
+python scripts/run_app.py --webcam
+git push
+```
+
+In the webcam window, press space for an answer and `q` to stop.
+
+- [ ] **Back up the model and your photos.** `models/shape_cnn.pt`, `data/photos/` and
+      `data/webcam/` are not on GitHub, on purpose. Copy them to a private place, such as an
+      external drive.
+
+## Make the model better
+
+Known weak spots, from our tests:
+
+| Weak spot | What we saw | What could help |
+| --- | --- | --- |
+| Light switches | 2 of 14 right. It often names the button and not the plate | Photos of objects with a smaller shape inside |
+| Kindle | Called a square, should be a rectangle | Photos of tablets, books and phones at different distances |
+| Triangular objects | Most training photos are road signs | Photos of other triangular things |
+| Uneven squares | Between 1.15 and 1.3 times as long as wide, it can say square, rectangle or "not sure" | Photos of 5 to 10 different hand-drawn squares |
+| Small or off-center objects | 8 of 55 moved or shrunken test photos got a wrong name | A search that finds objects, not only pen lines |
+| Empty pages | 6 of 15 drawn empty pages were called a rectangle | More pictures of empty pages |
+| Trapezoids | 6 of 30 got a wrong, confident name | Training on them, after choosing a new shape for the "never seen" test |
+
+- [ ] Take new photos of squares, triangular objects and rectangles. The steps are in
+      [docs/webcam_photos.md](docs/webcam_photos.md).
+- [ ] Keep some new photos only for testing. We have just 11 of these, and none shows a square.
+- [ ] Retrain, compare with the scores in [docs/cnn.md](docs/cnn.md), then run
+      `python scripts/build_vector_store.py`. The last training took 64 minutes on Claude's
+      computer.
+- [ ] Try a short training run on the Mac's graphics chip. Training there is untested:
+      `python scripts/train_cnn.py --epochs 2 --checkpoint /tmp/try.pt --reports /tmp/try`
+
+## Choices for Ben to confirm
+
+Claude picked these so the work could continue. Changing the second or third means training
+again.
+
+- [ ] The program says "I'm not sure" below 80% confidence.
+- [ ] In the clean drawings, a rectangle is at least 1.4 times as long as it is wide. In the
+      busy-room pictures it is 1.2 times.
+- [ ] An empty page counts as a rectangle, a diamond road sign as a square, a slice of pizza as
+      a triangle, and a stop sign as unknown.
+
+## Step 08: speech (not started)
+
+Goal: ask "What shape do you see?" and hear the answer. Plan:
+[STEP_08_SPEECH.md](Context%20files/STEP_08_SPEECH.md).
+
+- [ ] Typed questions first: "What shape do you see?", "Describe the object", "Find a triangle",
+      "Search for similar examples"
+- [ ] Speak the fixed answers aloud
+- [ ] Understand spoken questions with Whisper or faster-whisper
+- [ ] Only later, a language model for freer conversation. It may only call a few safe functions
+      and never control the motors directly.
+
+## Step 09: Reachy Mini (not started)
+
+Goal: the same program, with the robot's camera. Plan:
+[STEP_09_REACHY_MINI_INTEGRATION.md](Context%20files/STEP_09_REACHY_MINI_INTEGRATION.md).
+
+- [ ] Get the robot running, install its Python SDK and check the connection
+- [ ] Show one picture from its camera
+- [ ] Fill in the placeholder in `src/shape_ai/sources/robot.py`
+- [ ] Run the program on robot pictures, slowly at first, and measure how often it is right
+- [ ] Play the spoken answers through the robot
+- [ ] Add small head or antenna movements once the vision is reliable
+
+## Later ideas
+
+- [ ] Compare our similar picture search with a ready-made model such as CLIP or ViT. Ours uses
+      the model's own view, so it cannot notice the model's mistakes.
+- [ ] Recognize more than one shape in a picture.
+- [ ] Update [docs/app.md](docs/app.md). It still says only one webcam picture was tried.
