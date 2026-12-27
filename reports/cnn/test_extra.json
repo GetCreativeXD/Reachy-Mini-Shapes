@@ -15,7 +15,7 @@
     "unknown"
   ],
   "image_count": 510,
-  "accuracy": 0.9784313440322876,
+  "accuracy": 0.970588207244873,
   "confusion": [
     [
       30,
@@ -47,10 +47,10 @@
     ],
     [
       0,
-      8,
-      0,
-      3,
-      379
+      11,
+      2,
+      2,
+      375
     ]
   ],
   "recall": {
@@ -58,91 +58,115 @@
     "triangle": 1.0,
     "square": 1.0,
     "rectangle": 1.0,
-    "unknown": 0.971794843673706
+    "unknown": 0.9615384340286255
   },
   "precision": {
     "circle": 1.0,
-    "triangle": 0.7894737124443054,
-    "square": 1.0,
-    "rectangle": 0.9090909361839294,
+    "triangle": 0.7317073345184326,
+    "square": 0.9375,
+    "rectangle": 0.9375,
     "unknown": 1.0
   },
   "f1": {
     "circle": 1.0,
-    "triangle": 0.8823529481887817,
-    "square": 1.0,
-    "rectangle": 0.9523809552192688,
-    "unknown": 0.9856957197189331
+    "triangle": 0.8450704216957092,
+    "square": 0.9677419066429138,
+    "rectangle": 0.9677419066429138,
+    "unknown": 0.9803921580314636
   },
   "threshold": 0.8,
   "answered": 126,
   "answered_accuracy": 0.9523809552192688,
   "mistakes": [
     {
+      "file": "unknown/arrow_0009.png",
+      "truth": "unknown",
+      "guess": "rectangle",
+      "confidence": 0.8729
+    },
+    {
       "file": "unknown/l_shape_0012.png",
       "truth": "unknown",
       "guess": "rectangle",
-      "confidence": 0.5974
+      "confidence": 0.526
     },
     {
-      "file": "unknown/l_shape_0018.png",
+      "file": "unknown/star_0003.png",
       "truth": "unknown",
-      "guess": "rectangle",
-      "confidence": 0.6035
+      "guess": "square",
+      "confidence": 0.7237
     },
     {
-      "file": "unknown/trapezoid_0004.png",
+      "file": "unknown/star_0027.png",
       "truth": "unknown",
-      "guess": "triangle",
-      "confidence": 0.9825
+      "guess": "square",
+      "confidence": 0.6872
     },
     {
       "file": "unknown/trapezoid_0006.png",
       "truth": "unknown",
       "guess": "triangle",
-      "confidence": 0.9006
+      "confidence": 0.9643
     },
     {
       "file": "unknown/trapezoid_0007.png",
       "truth": "unknown",
       "guess": "triangle",
-      "confidence": 0.9399
-    },
-    {
-      "file": "unknown/trapezoid_0008.png",
-      "truth": "unknown",
-      "guess": "rectangle",
-      "confidence": 0.5423
-    },
-    {
-      "file": "unknown/trapezoid_0010.png",
-      "truth": "unknown",
-      "guess": "triangle",
-      "confidence": 0.8877
+      "confidence": 0.9973
     },
     {
       "file": "unknown/trapezoid_0012.png",
       "truth": "unknown",
       "guess": "triangle",
-      "confidence": 0.7107
+      "confidence": 0.6095
     },
     {
       "file": "unknown/trapezoid_0014.png",
       "truth": "unknown",
       "guess": "triangle",
-      "confidence": 0.7239
+      "confidence": 0.7566
     },
     {
       "file": "unknown/trapezoid_0016.png",
       "truth": "unknown",
       "guess": "triangle",
-      "confidence": 0.8007
+      "confidence": 0.9692
+    },
+    {
+      "file": "unknown/trapezoid_0017.png",
+      "truth": "unknown",
+      "guess": "triangle",
+      "confidence": 0.5783
+    },
+    {
+      "file": "unknown/trapezoid_0018.png",
+      "truth": "unknown",
+      "guess": "triangle",
+      "confidence": 0.6773
     },
     {
       "file": "unknown/trapezoid_0020.png",
       "truth": "unknown",
       "guess": "triangle",
-      "confidence": 0.9783
+      "confidence": 0.9455
+    },
+    {
+      "file": "unknown/trapezoid_0022.png",
+      "truth": "unknown",
+      "guess": "triangle",
+      "confidence": 0.9148
+    },
+    {
+      "file": "unknown/trapezoid_0028.png",
+      "truth": "unknown",
+      "guess": "triangle",
+      "confidence": 0.6333
+    },
+    {
+      "file": "unknown/trapezoid_0029.png",
+      "truth": "unknown",
+      "guess": "triangle",
+      "confidence": 0.5846
     }
   ],
   "with_closer_looks": {
@@ -173,7 +197,7 @@
     },
     "arrow": {
       "images": 30,
-      "cnn": 1.0,
+      "cnn": 0.9666666666666667,
       "opencv": 1.0
     },
     "blob": {
@@ -233,7 +257,7 @@
     },
     "trapezoid": {
       "images": 30,
-      "cnn": 0.8,
+      "cnn": 0.8333333333333334,
       "opencv": 1.0
     }
   }

@@ -15,35 +15,35 @@
     "unknown"
   ],
   "image_count": 240,
-  "accuracy": 0.2750000059604645,
+  "accuracy": 0.2291666716337204,
   "confusion": [
     [
-      9,
-      0,
-      11,
-      0,
-      40
-    ],
-    [
-      0,
-      14,
-      18,
-      0,
-      28
-    ],
-    [
-      0,
-      0,
-      26,
       4,
-      30
+      0,
+      7,
+      0,
+      49
+    ],
+    [
+      0,
+      10,
+      18,
+      1,
+      31
     ],
     [
       0,
       0,
-      16,
+      28,
+      6,
+      26
+    ],
+    [
+      0,
+      0,
       17,
-      27
+      13,
+      30
     ],
     [
       0,
@@ -54,347 +54,383 @@
     ]
   ],
   "recall": {
-    "circle": 0.15000000596046448,
-    "triangle": 0.23333333432674408,
-    "square": 0.4333333373069763,
-    "rectangle": 0.28333333134651184,
+    "circle": 0.06666667014360428,
+    "triangle": 0.1666666716337204,
+    "square": 0.46666666865348816,
+    "rectangle": 0.21666666865348816,
     "unknown": 0.0
   },
   "precision": {
     "circle": 1.0,
     "triangle": 1.0,
-    "square": 0.3661971688270569,
-    "rectangle": 0.8095238208770752,
+    "square": 0.4000000059604645,
+    "rectangle": 0.6499999761581421,
     "unknown": 0.0
   },
   "f1": {
-    "circle": 0.2608695924282074,
-    "triangle": 0.37837836146354675,
-    "square": 0.39694657921791077,
-    "rectangle": 0.4197531044483185,
+    "circle": 0.125,
+    "triangle": 0.2857142984867096,
+    "square": 0.4307692348957062,
+    "rectangle": 0.32499998807907104,
     "unknown": 0.0
   },
   "threshold": 0.8,
-  "answered": 71,
-  "answered_accuracy": 0.5352112650871277,
+  "answered": 55,
+  "answered_accuracy": 0.5454545617103577,
   "mistakes": [
+    {
+      "file": "circle/circle_0280.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.7698
+    },
+    {
+      "file": "circle/circle_0281.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.9419
+    },
     {
       "file": "circle/circle_0282.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.6062
+      "confidence": 0.8052
     },
     {
       "file": "circle/circle_0283.png",
       "truth": "circle",
       "guess": "square",
-      "confidence": 0.7417
+      "confidence": 0.9847
     },
     {
       "file": "circle/circle_0284.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.5423
+      "confidence": 0.6722
     },
     {
       "file": "circle/circle_0285.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.921
+      "confidence": 0.633
     },
     {
       "file": "circle/circle_0286.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.8976
+      "confidence": 0.9575
     },
     {
       "file": "circle/circle_0287.png",
       "truth": "circle",
-      "guess": "square",
-      "confidence": 0.8868
+      "guess": "unknown",
+      "confidence": 0.8023
     },
     {
       "file": "circle/circle_0288.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9287
+      "confidence": 0.9095
     },
     {
       "file": "circle/circle_0289.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.945
+      "confidence": 0.9198
     },
     {
       "file": "circle/circle_0290.png",
       "truth": "circle",
-      "guess": "square",
-      "confidence": 0.7865
+      "guess": "unknown",
+      "confidence": 0.6167
+    },
+    {
+      "file": "circle/circle_0291.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.6054
     },
     {
       "file": "circle/circle_0292.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9102
+      "confidence": 0.9924
     },
     {
       "file": "circle/circle_0293.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.6807
+      "confidence": 0.5118
     },
     {
       "file": "circle/circle_0294.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9788
+      "confidence": 0.9321
+    },
+    {
+      "file": "circle/circle_0295.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.8873
     },
     {
       "file": "circle/circle_0296.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.8628
+      "confidence": 0.9616
     },
     {
       "file": "circle/circle_0297.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.6957
+      "confidence": 0.7193
     },
     {
       "file": "circle/circle_0298.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.7292
+      "confidence": 0.8341
     },
     {
       "file": "circle/circle_0299.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.5653
+      "confidence": 0.9564
     },
     {
       "file": "circle/circle_0300.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9788
+      "confidence": 0.982
     },
     {
       "file": "circle/circle_0301.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9657
+      "confidence": 0.9417
     },
     {
       "file": "circle/circle_0302.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9563
+      "confidence": 0.9881
     },
     {
       "file": "circle/circle_0303.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9656
+      "confidence": 0.9669
     },
     {
       "file": "circle/circle_0304.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.976
+      "confidence": 0.9575
     },
     {
-      "file": "circle/circle_0305.png",
+      "file": "circle/circle_0306.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.684
+      "confidence": 0.961
     },
     {
       "file": "circle/circle_0307.png",
       "truth": "circle",
       "guess": "square",
-      "confidence": 0.952
+      "confidence": 0.9381
+    },
+    {
+      "file": "circle/circle_0308.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.784
     },
     {
       "file": "circle/circle_0309.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9493
+      "confidence": 0.9902
+    },
+    {
+      "file": "circle/circle_0310.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.9203
     },
     {
       "file": "circle/circle_0311.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.976
+      "confidence": 0.8436
     },
     {
       "file": "circle/circle_0312.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.97
+      "confidence": 0.9931
     },
     {
       "file": "circle/circle_0313.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.8388
+      "confidence": 0.9391
     },
     {
       "file": "circle/circle_0314.png",
       "truth": "circle",
-      "guess": "unknown",
-      "confidence": 0.5436
+      "guess": "square",
+      "confidence": 0.5646
     },
     {
       "file": "circle/circle_0315.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.6313
+      "confidence": 0.9712
     },
     {
       "file": "circle/circle_0316.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9421
+      "confidence": 0.9908
     },
     {
       "file": "circle/circle_0317.png",
       "truth": "circle",
       "guess": "square",
-      "confidence": 0.9941
+      "confidence": 0.9691
     },
     {
       "file": "circle/circle_0318.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9904
+      "confidence": 0.9311
     },
     {
       "file": "circle/circle_0319.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.6538
+      "confidence": 0.8591
     },
     {
       "file": "circle/circle_0320.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.7594
+      "confidence": 0.8282
     },
     {
       "file": "circle/circle_0321.png",
       "truth": "circle",
-      "guess": "square",
-      "confidence": 0.8151
+      "guess": "unknown",
+      "confidence": 0.7068
     },
     {
       "file": "circle/circle_0322.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.985
+      "confidence": 0.9972
     },
     {
       "file": "circle/circle_0323.png",
       "truth": "circle",
       "guess": "square",
-      "confidence": 0.9976
+      "confidence": 0.9493
+    },
+    {
+      "file": "circle/circle_0324.png",
+      "truth": "circle",
+      "guess": "unknown",
+      "confidence": 0.9145
     },
     {
       "file": "circle/circle_0325.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.7242
+      "confidence": 0.8552
     },
     {
       "file": "circle/circle_0326.png",
       "truth": "circle",
-      "guess": "square",
-      "confidence": 0.6057
+      "guess": "unknown",
+      "confidence": 0.6637
     },
     {
       "file": "circle/circle_0327.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.96
+      "confidence": 0.6426
     },
     {
       "file": "circle/circle_0328.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.6582
+      "confidence": 0.9667
     },
     {
       "file": "circle/circle_0329.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9587
+      "confidence": 0.8923
     },
     {
       "file": "circle/circle_0330.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.762
-    },
-    {
-      "file": "circle/circle_0331.png",
-      "truth": "circle",
-      "guess": "unknown",
-      "confidence": 0.7578
+      "confidence": 0.968
     },
     {
       "file": "circle/circle_0333.png",
       "truth": "circle",
       "guess": "square",
-      "confidence": 0.5863
+      "confidence": 0.9794
     },
     {
       "file": "circle/circle_0334.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9039
-    },
-    {
-      "file": "circle/circle_0335.png",
-      "truth": "circle",
-      "guess": "unknown",
-      "confidence": 0.7857
+      "confidence": 0.9499
     },
     {
       "file": "circle/circle_0336.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9672
+      "confidence": 0.9547
     },
     {
       "file": "circle/circle_0337.png",
       "truth": "circle",
       "guess": "square",
-      "confidence": 0.6135
+      "confidence": 0.6286
     },
     {
       "file": "circle/circle_0338.png",
       "truth": "circle",
       "guess": "unknown",
-      "confidence": 0.9546
+      "confidence": 0.888
     },
     {
       "file": "circle/circle_0339.png",
       "truth": "circle",
-      "guess": "square",
-      "confidence": 0.7512
+      "guess": "unknown",
+      "confidence": 0.9406
+    },
+    {
+      "file": "triangle/triangle_0280.png",
+      "truth": "triangle",
+      "guess": "unknown",
+      "confidence": 0.7561
     },
     {
       "file": "triangle/triangle_0281.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.9333
+      "confidence": 0.864
     },
     {
       "file": "triangle/triangle_0282.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.8271
+      "confidence": 0.7879
     },
     {
       "file": "triangle/triangle_0283.png",
@@ -406,187 +442,205 @@
       "file": "triangle/triangle_0284.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.8679
+      "confidence": 0.7851
     },
     {
       "file": "triangle/triangle_0285.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.6706
-    },
-    {
-      "file": "triangle/triangle_0286.png",
-      "truth": "triangle",
-      "guess": "unknown",
-      "confidence": 0.9019
+      "confidence": 0.795
     },
     {
       "file": "triangle/triangle_0287.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.8475
+      "confidence": 0.5078
     },
     {
       "file": "triangle/triangle_0288.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.5397
+      "confidence": 0.6606
     },
     {
       "file": "triangle/triangle_0289.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.8792
+      "confidence": 0.8335
     },
     {
       "file": "triangle/triangle_0290.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.6653
+      "confidence": 0.672
     },
     {
       "file": "triangle/triangle_0291.png",
       "truth": "triangle",
-      "guess": "unknown",
-      "confidence": 0.554
+      "guess": "square",
+      "confidence": 0.5842
     },
     {
       "file": "triangle/triangle_0292.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9676
+      "confidence": 0.9155
     },
     {
       "file": "triangle/triangle_0293.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9506
+      "confidence": 0.8304
     },
     {
       "file": "triangle/triangle_0295.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.9999
+      "confidence": 0.9888
     },
     {
       "file": "triangle/triangle_0296.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9963
+      "confidence": 0.8578
     },
     {
       "file": "triangle/triangle_0297.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9328
+      "confidence": 0.6121
     },
     {
       "file": "triangle/triangle_0300.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.9875
+      "confidence": 0.9494
     },
     {
       "file": "triangle/triangle_0301.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.8893
+      "confidence": 0.7588
     },
     {
       "file": "triangle/triangle_0302.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.8076
+      "confidence": 0.5981
     },
     {
       "file": "triangle/triangle_0303.png",
       "truth": "triangle",
-      "guess": "square",
-      "confidence": 0.9636
+      "guess": "unknown",
+      "confidence": 0.5577
     },
     {
       "file": "triangle/triangle_0304.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.8834
+      "confidence": 0.4402
+    },
+    {
+      "file": "triangle/triangle_0305.png",
+      "truth": "triangle",
+      "guess": "unknown",
+      "confidence": 0.9423
     },
     {
       "file": "triangle/triangle_0306.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9235
+      "confidence": 0.9766
+    },
+    {
+      "file": "triangle/triangle_0307.png",
+      "truth": "triangle",
+      "guess": "unknown",
+      "confidence": 0.6681
     },
     {
       "file": "triangle/triangle_0308.png",
       "truth": "triangle",
-      "guess": "square",
-      "confidence": 0.9875
+      "guess": "unknown",
+      "confidence": 0.4604
     },
     {
       "file": "triangle/triangle_0309.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9758
+      "confidence": 0.8991
     },
     {
       "file": "triangle/triangle_0310.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9555
+      "confidence": 0.9012
     },
     {
       "file": "triangle/triangle_0311.png",
       "truth": "triangle",
-      "guess": "square",
-      "confidence": 0.969
+      "guess": "unknown",
+      "confidence": 0.5337
     },
     {
       "file": "triangle/triangle_0312.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.8734
+      "confidence": 0.7158
     },
     {
       "file": "triangle/triangle_0313.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.5066
+      "confidence": 0.8411
+    },
+    {
+      "file": "triangle/triangle_0314.png",
+      "truth": "triangle",
+      "guess": "rectangle",
+      "confidence": 0.7188
     },
     {
       "file": "triangle/triangle_0315.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.9893
+      "confidence": 0.5889
     },
     {
       "file": "triangle/triangle_0317.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9177
+      "confidence": 0.8665
     },
     {
       "file": "triangle/triangle_0318.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.9444
+      "confidence": 0.9944
     },
     {
       "file": "triangle/triangle_0320.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.5442
+      "confidence": 0.9656
     },
     {
       "file": "triangle/triangle_0321.png",
       "truth": "triangle",
-      "guess": "unknown",
-      "confidence": 0.6608
+      "guess": "square",
+      "confidence": 0.6849
+    },
+    {
+      "file": "triangle/triangle_0323.png",
+      "truth": "triangle",
+      "guess": "square",
+      "confidence": 0.5091
     },
     {
       "file": "triangle/triangle_0324.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.8904
+      "confidence": 0.9466
     },
     {
       "file": "triangle/triangle_0325.png",
@@ -597,530 +651,542 @@
     {
       "file": "triangle/triangle_0326.png",
       "truth": "triangle",
-      "guess": "unknown",
-      "confidence": 0.5573
+      "guess": "square",
+      "confidence": 0.9485
     },
     {
       "file": "triangle/triangle_0328.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.5184
+      "confidence": 0.6997
     },
     {
       "file": "triangle/triangle_0329.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.9989
+      "confidence": 0.9828
     },
     {
       "file": "triangle/triangle_0330.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9969
+      "confidence": 0.6983
     },
     {
-      "file": "triangle/triangle_0331.png",
+      "file": "triangle/triangle_0332.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.5593
+      "confidence": 0.3604
     },
     {
       "file": "triangle/triangle_0333.png",
       "truth": "triangle",
-      "guess": "square",
-      "confidence": 0.6248
+      "guess": "unknown",
+      "confidence": 0.7085
     },
     {
-      "file": "triangle/triangle_0334.png",
+      "file": "triangle/triangle_0335.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.8171
+      "confidence": 0.7027
     },
     {
       "file": "triangle/triangle_0336.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9686
+      "confidence": 0.5947
     },
     {
       "file": "triangle/triangle_0337.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9853
+      "confidence": 0.8942
     },
     {
       "file": "triangle/triangle_0338.png",
       "truth": "triangle",
       "guess": "unknown",
-      "confidence": 0.9755
+      "confidence": 0.9867
     },
     {
       "file": "triangle/triangle_0339.png",
       "truth": "triangle",
       "guess": "square",
-      "confidence": 0.8294
+      "confidence": 0.972
     },
     {
       "file": "square/square_0282.png",
       "truth": "square",
       "guess": "rectangle",
-      "confidence": 0.6738
+      "confidence": 0.4836
     },
     {
       "file": "square/square_0283.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.5538
+      "confidence": 0.4703
     },
     {
       "file": "square/square_0284.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.7081
-    },
-    {
-      "file": "square/square_0285.png",
-      "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.9769
+      "confidence": 0.7939
     },
     {
       "file": "square/square_0286.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.961
+      "confidence": 0.888
     },
     {
       "file": "square/square_0287.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9992
+      "confidence": 0.7332
     },
     {
       "file": "square/square_0289.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9904
-    },
-    {
-      "file": "square/square_0290.png",
-      "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.6431
+      "confidence": 0.9526
     },
     {
       "file": "square/square_0292.png",
       "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.5206
+      "guess": "rectangle",
+      "confidence": 0.6649
     },
     {
       "file": "square/square_0294.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9888
+      "confidence": 0.9657
     },
     {
       "file": "square/square_0295.png",
       "truth": "square",
       "guess": "rectangle",
-      "confidence": 0.834
+      "confidence": 0.7251
     },
     {
       "file": "square/square_0297.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9843
+      "confidence": 0.9224
     },
     {
       "file": "square/square_0298.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9906
+      "confidence": 0.8746
     },
     {
       "file": "square/square_0302.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.8039
+      "confidence": 0.6867
     },
     {
       "file": "square/square_0303.png",
       "truth": "square",
       "guess": "rectangle",
-      "confidence": 0.723
+      "confidence": 0.6382
     },
     {
       "file": "square/square_0304.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.5942
-    },
-    {
-      "file": "square/square_0306.png",
-      "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.7078
-    },
-    {
-      "file": "square/square_0307.png",
-      "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.987
+      "confidence": 0.9691
     },
     {
       "file": "square/square_0308.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9704
+      "confidence": 0.9696
     },
     {
       "file": "square/square_0309.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.6017
+      "confidence": 0.5696
     },
     {
       "file": "square/square_0311.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9521
+      "confidence": 0.8731
     },
     {
       "file": "square/square_0312.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9682
+      "confidence": 0.9989
     },
     {
       "file": "square/square_0313.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.5631
+      "confidence": 0.9019
     },
     {
       "file": "square/square_0314.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9996
+      "confidence": 0.9974
+    },
+    {
+      "file": "square/square_0315.png",
+      "truth": "square",
+      "guess": "unknown",
+      "confidence": 0.8929
     },
     {
       "file": "square/square_0320.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9195
+      "confidence": 0.6177
     },
     {
       "file": "square/square_0321.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.4041
+      "confidence": 0.9675
+    },
+    {
+      "file": "square/square_0325.png",
+      "truth": "square",
+      "guess": "unknown",
+      "confidence": 0.9479
+    },
+    {
+      "file": "square/square_0330.png",
+      "truth": "square",
+      "guess": "rectangle",
+      "confidence": 0.611
     },
     {
       "file": "square/square_0331.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9203
+      "confidence": 0.9275
     },
     {
       "file": "square/square_0332.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.79
+      "confidence": 0.5875
     },
     {
       "file": "square/square_0333.png",
       "truth": "square",
       "guess": "rectangle",
-      "confidence": 0.6715
-    },
-    {
-      "file": "square/square_0334.png",
-      "truth": "square",
-      "guess": "unknown",
-      "confidence": 0.834
+      "confidence": 0.7233
     },
     {
       "file": "square/square_0335.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9903
+      "confidence": 0.9897
     },
     {
       "file": "square/square_0336.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.6221
+      "confidence": 0.839
     },
     {
-      "file": "square/square_0338.png",
+      "file": "square/square_0337.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9104
+      "confidence": 0.8168
     },
     {
       "file": "square/square_0339.png",
       "truth": "square",
       "guess": "unknown",
-      "confidence": 0.9441
+      "confidence": 0.995
     },
     {
       "file": "rectangle/rectangle_0280.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.9851
+      "confidence": 0.6269
     },
     {
       "file": "rectangle/rectangle_0281.png",
       "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.724
+      "guess": "square",
+      "confidence": 0.7157
     },
     {
       "file": "rectangle/rectangle_0282.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.9938
+      "confidence": 0.9499
+    },
+    {
+      "file": "rectangle/rectangle_0283.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.9895
     },
     {
       "file": "rectangle/rectangle_0284.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9494
+      "confidence": 0.6236
     },
     {
       "file": "rectangle/rectangle_0285.png",
       "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.3411
+      "guess": "unknown",
+      "confidence": 0.8859
     },
     {
       "file": "rectangle/rectangle_0287.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.6705
+      "confidence": 0.8892
     },
     {
-      "file": "rectangle/rectangle_0288.png",
+      "file": "rectangle/rectangle_0290.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.5616
+      "confidence": 0.9862
     },
     {
       "file": "rectangle/rectangle_0291.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.873
+      "confidence": 0.8052
     },
     {
       "file": "rectangle/rectangle_0292.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.9282
+      "confidence": 0.9873
     },
     {
       "file": "rectangle/rectangle_0294.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.7436
+      "confidence": 0.9085
     },
     {
       "file": "rectangle/rectangle_0295.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9751
+      "confidence": 0.7863
     },
     {
       "file": "rectangle/rectangle_0296.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.6601
+      "confidence": 0.5696
     },
     {
       "file": "rectangle/rectangle_0298.png",
       "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.7491
+      "guess": "unknown",
+      "confidence": 0.5872
     },
     {
       "file": "rectangle/rectangle_0299.png",
       "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.6322
+      "guess": "square",
+      "confidence": 0.5975
     },
     {
       "file": "rectangle/rectangle_0300.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.8799
+      "confidence": 0.7197
     },
     {
       "file": "rectangle/rectangle_0301.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.8091
+      "confidence": 0.7705
     },
     {
       "file": "rectangle/rectangle_0304.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.8148
+      "confidence": 0.7992
     },
     {
       "file": "rectangle/rectangle_0305.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.7307
+      "confidence": 0.7428
     },
     {
       "file": "rectangle/rectangle_0306.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9459
+      "confidence": 0.9889
+    },
+    {
+      "file": "rectangle/rectangle_0307.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.8524
     },
     {
       "file": "rectangle/rectangle_0309.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.6842
+      "confidence": 0.7851
     },
     {
       "file": "rectangle/rectangle_0310.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.8286
+      "confidence": 0.6506
     },
     {
       "file": "rectangle/rectangle_0311.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.8716
+      "confidence": 0.8253
     },
     {
       "file": "rectangle/rectangle_0313.png",
       "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.8156
+      "guess": "square",
+      "confidence": 0.9433
     },
     {
       "file": "rectangle/rectangle_0314.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9331
+      "confidence": 0.8283
     },
     {
       "file": "rectangle/rectangle_0315.png",
       "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.995
+      "guess": "unknown",
+      "confidence": 0.482
     },
     {
       "file": "rectangle/rectangle_0316.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.8542
+      "confidence": 0.9176
     },
     {
       "file": "rectangle/rectangle_0317.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.5056
-    },
-    {
-      "file": "rectangle/rectangle_0318.png",
-      "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.6873
+      "confidence": 0.7065
     },
     {
       "file": "rectangle/rectangle_0319.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9037
+      "confidence": 0.9453
+    },
+    {
+      "file": "rectangle/rectangle_0320.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.7148
     },
     {
       "file": "rectangle/rectangle_0321.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9234
+      "confidence": 0.8897
+    },
+    {
+      "file": "rectangle/rectangle_0322.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.6357
     },
     {
       "file": "rectangle/rectangle_0323.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.8909
+      "confidence": 0.7238
     },
     {
       "file": "rectangle/rectangle_0326.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9916
+      "confidence": 0.9882
     },
     {
       "file": "rectangle/rectangle_0327.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9053
+      "confidence": 0.9932
     },
     {
       "file": "rectangle/rectangle_0328.png",
       "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.9224
+      "guess": "square",
+      "confidence": 0.8857
     },
     {
       "file": "rectangle/rectangle_0330.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.8017
+      "confidence": 0.7393
     },
     {
       "file": "rectangle/rectangle_0331.png",
       "truth": "rectangle",
-      "guess": "square",
-      "confidence": 0.6918
+      "guess": "unknown",
+      "confidence": 0.5007
     },
     {
       "file": "rectangle/rectangle_0332.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.9832
+      "confidence": 0.6019
+    },
+    {
+      "file": "rectangle/rectangle_0333.png",
+      "truth": "rectangle",
+      "guess": "unknown",
+      "confidence": 0.932
     },
     {
       "file": "rectangle/rectangle_0334.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.6355
+      "confidence": 0.7859
     },
     {
       "file": "rectangle/rectangle_0335.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.9368
+      "confidence": 0.9437
     },
     {
       "file": "rectangle/rectangle_0336.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.8264
+      "confidence": 0.733
     },
     {
       "file": "rectangle/rectangle_0337.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.9791
+      "confidence": 0.9934
     },
     {
       "file": "rectangle/rectangle_0338.png",
       "truth": "rectangle",
-      "guess": "unknown",
-      "confidence": 0.8519
+      "guess": "square",
+      "confidence": 0.802
     },
     {
       "file": "rectangle/rectangle_0339.png",
       "truth": "rectangle",
       "guess": "square",
-      "confidence": 0.9713
+      "confidence": 0.928
     }
   ],
   "with_closer_looks": null

@@ -37,7 +37,7 @@ processor cores. On a Mac the two copies clash, and Python stops with `OMP: Erro
 saw this happen. So on a Mac the program never loads FAISS and searches with NumPy.
 
 You lose nothing: both compare with every stored picture and find the same matches, and with
-6,869 pictures both are fast. The choice is made in one place, `ENGINES` in `store.py`.
+7,384 pictures both are fast. The choice is made in one place, `ENGINES` in `store.py`.
 
 The error text suggests setting `KMP_DUPLICATE_LIB_OK`. Do not: it can give wrong results.
 
@@ -87,10 +87,10 @@ that have the true label of the picture we asked about.
 | Test images | Right label, embedding | Right label, raw pixels | Examples support the CNN |
 | --- | --- | --- | --- |
 | Clean (240) | **100%** | 27% | 100% |
-| Half in shadow (240) | **97%** | 21% | 99% |
-| Very strong noise (240) | **94%** | 28% | 97% |
-| Outlined and unknown shapes (510) | **95%** | 21% | 97% |
-| Drawn busy room (475) | **89%** | 21% | 98% |
+| Half in shadow (240) | **96%** | 21% | 98% |
+| Very strong noise (240) | **95%** | 28% | 97% |
+| Outlined and unknown shapes (510) | **95%** | 21% | 98% |
+| Drawn busy room (475) | **88%** | 21% | 93% |
 
 *Raw pixels* means comparing the gray pictures directly, without the CNN. That is close to
 guessing: a circle on the left and a circle on the right share few pixels. The embedding is
@@ -103,7 +103,7 @@ what makes the search work.
 ![A trapezoid that the CNN calls a triangle, with five triangles](../reports/search/example_trapezoid.jpg)
 
 The CNN calls this trapezoid a triangle, and all five examples are triangles. On the test
-images it confidently named a wrong shape 21 times. The examples raised a doubt **0 times**.
+images it confidently named a wrong shape 18 times. The examples raised a doubt **0 times**.
 
 The reason: the search uses the CNN's own 256 numbers. If the CNN sees a triangle, its
 numbers say triangle, and the search finds triangles. It shows *what the picture looks like

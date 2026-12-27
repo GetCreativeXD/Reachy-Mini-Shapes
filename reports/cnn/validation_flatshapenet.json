@@ -75,30 +75,30 @@
     "unknown": 0.9890109896659851
   },
   "threshold": 0.8,
-  "answered": 157,
+  "answered": 158,
   "answered_accuracy": 1.0,
   "mistakes": [
     {
       "file": "rectangle/rectangle_0023.png",
       "truth": "rectangle",
       "guess": "unknown",
-      "confidence": 0.6432
+      "confidence": 0.5348
     }
   ],
   "with_closer_looks": {
-    "right": 201,
+    "right": 202,
     "wrong": 1,
-    "unsure": 3
+    "unsure": 2
   },
   "kinds": {
     "circle": {
       "images": 40,
-      "cnn": 0.975,
+      "cnn": 1.0,
       "opencv": 0.275
     },
     "triangle": {
       "images": 40,
-      "cnn": 0.975,
+      "cnn": 1.0,
       "opencv": 0.25
     },
     "square": {
@@ -108,7 +108,7 @@
     },
     "rectangle": {
       "images": 40,
-      "cnn": 0.975,
+      "cnn": 0.95,
       "opencv": 0.425
     },
     "kite": {

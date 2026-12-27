@@ -11,19 +11,20 @@ From the project folder, with the environment active (see the README):
 python scripts/generate_dataset.py          # only if data/shapes is missing
 python scripts/generate_extra_images.py     # only if data/extra is missing
 python scripts/generate_scenes.py           # only if data/scenes is missing; about a minute
-python scripts/train_cnn.py                 # took 52 minutes on a 4-core computer
+python scripts/download_open_images.py      # only if data/objects is missing
+python scripts/train_cnn.py                 # took 64 minutes on a 4-core computer
 python scripts/evaluate_cnn.py --split validation                  # while you experiment
 python scripts/evaluate_cnn.py --split validation --stress shadow  # or noise
 python scripts/evaluate_cnn.py --split validation --extra          # outlined and unknown shapes
 python scripts/evaluate_cnn.py --split validation --scenes         # shapes in a busy room
 python scripts/evaluate_cnn.py              # the final test score
-python scripts/evaluate_cnn.py --photos     # on photos; also --flatshapenet
+python scripts/evaluate_cnn.py --photos     # on photos; also --flatshapenet, --objects
 python scripts/predict_cnn.py data/shapes/test/circle/circle_0340.png
 python -m pytest tests/test_cnn.py tests/test_extra.py tests/test_scenes.py   # checks
 ```
 
-Training also uses your webcam photos, if you took any: see
-[webcam_photos.md](webcam_photos.md). It replaces `models/shape_cnn.pt`, so build the vector
+Training also uses photos of real objects, see [object_photos.md](object_photos.md), and your
+own webcam photos, if you took any, see [webcam_photos.md](webcam_photos.md). It replaces `models/shape_cnn.pt`, so build the vector
 store again afterwards. Your numbers may differ slightly from the ones
 below, because another processor or graphics card rounds differently.
 
@@ -38,13 +39,14 @@ Unseen test images. The CNN's settings were final before these were scored.
 | --- | --- | --- |
 | Clean (240) | **100%** | 0 |
 | Outlined shapes and unknown shapes (510) | 98% | 9 |
-| Drawn busy room and notebook pages (475) | 88% | 20 |
-| FlatShapeNet, wobbly and dashed lines (280) | 96% | 7 |
-| **Ben's photos (11)** | **8 of 11** | **0** |
+| Drawn busy room and notebook pages (475) | 91% | 12 |
+| FlatShapeNet, wobbly and dashed lines (280) | 96% | 6 |
+| **Ben's photos (11)** | **10 of 11** | **1** |
+| **Photos of real objects (175)** | **66%** | **24** |
 
 This is what the program says, with the 80% rule and the closer looks explained below. "I'm
-not sure" is the right reply for an unknown shape. With shadow the model alone gets 97.5%
-right and with very strong noise 92.9%, when it must always answer. OpenCV rules get 68.3%
+not sure" is the right reply for an unknown shape. With shadow or with very strong noise the model
+alone gets 95.0% right, when it must always answer. OpenCV rules get 68.3%
 and 65.8%.
 
 **Read the photo score with care.** Eleven photos are very few: one more or less is 9 points.
@@ -54,17 +56,20 @@ photos will probably score lower.
 
 ### Versions of the model
 
-| | Before photos | Now |
-| --- | --- | --- |
-| Ben's 11 test photos, right | 2 | 8 (5 with one look at the whole picture) |
-| Clean test images | 100% | 100% |
-| FlatShapeNet shapes, right | 57% | 97% |
-| Lines in the background (not trained, validation) | 81.7% | 65.8% |
-| Edge partly covered by a disc (not trained, validation) | 90.4% | 77.1% |
-| Second shape on top (not trained, validation) | 27.1% | 27.5% |
+| Right replies | Drawn pictures only | With Ben's photos | With object photos (now) |
+| --- | --- | --- | --- |
+| Photos of real objects (175) | not measured | 66 | **116** |
+| Ben's 11 test photos | 2 | 8 | 10 |
+| Ben's 25 webcam pictures | not measured | 20 | 21 |
+| Drawn busy room (475) | not measured | 420 | 431 |
+| Lines in the background (not trained, validation) | 81.7% | 65.8% | 76.2% |
+| Edge partly covered by a disc (not trained, validation) | 90.4% | 77.1% | 77.9% |
+| Second shape on top (not trained, validation) | 27.1% | 27.5% | 22.9% |
 
-The photo and FlatShapeNet rows count sure answers only. Not everything improved: covered shapes and lines in the
-background got worse. The model mostly answers "I'm not sure" there.
+The new model also has a price. On Ben's test photos, moved or made smaller, it now names 8
+of 55 wrongly, and it was 3 before. It calls the Kindle a square.
+
+The last three rows are forced answers. In use, the model mostly says "I'm not sure" there.
 
 ### What the photos changed
 
@@ -77,6 +82,24 @@ The first photos were nearly all "I'm not sure". Four changes helped:
    picture, then closer still. A small triangle that got 38% in the whole picture got nearly
    100% close up. A closer look must be 90% sure, and it stops once the model is sure that
    the shape is unknown. Without that last rule, it named 40 unknown shapes wrongly, not 9.
+
+### Photos of real objects
+
+We added 515 photos of clocks, coins, books, cushions, road signs and more to the training,
+and kept 175 others for testing. The network is the same size and started from zero again.
+
+| Test photos of objects | Before | Now |
+| --- | --- | --- |
+| Right reply | 66 of 175 | **116 of 175** |
+| Named a wrong shape | 33 | 24 |
+| "I'm not sure" about one of our shapes | 76 | 35 |
+| Road signs only, right | 20 of 51 | 44 of 51 |
+| Flying discs, never in training | 6 of 9 | 8 of 9 |
+| Calculators, never in training | 1 of 5 | 4 of 5 |
+| Light switches, never in training | 2 of 14 | 2 of 14 |
+
+So the model did not only memorize the objects. Light switches still fail: mostly it names
+the rectangular button instead of the square plate around it.
 
 ### Finding the drawing (`drawing_finder.py`)
 
@@ -92,6 +115,8 @@ Now the program first makes a clean copy of the drawing, before the model looks:
 1. Search the whole picture for thin dark lines with even, empty paper around them.
 2. Keep only lines at least 45% as dark as the pen line. This drops the page behind.
 3. Copy the largest drawing onto plain light gray paper, in the middle, at a fixed size.
+
+The scores in this part are from before the object photos were added.
 
 The CNN judges that copy. The search itself never decides the shape. If the CNN is not sure
 about the copy, the program looks at the real picture, as before. This needed no training.
@@ -125,7 +150,7 @@ whether it learned "none of my four shapes" or only memorized the nine:
 | Heart, arrow, crescent | 100% |
 | Trapezoid | **80%** |
 | In a busy room: heart, crescent | 100% |
-| In a busy room: arrow | 87% |
+| In a busy room: arrow | 93% |
 | In a busy room: trapezoid | 80% |
 
 A trapezoid looks a lot like a rectangle or a cut-off triangle, and 6 of 30 got a wrong,
@@ -139,8 +164,8 @@ We could add trapezoids to training, but then they could no longer serve as this
 
 ![Mistakes in a drawn busy room](../reports/cnn/test_scenes_mistakes.jpg)
 
-- **Empty pages.** Only 5 of 15 drawn empty pages are called a rectangle.
-- **Squares** in a busy room: 77% right. Since people draw short rectangles, the two are now
+- **Empty pages.** Only 6 of 15 drawn empty pages are called a rectangle.
+- **Squares** in a busy room: 83% right. Since people draw short rectangles, the two are now
   closer together.
 - **Small or tilted objects among other things**, such as a Kindle on a full table.
 - **Colors of equal brightness**, because the model does not look at color.

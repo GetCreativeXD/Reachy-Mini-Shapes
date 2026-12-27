@@ -11,29 +11,29 @@
   },
   "shadow": {
     "images": 240,
-    "embedding_same_label": 0.9691666666666666,
+    "embedding_same_label": 0.9625,
     "pixels_same_label": 0.2125,
-    "supports_cnn": 0.9875,
-    "named_wrong": 2,
+    "supports_cnn": 0.9833333333333333,
+    "named_wrong": 4,
     "named_wrong_and_doubted": 0,
-    "named_right": 224,
+    "named_right": 215,
     "named_right_but_doubted": 0
   },
   "noise": {
     "images": 240,
-    "embedding_same_label": 0.935,
-    "pixels_same_label": 0.275,
-    "supports_cnn": 0.9666666666666667,
+    "embedding_same_label": 0.9525,
+    "pixels_same_label": 0.2758333333333333,
+    "supports_cnn": 0.9708333333333333,
     "named_wrong": 0,
     "named_wrong_and_doubted": 0,
-    "named_right": 196,
+    "named_right": 199,
     "named_right_but_doubted": 0
   },
   "outlined and unknown": {
     "images": 510,
-    "embedding_same_label": 0.9505882352941176,
-    "pixels_same_label": 0.21176470588235294,
-    "supports_cnn": 0.9705882352941176,
+    "embedding_same_label": 0.952156862745098,
+    "pixels_same_label": 0.21137254901960784,
+    "supports_cnn": 0.9764705882352941,
     "named_wrong": 6,
     "named_wrong_and_doubted": 0,
     "named_right": 120,
@@ -41,12 +41,12 @@
   },
   "busy room": {
     "images": 475,
-    "embedding_same_label": 0.8871578947368421,
-    "pixels_same_label": 0.2143157894736842,
-    "supports_cnn": 0.9831578947368421,
-    "named_wrong": 13,
+    "embedding_same_label": 0.8850526315789473,
+    "pixels_same_label": 0.21094736842105263,
+    "supports_cnn": 0.9326315789473684,
+    "named_wrong": 8,
     "named_wrong_and_doubted": 0,
-    "named_right": 214,
+    "named_right": 211,
     "named_right_but_doubted": 0
   }
 }

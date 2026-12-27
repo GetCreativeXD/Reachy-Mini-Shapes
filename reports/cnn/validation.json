@@ -75,12 +75,12 @@
     "unknown": 0.0
   },
   "threshold": 0.8,
-  "answered": 239,
+  "answered": 240,
   "answered_accuracy": 1.0,
   "mistakes": [],
   "with_closer_looks": {
-    "right": 239,
+    "right": 240,
     "wrong": 0,
-    "unsure": 1
+    "unsure": 0
   }
 }
