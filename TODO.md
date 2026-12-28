@@ -47,6 +47,9 @@ you or misjudged the shape.
 - [ ] **1c. Ask about a product with a brand on it.** It should say the type and the brand, and then
       name a product from the catalog. The first real answers of UPCitemdb still need a check.
 
+- [ ] **1d. Show a logo.** Hold up something with a well-known logo and no name, and ask "Tell me more
+      about it". Guide: [docs/logos.md](docs/logos.md).
+
 - [ ] **1b. Ask for facts.** Hold up an object and ask "Tell me more about it". This needs the internet.
       Guide: [docs/lookup.md](docs/lookup.md).
 
@@ -61,7 +64,7 @@ python scripts/run_app.py --webcam
 Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
 the version before.
 
-- [ ] **3. Run the automatic tests on the Mac.** All 407 should pass: `python -m pytest`
+- [ ] **3. Run the automatic tests on the Mac.** All 417 should pass: `python -m pytest`
 - [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
       the Mac on the evening of December 27: `git push`
 - [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,

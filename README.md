@@ -47,6 +47,7 @@ python -m pytest
 | Hear a deep description of an object | Ask `talk.py` to "Describe the object" | [docs/descriptions.md](docs/descriptions.md) |
 | Hear facts about an object from Wikipedia | Ask `talk.py` "Tell me more about it" | [docs/lookup.md](docs/lookup.md) |
 | Hear exactly which book, game or product it is | Hold up something with writing and ask `talk.py` "Tell me more about it" | [docs/reading.md](docs/reading.md) |
+| Hear which brand a logo belongs to | Hold up something with a logo and ask `talk.py` "Tell me more about it" | [docs/logos.md](docs/logos.md) |
 | Train the network that writes sentences | `python scripts/train_writer.py` | [docs/descriptions.md](docs/descriptions.md) |
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |

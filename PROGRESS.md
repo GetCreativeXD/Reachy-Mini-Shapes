@@ -768,6 +768,26 @@ Wikipedia has no article about that brewery. Ben also asked for a way that works
 nothing got worse on the earlier pictures. The open catalogs knew two of three well-known brands.
 They know mostly food and household things, and little about electronics.
 
+## 25. Recognizing logos (December 28)
+
+Ben asked if the robot can recognize a logo and tell about the brand or the company.
+
+**Built**
+
+- `src/shape_ai/logo/finder.py`: CLIP looks at the object and at 13 pieces of it, and compares them
+  with 183 brands and with ordinary things. No training, no new download, and no picture goes online.
+- `src/shape_ai/logo/brand_names.txt`: the brands, with their Wikipedia articles. All were looked up once.
+- `src/shape_ai/lookup/answers.py`: if the printed words did not help, "Tell me more about it" uses the
+  logo. "What is this?" mentions the logo too.
+
+**Checked** on 310 photos with a known brand: 155 right, 14 with another brand (at least four of
+those were a second brand in the picture), 141 without an answer. On 159 photos of ordinary things,
+no brand was named.
+
+**Decided by Claude:** it only names a brand when it is 80% sure, or 90% if there are words on the object.
+
+Guide: [docs/logos.md](docs/logos.md)
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -784,7 +804,7 @@ They know mostly food and household things, and little about electronics.
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 407 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 417 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
