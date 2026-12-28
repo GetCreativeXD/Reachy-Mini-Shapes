@@ -6,7 +6,8 @@ Two free lists, without an account and without a daily limit:
 - OpenStreetMap: the free map of the world, with shops, cafes and restaurants.
 
 Many names occur twice in the world. So the whole own name must be printed on the object, and also
-a word that says it is a company: "Acme" alone proves nothing, "Acme" and "Brewing" do.
+a word that says it is a company: "Acme" alone proves nothing, "Acme" and "Brewing" do. Only on a
+coaster, which mostly comes from a brewery, "Acme" alone is enough to look for Acme Brewing.
 """
 
 from collections.abc import Callable, Sequence
@@ -67,17 +68,37 @@ def company_is_printed(name: str, text: str) -> bool:
     )
 
 
-def find_company(lines: Sequence[Line]) -> Company | None:
+def is_whole_name(name: str, text: str) -> bool:
+    """Is the own part of the name exactly what is on the object, with nothing else?
+
+    "Acme Brewing" fits a coaster with "Acme", but "Acme Hill Brewing" does not, and neither does
+    "Acme Brewing" if the coaster says "Acme Summer Party".
+    """
+    own, printed = (
+        {word for word in simple(each).split() if word not in COMPANY | SMALL_WORDS}
+        for each in (name, text)
+    )
+    return sum(map(len, own)) >= SHORTEST and own == printed
+
+
+def find_company(lines: Sequence[Line], for_drinks: bool = False) -> Company | None:
     """The company whose name is on the object. None if we can't tell, or without an answer.
 
     lines: only the few largest ones, because their words are sent.
+    for_drinks: could it be a coaster or a beer glass?
     """
     text = " ".join(line.text for line in lines)
     words = simple(text).split()
     if not set(words) & COMPANY:
-        return None  # nothing says that this is a company, so don't even ask
+        if not for_drinks:
+            return None  # nothing says that this is a company, so don't even ask
+        try:
+            fitting = [each for each in search_breweries(text) if is_whole_name(each.name, text)]
+        except LookupFailed:
+            return None
+        return fitting[0] if len(fitting) == 1 else None  # with two, we can't tell which one
     searches: list[Callable[[str], list[Company]]] = [search_map]
-    if set(words) & (BEER | {"company", "co"}):
+    if for_drinks or set(words) & (BEER | {"company", "co"}):
         searches.insert(0, search_breweries)
     for search in searches:
         try:

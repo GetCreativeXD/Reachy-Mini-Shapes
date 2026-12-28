@@ -78,6 +78,8 @@ knows the product, you still hear the type and the brand, and what is known abou
 
 Many companies share a name. So the own name must be printed completely, and also a word that says
 that it is a company. "Acme ing Company" is good enough for "Acme Brewing Company"; "Acme" is not.
+Coasters mostly come from breweries. So there "Acme" is enough, if nothing else is printed in large
+letters and exactly one brewery has that name.
 
 ## Ideas to learn here
 
@@ -89,6 +91,10 @@ group of such pixels and turn it straight. The second network reads that strip f
 around a circle. We guess 3,000 circles, each through three random text pixels, and keep those that
 many other text pixels lie on (this is called RANSAC). Then we unroll the best ones, like peeling
 the label off a jar, and read them as straight lines. This takes about a second longer.
+
+**Faded print.** Brown letters on brown wood have little contrast. So the program also looks at a
+second version of the picture. It keeps only the red light, in which wood is bright and ink stays
+dark. It blurs the grain a little, and stretches the brightness from black to white.
 
 **CTC.** The second network looks at thin slices, and a wide letter fills several. So it writes
 something like `HH-EE-L-L-OO`. We merge repeats and drop the dashes: `HELLO`. The dash between the

@@ -102,7 +102,7 @@ def read_ring(reader: TextReader, image: np.ndarray, circle: Circle) -> list[Lin
     window = 4 * height  # overlapping pieces, so every word is whole in one of them
     found = []
     for start in range(0, around, window // 2):
-        for line in reader.read(strip[:, start:start + window], sides=(640,)):
+        for line in reader.read(strip[:, start:start + window], thorough=False):
             letters = sum(letter.isalnum() for letter in line.text)
             if line.certainty >= MIN_CERTAINTY and letters >= MIN_LETTERS:
                 # With the space after it, a letter on a ring is a bit wider than it is high.

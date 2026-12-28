@@ -19,7 +19,7 @@ from shape_ai.reading import object_text, round_text
 from shape_ai.reading.model_files import read_characters
 from shape_ai.reading.object_text import ObjectReader, easy_to_say, main_lines, words_sentence
 from shape_ai.reading.round_text import Circle, add_round_text, find_circles, unroll
-from shape_ai.reading.text_reader import Line, cut_straight, lying_down, same_place, spell
+from shape_ai.reading.text_reader import Line, cut_straight, how_good, lying_down, more_contrast, same_place, spell
 from shape_ai.speech.conversation import Conversation
 from shape_ai.speech.speaker import Speaker
 
@@ -91,6 +91,19 @@ def test_a_line_that_was_found_twice_counts_once():
     assert not same_place(short, ((150, 48), (70, 30), 0))
 
 
+def test_a_whole_word_beats_a_certain_piece_of_it():
+    box = ((0, 0), (9, 9), 0)
+    readings = [(0.99, "PLE", box), (0.97, "APPLE", box), (0.8, "APPLESAUCE", box)]
+    assert max(readings, key=how_good)[1] == "APPLE"
+
+
+def test_more_contrast_makes_faded_print_dark_on_wood():
+    wood = np.full((40, 40, 3), (90, 120, 170), np.uint8)  # blue, green, red
+    wood[10:30, 10:30] = (90, 95, 110)  # the ink
+    clear = more_contrast(wood)
+    assert clear[20, 20].max() < 10 and clear[2, 2].min() > 245
+
+
 def test_only_large_and_clear_lines_are_the_name():
     lines = [*COVER, line("blurry", 60, 5, certainty=0.8), line("7", 90, 6)]
     assert [found.text for found in main_lines(lines)] == [
@@ -159,6 +172,7 @@ def test_curved_words_replace_the_pieces_that_were_read_as_straight(
 
 
 def test_a_missing_space_is_no_problem():
+    assert share_found("Acme 360", "ACME360 party") == 1
     assert share_found("Iron Dracula", "SHERLOCK HOLMES IRONDRACULA") == 1
     assert share_found("It", "WRITTEN") == 0  # a short word must stand alone
     assert share_found("Pokémon", "POKEMON") == 1
@@ -362,6 +376,26 @@ def test_the_map_knows_a_cafe(monkeypatch: pytest.MonkeyPatch):
 ])
 def test_a_company_needs_its_own_name_and_a_word_for_company(name: str, printed: str, fits: bool):
     assert company.company_is_printed(name, printed) is fits
+
+
+def test_a_brewery_is_found_while_wikipedia_is_busy(monkeypatch: pytest.MonkeyPatch):
+    def busy(_):
+        raise LookupFailed("busy")
+
+    monkeypatch.setattr(exact, "search_wikipedia", busy)
+    monkeypatch.setattr(company, "ask", lambda *_: [BREWERY])
+    assert find_exact([line("ACME")], {"a coaster": 0.9}).brand == "Acme Brewing Co"
+    with pytest.raises(LookupFailed):
+        find_exact([line("ACME")], {"a mug": 0.9})
+
+
+def test_on_a_coaster_the_own_name_is_enough(monkeypatch: pytest.MonkeyPatch):
+    found = [{"name": "Acme Hill Brewing"}, BREWERY]
+    monkeypatch.setattr(company, "ask", lambda *_: found)
+    assert company.find_company([line("ACME")], for_drinks=True).name == "Acme Brewing Co"
+    assert company.find_company([line("ACME PARTY")], for_drinks=True) is None
+    found.append({**BREWERY, "city": "Shelbyville"})  # two breweries with the same name
+    assert company.find_company([line("ACME")], for_drinks=True) is None
 
 
 def test_without_a_word_for_company_nothing_is_sent(monkeypatch: pytest.MonkeyPatch):

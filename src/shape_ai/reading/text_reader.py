@@ -24,6 +24,8 @@ SURE_TEXT = 0.5  # the average that an area needs
 GROW = 1.6  # the finder marks only the core of a line, so we make each area larger
 READER_HEIGHT = 48  # the reader wants every line to be this high
 MIN_CERTAINTY = 0.75  # lines that were read with less certainty are mostly nonsense
+CERTAIN = 0.95  # above this, a reading is almost always right
+GRAIN = 9  # pixels; the blur against wood grain
 TRY_TURNED = 0.9  # below this, the line may be upside down
 
 
@@ -51,18 +53,27 @@ class TextReader:
         ]
         self.characters = [characters[place] for place in self.places]
 
-    def read(self, image: np.ndarray, sides: Sequence[int] = FINDER_SIDES) -> list[Line]:
-        """All lines of text in an RGB picture, from top to bottom."""
+    def read(self, image: np.ndarray, thorough: bool = True) -> list[Line]:
+        """All lines of text in an RGB picture, from top to bottom.
+
+        thorough: look at several sizes, and also with more contrast. False is faster.
+        """
         picture = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)  # these networks learned with BGR
+        looks = [(picture, side) for side in (FINDER_SIDES if thorough else FINDER_SIDES[:1])]
+        if thorough:
+            faded = more_contrast(picture)
+            looks += [(faded, side) for side in FINDER_SIDES]
         found = []
-        for side in sides:
+        for picture, side in looks:
             for box in self._find(picture, side):
                 text, certainty = self._read_box(picture, box)
                 if certainty >= MIN_CERTAINTY and any(letter.isalnum() for letter in text):
                     found.append((certainty, text, box))
-        # Most lines were found twice. We keep the one that was read with more certainty.
+        # Most lines were found several times. Of the certain ones we keep the longest, because a
+        # part of a word can be read just as certainly. "PLE" is a perfect reading of a piece of
+        # "APPLE". Of the others we keep the one that was read with the most certainty.
         lines, taken = [], []
-        for certainty, text, box in sorted(found, key=lambda each: each[0], reverse=True):
+        for certainty, text, box in sorted(found, key=how_good, reverse=True):
             if not any(same_place(box, other) for other in taken):
                 taken.append(box)
                 (x, y), (_, height), _ = box
@@ -138,6 +149,24 @@ def lying_down(box: tuple) -> tuple:
     while angle < -45:
         angle, width, height = angle + 90, height, width
     return middle, (width, height), angle
+
+
+def how_good(found: tuple) -> tuple[bool, float, float]:
+    certainty, text, _ = found
+    is_certain = certainty >= CERTAIN
+    return is_certain, sum(map(str.isalnum, text)) if is_certain else certainty, certainty
+
+
+def more_contrast(picture: np.ndarray) -> np.ndarray:
+    """A second look for faded print, such as on wood. picture: blue, green, red.
+
+    Dark ink stays dark in red light, but wood and other warm colors become bright. A little blur
+    along the lines hides the grain. Then the darkest 2% become black and the brightest 2% white.
+    """
+    red = cv2.GaussianBlur(picture[:, :, 2], (GRAIN, 1), 0).astype(np.float32)
+    dark, bright = np.percentile(red, (2, 98))
+    red = np.clip((red - dark) / max(bright - dark, 1) * 255, 0, 255).astype(np.uint8)
+    return cv2.merge([red, red, red])
 
 
 def same_place(one: tuple, other: tuple) -> bool:

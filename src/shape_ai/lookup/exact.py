@@ -29,6 +29,7 @@ WITH_TITLE = BOOKS | {
     "a video game case", "a video game disc", "a movie case", "a compact disc", "a vinyl record",
     "a deck of cards", "a playing card", "a board game", "a newspaper",
 }
+FOR_DRINKS = {"a coaster", "a glass of beer"}  # these often advertise a brewery
 # These often carry names, addresses or messages. Their words never go online.
 PRIVATE = {
     "an envelope", "a greeting card", "a business card", "a passport", "a piece of paper",
@@ -73,6 +74,8 @@ def share_found(words: str, text: str) -> float:
     text = simple(text)
     alone, together = set(text.split()), text.replace(" ", "")
     wanted = simple(words).split()
+    if len(wanted) > 1 and "".join(wanted) in alone:  # "ACME360" for "Acme 360"
+        return 1.0
     total = sum(map(len, wanted))
     found = sum(
         len(w) for w in wanted
@@ -143,12 +146,18 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
         if book:
             return tell_book(book)
     titled = may_be_work(kinds)
-    item = find_article(large, everything, titled)
+    item, problem = None, None
+    try:
+        item = find_article(large, everything, titled)
+    except LookupFailed as error:
+        problem = error  # the lists of companies may still know it
     if item is None and not titled:
-        company = find_company(large)  # too small for Wikipedia?
+        company = find_company(large, bool(likely & FOR_DRINKS))  # too small for Wikipedia?
         if company:
             sentence = f"The name on it is {company.name}."
             return Item(sentence, company.about, company.source, company.link, brand=company.name)
+    if problem:
+        raise problem
     return item
 
 
