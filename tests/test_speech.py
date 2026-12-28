@@ -15,6 +15,8 @@ from shape_ai.sources import ImageSource, PreviewSource, preview
 from shape_ai.speech import speaker as speaker_module
 from shape_ai.speech.commands import Command, Intent, parse
 from shape_ai.speech.conversation import Conversation
+from shape_ai.speech.microphone import has_speech, question_ended
+from shape_ai.speech.questions import Questions
 from shape_ai.speech.replies import picture_reply
 from shape_ai.speech.speaker import Speaker, find_voice
 
@@ -180,6 +182,100 @@ def test_a_mac_uses_say(monkeypatch: pytest.MonkeyPatch):
     assert find_voice() == "/usr/bin/say"
 
 
+# --- When does a spoken question end? ----------------------------------------
+# One level is 0.05 seconds, so 20 levels are one second.
+
+ROOM = 0.002
+VOICE = 0.08
+
+
+@pytest.mark.parametrize(
+    ("levels", "ended"),
+    [
+        ([ROOM] * 60, False),  # nothing said yet: wait a bit longer
+        ([ROOM] * 100, True),  # five seconds of nothing: give up
+        ([ROOM] * 10 + [VOICE] * 20 + [ROOM] * 8, False),  # a short pause between words
+        ([ROOM] * 10 + [VOICE] * 20 + [ROOM] * 20, True),  # a full second of quiet
+        ([VOICE] * 3 + [ROOM] * 30, False),  # only the key you pressed to start
+        ([VOICE] * 200, True),  # never quiet: stop after ten seconds
+        ([0.02] * 10 + [0.2] * 20 + [0.02] * 20, True),  # a noisy room
+    ],
+)
+def test_the_end_of_a_question_is_noticed(levels: list[float], ended: bool):
+    assert question_ended(levels) is ended
+
+
+def test_a_steady_noise_is_not_speech():
+    assert not has_speech([0.03] * 60)
+    assert has_speech([0.03] * 30 + [0.2] * 10)
+
+
+# --- Questions by microphone -------------------------------------------------
+
+
+class FakeMicrophone:
+    """Hears the given levels at once."""
+
+    def __init__(self, levels: list[float]) -> None:
+        self.levels = levels
+        self.finished = True
+        self.started = 0
+
+    def start(self) -> None:
+        self.started += 1
+
+    def stop(self) -> np.ndarray:
+        return np.array(self.levels, np.float32)
+
+
+class FakeTranscriber:
+    def text(self, recording: np.ndarray) -> str:
+        return "Find a circle."
+
+
+SPOKEN = [ROOM] * 10 + [VOICE] * 20 + [ROOM] * 20
+
+
+def test_an_empty_line_starts_listening(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(sys, "stdin", io.StringIO("\n"))
+    microphone = FakeMicrophone(SPOKEN)
+    assert Questions(FakeVoice(), microphone, FakeTranscriber()).wait() == "Find a circle."
+    assert microphone.started == 1
+
+
+def test_typing_still_works_with_a_microphone(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(sys, "stdin", io.StringIO("help\n"))
+    microphone = FakeMicrophone(SPOKEN)
+    assert Questions(FakeVoice(), microphone, FakeTranscriber()).wait() == "help\n"
+    assert microphone.started == 0
+
+
+def test_the_window_keeps_moving_while_you_speak():
+    microphone = FakeMicrophone(SPOKEN)
+    microphone.finished = False
+    questions = Questions(FakeVoice(), microphone, FakeTranscriber())
+    questions.space_pressed()
+    questions.space_pressed()  # pressing twice does not start twice
+    assert not questions.ready()
+    microphone.finished = True
+    assert questions.ready()
+    assert questions.take() == "Find a circle."
+    assert microphone.started == 1
+
+
+@pytest.mark.parametrize(
+    ("levels", "message"), [([ROOM] * 100, "heard nothing"), ([0.0] * 100, "Privacy")]
+)
+def test_silence_is_explained_and_never_becomes_a_question(levels, message: str):
+    told: list[str] = []
+    questions = Questions(FakeVoice(), FakeMicrophone(levels), FakeTranscriber())
+    questions.tell = told.append
+    questions.space_pressed()
+    questions._finish_listening()
+    assert questions._question is None
+    assert message in told[-1]
+
+
 # --- The command -------------------------------------------------------------
 
 
@@ -228,7 +324,7 @@ def test_talk_with_the_camera(
     capsys: pytest.CaptureFixture[str],
 ):
     # Frame 1: nothing. Frame 2: a typed question. Frame 3: the space bar. Then q.
-    ready = iter([False, True, True, False, False])
+    ready = iter([False, True, False])
     keys = iter([255, 255, ord(" "), ord("q")])
     shown: list[str] = []
     monkeypatch.setattr("select.select", lambda *_: ([1] if next(ready) else [], [], []))

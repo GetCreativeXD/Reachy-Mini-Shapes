@@ -16,6 +16,11 @@ numpy==2.5.5
 opencv-python==5.1.0.95
 pillow==13.0.0
 
+# Speech: the microphone, and Whisper, which turns a spoken question into text
+sounddevice==0.5.6
+openai-whisper==20250625
+certifi==2026.11.20       # which websites to trust, for downloading the Whisper model
+
 # Plots and progress bars
 matplotlib==3.11.2
 tqdm==4.70.2

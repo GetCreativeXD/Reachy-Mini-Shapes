@@ -21,8 +21,9 @@ class PreviewSource(ImageSource):
     read() waits for the space key, saves the picture and returns it. It returns None, "no
     more pictures", when you press q or close the window.
 
-    question_ready is for a conversation: read() then also returns as soon as it gives True,
-    for example because someone typed a question.
+    Two settings are for a conversation (shape_ai.speech). read() also returns as soon as
+    question_ready() gives True. And with on_space, the space key calls that function, for
+    example to start listening, and does not take the picture yet.
 
     Saving matters: when an answer is strange, only the picture itself can tell you why.
     """
@@ -34,20 +35,26 @@ class PreviewSource(ImageSource):
         camera: ImageSource,
         folder: Path,
         question_ready: Callable[[], bool] = lambda: False,
+        on_space: Callable[[], None] | None = None,
     ) -> None:
         self.camera = camera
         self.folder = folder  # the pictures can show your home: keep it out of git
         self.question_ready = question_ready
+        self.on_space = on_space
+        self.help_line = "Space: judge this picture    Q: stop"
         self.answer = "Hold a shape inside the box"
 
     def read(self) -> np.ndarray | None:
         for image in self.camera:
-            help_line = "Space: judge this picture    Q: stop"
-            cv2.imshow(self.WINDOW, draw_view(image, (self.answer, help_line)))
+            cv2.imshow(self.WINDOW, draw_view(image, (self.answer, self.help_line)))
             key = cv2.waitKey(30) & 0xFF
             if key in (ord("q"), ESCAPE) or window_closed(self.WINDOW):
                 return None
-            if key == ord(" ") or self.question_ready():
+            space = key == ord(" ")
+            if space and self.on_space:
+                self.on_space()
+                space = False
+            if space or self.question_ready():
                 self.name = str(self._save(image))
                 return image
         return None
