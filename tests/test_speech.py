@@ -66,7 +66,9 @@ class FakeVoice(Speaker):
     ("question", "command"),
     [
         ("What shape do you see?", Command(Intent.WHAT_SHAPE)),
-        ("what's this", Command(Intent.WHAT_SHAPE)),
+        ("What shape is this?", Command(Intent.WHAT_SHAPE)),
+        ("what's this", Command(Intent.DESCRIBE)),
+        ("What am I holding?", Command(Intent.DESCRIBE)),
         ("Is it a square or a rectangle?", Command(Intent.WHAT_SHAPE)),
         ("Describe the object.", Command(Intent.DESCRIBE)),
         ("Find a triangle.", Command(Intent.FIND, "triangle")),
@@ -365,3 +367,29 @@ def test_only_describe_uses_the_long_description():
     conversation.ask("Describe the object", PICTURE)
     conversation.ask("What shape do you see?", PICTURE)
     assert voice.said == ["A long description of a triangle.", "I see a triangle."]
+
+
+def test_a_spoken_question_uses_the_picture_from_its_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """Ben put the cup down before the pause that ends a question was over."""
+
+    class NumberedCamera(ImageSource):
+        name = "numbered camera"
+        number = 0
+
+        def read(self) -> np.ndarray:
+            self.number += 1
+            return np.full((12, 16, 3), self.number, np.uint8)
+
+    monkeypatch.setattr(preview.cv2, "imshow", lambda *_: None)
+    monkeypatch.setattr(preview.cv2, "waitKey", lambda _: 255)
+    monkeypatch.setattr(preview, "window_closed", lambda window: False)
+    # Frame 1: quiet. 2 and 3: somebody speaks. 4: the question is understood. 5: typed.
+    speaking = iter([False, True, True, False, False])
+    ready = iter([False, False, False, True, True])
+    source = PreviewSource(
+        NumberedCamera(), tmp_path, lambda: next(ready), is_speaking=lambda: next(speaking)
+    )
+    assert source.read()[0, 0, 0] == 2
+    assert source.read()[0, 0, 0] == 5  # the kept picture is not used again

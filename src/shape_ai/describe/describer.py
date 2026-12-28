@@ -74,7 +74,7 @@ class Describer:
         seed = zlib.crc32(shrink_view(image).tobytes())
         words = Random(seed)
         is_drawing = thing is not None and thing.is_drawing
-        is_photo = thing is None or not (thing.is_drawing or thing.is_flat_picture)
+        is_photo = shows_an_object(thing)
         sentences = [wording.shape_sentence(result, is_drawing, words)]
         guesses = self.names.guess(seen[:2]) if is_photo else []
         sentences.append(wording.name_sentence(guesses, words))
@@ -92,6 +92,19 @@ class Describer:
                     break
         sentences.append(wording.certainty_sentence(result, words))
         return " ".join(sentence for sentence in sentences if sentence)
+
+    def guess_names(self, image: np.ndarray, result: ShapeResult) -> list[Guess]:
+        """What the object could be, the most likely first. Empty for a drawing or a flat shape."""
+        thing = locate(image, result.shape, self.outlines)
+        if not shows_an_object(thing):
+            return []
+        views = look_at(image, thing)[:2]
+        return self.names.guess(self.clip.look(torch.stack([prepare(view) for view in views])))
+
+
+def shows_an_object(thing: Thing | None) -> bool:
+    """False for a pen drawing and for a flat, computer-made shape. If in doubt, True."""
+    return thing is None or not (thing.is_drawing or thing.is_flat_picture)
 
 
 def look_at(image: np.ndarray, thing: Thing | None) -> Sequence[np.ndarray]:

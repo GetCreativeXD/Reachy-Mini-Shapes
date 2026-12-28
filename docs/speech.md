@@ -17,7 +17,7 @@ python scripts/talk.py --webcam --listen                              # and your
 Turn your sound on. Add `--mute` to only print the answers.
 
 With `--webcam`, first click the terminal, then hold up a shape, type your question and press
-enter. The picture of that moment is judged. In the camera window, space asks "What shape do you
+enter. The picture of that moment is judged, so keep holding the object until the answer comes. In the camera window, space asks "What shape do you
 see?" and `q` stops. Each question saves its picture in `data/webcam/`, which git ignores.
 
 ## Ask with your voice
@@ -28,7 +28,8 @@ without the internet.
 
 1. Press space in the camera window, or press enter in the terminal without typing.
 2. When it says "Listening...", ask your question.
-3. Stop speaking. After one second of quiet it answers. The camera picture of that moment counts.
+3. Stop speaking. After one second of quiet it answers. The camera picture of
+   the moment you *started* to speak counts, so you may already lower the object while it thinks.
 
 The terminal shows `You said: ...`, so you can see whether a strange answer came from the ears or
 from the eyes. Typing still works. The sound is not saved or sent anywhere.
@@ -41,7 +42,8 @@ question: System Settings > Privacy & Security > Microphone, then restart the te
 | Question | Example of an answer |
 | --- | --- |
 | What shape do you see? | "I see a triangle." |
-| Describe the object | Colors, size, place, what it might be, and a sentence by our own network. See [descriptions.md](descriptions.md) |
+| Describe the object, or: What is this? | Colors, size, place, what it might be, and a sentence by our own network. See [descriptions.md](descriptions.md) |
+| Tell me more about it | "It looks like a mug. Wikipedia says: ..." Uses the internet. See [lookup.md](lookup.md) |
 | Find a triangle | "Yes, I see a triangle." or "No, I see a circle, not a triangle." |
 | Search for similar examples | "I see a triangle. The most similar pictures I know show 4 triangles and 1 square." |
 | Help | The list of questions |
@@ -56,7 +58,7 @@ one picture it sees now. It does not wait for a triangle or look around the room
 Microphone --> Transcriber (Whisper) --+
                                        v
 question --> parse() --> Command --> ShapeApp (the CNN) --> fixed reply --> Speaker
- typed        rules      one of 7       same as step 07      a sentence     your computer's
+ typed        rules      one of 8       same as step 07      a sentence     your computer's
                          intents                                            voice
 ```
 
@@ -64,7 +66,7 @@ The model still decides which shape it is. Speech only chooses how to say it.
 
 ## Ideas to learn here
 
-**Intent.** People ask the same thing in many ways. The app turns a sentence into one of seven
+**Intent.** People ask the same thing in many ways. The app turns a sentence into one of eight
 intents, such as `FIND`, and only then acts. Voice assistants work in the same way.
 
 **Speech-to-text.** Whisper is a PyTorch network made by OpenAI. It gets a picture of the sound

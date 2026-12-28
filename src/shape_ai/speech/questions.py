@@ -53,6 +53,10 @@ class Questions:
             self._typed(read_line())
         return self._question is not None
 
+    def is_speaking(self) -> bool:
+        """Has somebody begun to ask a question aloud?"""
+        return self.listening and has_speech(self.microphone.levels)
+
     def take(self) -> str:
         """The question from ready(). After this, the next one can come."""
         question, self._question = self._question, None
