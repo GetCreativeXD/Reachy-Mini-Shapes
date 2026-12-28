@@ -401,6 +401,16 @@ simple drawn fingers.
 | Photos of real objects (175) | 125 | 135 | 26 | 24 |
 | Drawn busy rooms (475) | 424 | 423 | 31 | 35 |
 
+**A fresh test.** Afterwards Ben held up 13 objects, 2026-12-27 at 5:10 PM. Nobody had used
+these pictures to change anything, so this is the fairest score so far:
+
+| | Right | Wrong | Not sure |
+| --- | --- | --- | --- |
+| Circles | 2 of 2 | 0 | 0 |
+| Rectangles | 2 of 3 | 0 | 1 |
+| Squares | 5 of 8 | 1 (called rectangle) | 2 |
+| **All** | **9 of 13** | **1** | **3** |
+
 Guide: [docs/outline_finder.md](docs/outline_finder.md)
 
 ## Where we stopped

@@ -107,6 +107,16 @@ an unknown shape. The rest got "I'm not sure". "First version" had the drawn han
 while fixing it. New objects are the real test. The limits of 80% and 97% were compared on
 validation pictures.
 
+**A fresh test.** Afterwards Ben held up 13 objects, 2026-12-27 at 5:10 PM. Nobody had used
+these pictures to change anything, so this is the fairest score so far:
+
+| | Right | Wrong | Not sure |
+| --- | --- | --- | --- |
+| Circles | 2 of 2 | 0 | 0 |
+| Rectangles | 2 of 3 | 0 | 1 |
+| Squares | 5 of 8 | 1 (called rectangle) | 2 |
+| **All** | **9 of 13** | **1** | **3** |
+
 The finder was trained for 18 rounds, and then 10 more after we added the lamps and windows
 (`--start-from`). The judge was trained last. One run of `train_outline_finder.py` from zero
 follows the same recipe, but we have not repeated it, so it can give slightly different numbers.
