@@ -19,8 +19,8 @@ FACTS = {
 }
 
 HELP = (
-    "I can answer four questions. What shape do you see? Describe the object. "
-    "Find a triangle. Search for similar examples."
+    "I can answer five questions. What shape do you see? Describe the object. "
+    "Tell me more about it. Find a triangle. Search for similar examples."
 )
 NOT_UNDERSTOOD = "I did not understand that. Type help to hear what you can ask."
 GOODBYE = "Goodbye."

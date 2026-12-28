@@ -5,8 +5,11 @@
     python scripts/talk.py --webcam --listen
     python scripts/talk.py photo.png --mute
 
-You can ask: "What shape do you see?", "Describe the object", "Find a triangle" and "Search
-for similar examples". Type "quit" to stop.
+You can ask: "What shape do you see?", "Describe the object", "Tell me more about it", "Find a
+triangle" and "Search for similar examples". Type "quit" to stop.
+
+"Tell me more about it" is the only question that uses the internet. It sends the name of the
+object to Wikipedia, never a picture. --offline switches it off. See docs/lookup.md.
 
 "Describe the object" gives a long answer: colors, size, place, what the object might be, and a
 sentence written by our own network. The first time, it downloads CLIP (354 MB) to models/clip.
@@ -15,7 +18,7 @@ sentence written by our own network. The first time, it downloads CLIP (354 MB) 
 --listen switches the microphone on. Press enter without typing, say your question, and stop
 speaking. The first time, it downloads the speech model Whisper (145 MB) to models/whisper.
 
---webcam opens the camera window. The picture at the end of your question is judged. In the
+--webcam opens the camera window. The picture of the moment you start to ask is judged. In the
 window, q stops, and space starts listening. Without --listen, space asks "What shape do you
 see?". Every picture is saved in data/webcam, which git ignores. See docs/speech.md.
 """
@@ -30,6 +33,7 @@ sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 
 from shape_ai.app.build import AppConfig, build_app  # noqa: E402
 from shape_ai.describe.describer import Describer  # noqa: E402
+from shape_ai.lookup.wikipedia import Wikipedia  # noqa: E402
 from shape_ai.sources import FileSource, PreviewSource, SourceError, WebcamSource  # noqa: E402
 from shape_ai.speech.conversation import Answer, Conversation  # noqa: E402
 from shape_ai.speech.microphone import Microphone, SpeechError  # noqa: E402
@@ -49,6 +53,8 @@ def show(answer: Answer) -> None:
     print(f"Robot: {answer.text}")
     for match in answer.examples:
         print(f"    {match.similarity:.3f}  {match.example.path}")
+    if answer.link:
+        print(f"    Read more: {answer.link}")
 
 
 def load_describer(folder: Path) -> Describer | None:
@@ -82,7 +88,7 @@ def talk_with_camera(folder: Path, questions: Questions, conversation: Conversat
     if sys.platform == "win32":
         raise SourceError("On Windows, use a picture file: --webcam needs a Mac or Linux.")
     with PreviewSource(
-        WebcamSource(), folder, questions.ready, questions.space_pressed
+        WebcamSource(), folder, questions.ready, questions.space_pressed, questions.is_speaking
     ) as source:
         if questions.microphone:
             source.help_line = "Space: ask aloud    Q: stop"
@@ -116,6 +122,7 @@ def main() -> int:
         help="tiny.en is faster, small.en slower (default: %(default)s)",
     )
     parser.add_argument("--short", action="store_true", help="give only short descriptions")
+    parser.add_argument("--offline", action="store_true", help="never look things up online")
     parser.add_argument("--mute", action="store_true", help="only print the answers")
     parser.add_argument(
         "--save-to", type=Path, default=PROJECT / "data" / "webcam",
@@ -140,7 +147,7 @@ def main() -> int:
             questions = Questions(speaker, Microphone(), transcriber)
         app = build_app(AppConfig(args.checkpoint, args.store))
         describer = None if args.short else load_describer(PROJECT / "models")
-        conversation = Conversation(app, speaker, describer)
+        conversation = Conversation(app, speaker, describer, None if args.offline else Wikipedia())
         print('Ask a question, such as "What shape do you see?". Type help or quit.')
         if args.listen:
             print("To ask aloud, press enter without typing, and speak.")

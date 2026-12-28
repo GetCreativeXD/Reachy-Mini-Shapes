@@ -19,6 +19,7 @@ class Intent(Enum):
     DESCRIBE = auto()
     FIND = auto()  # "Find a triangle", about the picture in front of the camera now
     SIMILAR = auto()
+    TELL_MORE = auto()  # the only question that uses the internet
     HELP = auto()
     QUIT = auto()
     NOT_UNDERSTOOD = auto()
@@ -33,6 +34,7 @@ class Command:
 
 QUIT_WORDS = {"quit", "exit", "stop", "bye", "goodbye", "q"}
 SIMILAR_WORDS = {"similar", "example", "examples"}
+MORE_WORDS = {"online", "internet", "wikipedia"}
 LOOK_WORDS = {"find", "search", "look"}
 
 
@@ -54,12 +56,20 @@ def parse(question: str) -> Command:
         return Command(Intent.HELP)
     if SIMILAR_WORDS & set(words):
         return Command(Intent.SIMILAR)
+    # Before DESCRIBE, because "Tell me more" also contains "tell me".
+    asks_more = r"\b(tell me more|more about|look (it|this|that) up)\b"
+    if MORE_WORDS & set(words) or re.search(asks_more, text):
+        return Command(Intent.TELL_MORE)
     if {"describe", "description", "details", "detail"} & set(words) or "tell me" in text:
         return Command(Intent.DESCRIBE)
     if len(shapes) == 1:  # "Find a triangle", but also "Is this a triangle?"
         return Command(Intent.FIND, shapes.pop())
+    # "What is this?" is about the thing. "What shape is this?" is only about its shape.
+    asks_thing = r"\b(object|thing|you see|holding|what (is|s) (this|that|it))\b"
+    if not shapes and "shape" not in words and re.search(asks_thing, text):
+        return Command(Intent.DESCRIBE)
     # Two shapes, "Is it a square or a rectangle?", is a question about what it is.
-    if shapes or re.search(r"\b(shape|you see|holding|(what|which) (is|s) (this|that|it))\b", text):
+    if shapes or "shape" in words or "which is" in text:
         return Command(Intent.WHAT_SHAPE)
     if LOOK_WORDS & set(words):  # "Find a star": understood, but not one of our shapes
         return Command(Intent.FIND, None)

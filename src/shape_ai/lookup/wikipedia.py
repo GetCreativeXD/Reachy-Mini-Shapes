@@ -1,0 +1,149 @@
+"""Find the article about a thing on Wikipedia, and keep only its first sentences.
+
+A website for people sends pages. An API is the same information for programs: we ask with a
+web address, and get back JSON, which Python turns into dictionaries and lists. Wikipedia's API
+is free and needs no account or key.
+
+Only the name of the object goes out, such as "Mug". As with every website you visit, Wikipedia
+also sees the internet address of your home connection.
+"""
+
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import re
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+import certifi
+
+API = "https://en.wikipedia.org/w/api.php"
+# Says what kind of program is asking. Wikipedia likes to see an email address here too, and then
+# allows more questions per second. We need very few, so we leave out who you are.
+USER_AGENT = "object-facts-lookup/1.0 (small learning program)"
+TIMEOUT = 5  # seconds; the camera window stands still while we wait
+
+TITLES_FILE = Path(__file__).with_name("article_titles.txt")
+SENTENCES = 2  # enough to learn something, short enough to listen to
+LONGEST = 350  # characters
+
+OFFLINE = "I could not reach Wikipedia. Is the internet on?"
+BUSY = "Wikipedia did not want to answer right now. Try again in a minute."
+
+
+class LookupFailed(RuntimeError):
+    """Wikipedia did not answer. That is something else than "there is no such article".
+
+    The message is a sentence that the robot can say.
+    """
+
+
+@dataclass(frozen=True)
+class Article:
+    title: str
+    summary: str
+    link: str
+
+
+def read_titles(file: Path = TITLES_FILE) -> dict[str, str]:
+    lines = (line.strip() for line in file.read_text(encoding="utf-8").splitlines())
+    pairs = (line.split(" = ") for line in lines if line and not line.startswith("#"))
+    return {name: title for name, title in pairs}
+
+
+def without_article(name: str) -> str:
+    """"a mug" becomes "mug". ("A" and "an" are called articles too, in grammar.)"""
+    return re.sub(r"^(a|an|the) ", "", name)
+
+
+def possible_titles(name: str, known: dict[str, str]) -> list[str]:
+    """Titles to try, the best first.
+
+    There is no article "Flamingo cup", but there is one called "Cup". In English the last word
+    usually says what a thing is, and the words before it say which kind.
+    """
+    if name in known:
+        return [known[name]]
+    thing = without_article(name)
+    # "slice of pizza", "pair of scissors": here the part after "of" is the thing.
+    titles = [thing, thing.split(" of ")[-1], thing.split()[-1]]
+    # dict.fromkeys removes doubles and keeps the order. Titles start with a capital letter.
+    return list(dict.fromkeys(title[0].upper() + title[1:] for title in titles))
+
+
+def first_sentences(text: str) -> str:
+    """The start of an article, made easy to listen to."""
+    # Text in brackets is mostly pronunciation and old names. The loop also removes brackets
+    # inside brackets, from the inside out.
+    before = None
+    while before != text:
+        before, text = text, re.sub(r"\s*\([^()]*\)", "", text)
+    text = re.sub(r"\s+([,.;])", r"\1", " ".join(text.split()))
+    # A sentence ends with . ! or ? before a space and a capital letter.
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+    short = sentences[0]
+    for sentence in sentences[1:SENTENCES]:
+        if len(short) + len(sentence) < LONGEST:
+            short += " " + sentence
+    if len(short) > LONGEST:  # one very long sentence: stop after a whole word
+        short = short[:LONGEST].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    return short
+
+
+class Wikipedia:
+    def __init__(self) -> None:
+        self.titles = read_titles()
+        self._known: dict[str, Article | None] = {}  # so the same thing is asked only once
+
+    def find(self, name: str) -> Article | None:
+        """The article about "a mug", or None if there is none. LookupFailed when offline."""
+        if name not in self._known:
+            titles = possible_titles(name, self.titles)
+            self._known[name] = choose(titles, ask_wikipedia(titles))
+        return self._known[name]
+
+
+def ask_wikipedia(titles: list[str]) -> dict:
+    """Ask for the introductions of all these articles in one go."""
+    # Python from python.org on a Mac may not know which websites to trust. The certifi package
+    # has that list. Without it, the safe connection would be refused.
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+    question = {
+        "action": "query", "format": "json", "formatversion": 2,
+        "titles": "|".join(titles),
+        "redirects": 1,  # "Cell phone" leads to the article "Mobile phone"
+        "prop": "extracts|pageprops|info", "inprop": "url",
+        "exintro": 1, "explaintext": 1,  # only the introduction, without layout
+        "ppprop": "disambiguation",  # marks pages that only list meanings of a word
+    }
+    request = Request(f"{API}?{urlencode(question)}", headers={"User-Agent": USER_AGENT})
+    try:
+        with urlopen(request, timeout=TIMEOUT) as response:
+            reply = json.load(response)
+    except HTTPError as error:  # Wikipedia did answer, but with an error, such as "too busy"
+        raise LookupFailed(BUSY) from error
+    except OSError as error:  # no internet, or no answer in time
+        raise LookupFailed(OFFLINE) from error
+    except ValueError as error:  # not JSON
+        raise LookupFailed(BUSY) from error
+    if not isinstance(reply, dict) or "query" not in reply:
+        raise LookupFailed(BUSY)
+    return reply["query"]
+
+
+def choose(titles: list[str], reply: dict) -> Article | None:
+    """The first of our titles that has a real article."""
+    leads_to = {
+        step["from"]: step["to"]
+        for kind in ("normalized", "redirects") for step in reply.get(kind, [])
+    }
+    pages = {page["title"]: page for page in reply.get("pages", [])}
+    for title in titles:
+        for _ in range(3):  # a small step can lead to another one, but never in circles
+            title = leads_to.get(title, title)
+        page = pages.get(title, {})
+        if page.get("extract") and "disambiguation" not in page.get("pageprops", {}):
+            return Article(title, first_sentences(page["extract"]), page.get("fullurl", ""))
+    return None

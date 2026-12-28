@@ -1,0 +1,39 @@
+# Which Wikipedia article fits a name from object_names.txt, when the name itself does not.
+# "Speaker" can be a person or a box that makes sound, so we say which one we mean.
+# One per line: our name = title of the article. Names that are not here are tried as they are.
+
+a rubik s cube = Rubik's Cube
+a video game case = Video game packaging
+a video game disc = Optical disc
+a movie case = Keep case
+a vinyl record = Phonograph record
+a deck of cards = Standard 52-card deck
+a flyer = Flyer (pamphlet)
+a folder = File folder
+a photo = Photograph
+a plate = Plate (dishware)
+a tin can = Steel and tin cans
+a coaster = Drink coaster
+a cracker = Cracker (food)
+an orange = Orange (fruit)
+a jewelry box = Casket (decorative box)
+a tissue box = Facial tissue
+a tablet = Tablet computer
+a keyboard = Computer keyboard
+an electronic reader = E-reader
+a hard drive = Hard disk drive
+a battery = Electric battery
+a charger = Battery charger
+a speaker = Loudspeaker
+a wooden block = Toy block
+a wooden board = Lumber
+a sponge = Sponge (tool)
+a piece of cloth = Textile
+a roll of tape = Adhesive tape
+a hair brush = Hairbrush
+a coat hanger = Clothes hanger
+a key = Key (lock)
+a paint palette = Palette (painting)
+a metal grid = Grating
+a tie = Necktie
+a sign with writing = Signage
