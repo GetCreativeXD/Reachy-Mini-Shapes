@@ -6,8 +6,9 @@ from typing import Protocol
 from shape_ai.reading.object_text import quote
 from shape_ai.reading.text_reader import Line
 
-from .exact import find_exact, is_private
-from .wikipedia import Article, LookupFailed
+from .exact import Item, find_exact, is_private
+from .product import NOT_IN_SHOPS, find_product, find_type, product_sentences
+from .wikipedia import Article, LookupFailed, first_sentences
 
 SURE_ENOUGH = 0.55  # the same limit as "It looks like ..." in describe/wording.py
 
@@ -45,7 +46,7 @@ def tell_exactly(
     kinds = {guess.name: guess.probability for guess in guesses}
     if is_private(kinds):
         text, link = tell_more(guesses, facts)
-        return f"{PRIVATE_WORDS} {text}", link
+        return PRIVATE_WORDS if text == UNSURE else f"{PRIVATE_WORDS} {text}", link
     try:
         item = find_exact(lines, kinds)
     except LookupFailed as problem:
@@ -54,8 +55,25 @@ def tell_exactly(
         text, link = tell_more(guesses, facts)
         general = "" if text == UNSURE else f" {text}"
         return f'On it I read: "{words}", but I could not find out which one it is.{general}', link
+    if item.brand:
+        return tell_product(item, lines, kinds), item.link
     facts_text = f" {item.source} says: {item.summary}" if item.summary else ""
     return f"{item.sentence}{facts_text}", item.link
+
+
+def tell_product(item: Item, lines: Sequence[Line], kinds: dict[str, float]) -> str:
+    """About a thing of which we know the brand: first the product, then who makes it."""
+    kind = find_type(lines, kinds)
+    parts = [f"This looks like {kind} from {item.brand}." if kind else item.sentence]
+    if kind and kind not in NOT_IN_SHOPS:
+        try:
+            product = find_product(item.brand, kind, lines)
+            if product:
+                parts.append(product_sentences(product))
+        except LookupFailed:
+            pass  # brand and type are still worth saying
+    parts.append(f"About the brand, {item.source} says: {first_sentences(item.summary)}")
+    return " ".join(parts)
 
 
 def tell_more(guesses: Sequence[NamedGuess], facts: FactSource) -> tuple[str, str]:

@@ -9,8 +9,8 @@ You can ask: "What shape do you see?", "Describe the object", "Tell me more abou
 triangle". Type "quit" to stop.
 
 "Tell me more about it" is the only question that uses the internet. It sends the name of the
-object, or the largest words on it, to Wikipedia and Open Library, never a picture. --offline
-switches it off. See docs/lookup.md.
+object, or the largest words on it, to Wikipedia, Open Library and the product catalog UPCitemdb,
+never a picture. --offline switches it off. See docs/lookup.md.
 
 If there is writing on the object, both "Describe the object" and "Tell me more about it" read it.
 The first time, this downloads two reading networks (27 MB) to models/reader. See docs/reading.md.

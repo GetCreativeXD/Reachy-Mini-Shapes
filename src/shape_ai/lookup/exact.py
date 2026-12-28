@@ -11,13 +11,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from difflib import get_close_matches
 import re
-import unicodedata
 
 from shape_ai.reading.object_text import main_lines
 from shape_ai.reading.text_reader import Line
 
 from .open_library import Book, about, search_books
 from .wikipedia import LookupFailed, first_sentences, search_wikipedia
+from .words import simple
 
 SENTENCES = 3  # about one exact thing we say a little more
 LONGEST = 500  # characters
@@ -41,7 +41,7 @@ WORK = re.compile(
     r"album|soundtrack|documentary)\b"
 )
 MAKER = re.compile(
-    r"\b(brand|company|companies|corporation|manufacturer|product|products|retailer|brewery|"
+    r"\b(brand|company|companies|corporation|manufacturer|maker|brewer|product|products|retailer|brewery|"
     r"beer|drink|beverage|food|snack|candy|sauce|toy|game|store|stores|supermarket|publisher|"
     r"device|devices|media player|media players|e-reader|e-readers|console|software|"
     r"streaming|service|medication|shampoo|detergent|cosmetics)\b"
@@ -60,12 +60,7 @@ class Item:
     summary: str
     source: str  # who says so
     link: str
-
-
-def simple(text: str) -> str:
-    """Small letters without accents or punctuation, to compare "Pokémon" with "POKEMON"."""
-    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    return " ".join(re.findall(r"[a-z0-9]+", plain.replace("'", "")))
+    brand: str = ""  # only if it is a brand, which makes many things
 
 
 def share_found(words: str, text: str) -> float:
@@ -78,7 +73,12 @@ def share_found(words: str, text: str) -> float:
     alone, together = set(text.split()), text.replace(" ", "")
     wanted = simple(words).split()
     total = sum(map(len, wanted))
-    found = sum(len(w) for w in wanted if w in alone or (len(w) > 3 and w in together))
+    found = sum(
+        len(w) for w in wanted
+        if w in alone or (len(w) > 3 and w in together)
+        # One wrong letter in a long word is a reading mistake: "rrewing" for "brewing".
+        or (len(w) > 5 and get_close_matches(w, alone, cutoff=0.85))
+    )
     return found / total if total else 0.0
 
 
@@ -259,11 +259,11 @@ def shares_another_word(page: dict, start: str, everything: str) -> bool:
 
 def tell_article(page: dict, titled: bool) -> Item:
     name = title_of(page)
+    summary, link = shorten(page["extract"]), page.get("fullurl", "")
     if titled and is_work(page):
-        sentence = f'This is "{name}".'
-    else:  # a brand is on many different things, so it only says who made this one
-        sentence = f"The name on it is {name}."
-    return Item(sentence, shorten(page["extract"]), "Wikipedia", page.get("fullurl", ""))
+        return Item(f'This is "{name}".', summary, "Wikipedia", link)
+    # A brand is on many different things. product.py finds out which one this is.
+    return Item(f"The name on it is {name}.", summary, "Wikipedia", link, brand=name)
 
 
 def shorten(text: str) -> str:

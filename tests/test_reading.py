@@ -1,5 +1,6 @@
 """Checks for reading words and finding the exact thing. No downloads, and nothing goes online."""
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import cv2
@@ -9,14 +10,15 @@ import pytest
 from shape_ai.app.result import ShapeResult
 from shape_ai.describe.describer import Description
 from shape_ai.describe.names import Guess, read_names
-from shape_ai.lookup import exact
+from shape_ai.lookup import exact, product
 from shape_ai.lookup.answers import PRIVATE_WORDS, tell_exactly
 from shape_ai.lookup.exact import PRIVATE, WITH_TITLE, find_exact, is_printed, looks_private, share_found
 from shape_ai.lookup.open_library import Book
 from shape_ai.lookup.wikipedia import OFFLINE, Article, LookupFailed
-from shape_ai.reading import object_text
+from shape_ai.reading import object_text, round_text
 from shape_ai.reading.model_files import read_characters
 from shape_ai.reading.object_text import ObjectReader, easy_to_say, main_lines, words_sentence
+from shape_ai.reading.round_text import Circle, add_round_text, find_circles, unroll
 from shape_ai.reading.text_reader import Line, cut_straight, lying_down, same_place, spell
 from shape_ai.speech.conversation import Conversation
 from shape_ai.speech.speaker import Speaker
@@ -104,9 +106,52 @@ def test_words_behind_the_object_do_not_count(monkeypatch: pytest.MonkeyPatch):
     thing = SimpleNamespace(mask=mask, box=(120, 120, 360, 360))
     monkeypatch.setattr(object_text, "locate", lambda *_: thing)
     seen = [Line("on it", 1, 250, 250, 20), Line("shirt", 1, 262, -60, 20)]
+    monkeypatch.setattr(object_text, "add_round_text", lambda reader, image, lines: lines)
     reader = ObjectReader(SimpleNamespace(read=lambda image: seen), None)
     found = reader.read(np.zeros((960, 1280, 3), np.uint8), "square")
     assert [each.text for each in found] == ["on it"]
+    seen[:] = [Line("tiny sticker", 1, 250, 250, 12)]  # the object is 480 pixels high here
+    assert reader.read(np.zeros((960, 1280, 3), np.uint8), "square") == []
+
+
+# --- Words around a circle ---------------------------------------------------
+
+
+def ring_points(x: float, y: float, radius: float) -> np.ndarray:
+    angles = np.linspace(0, 2 * np.pi, 400)
+    return np.column_stack([x + radius * np.cos(angles), y + radius * np.sin(angles)])
+
+
+def test_the_circle_of_text_is_found_between_other_text():
+    other = np.random.default_rng(1).uniform((0, 350), (400, 400), (300, 2))
+    best = find_circles(np.vstack([ring_points(250, 150, 80), other]), 400)[0]
+    assert (best.x, best.y, best.radius) == pytest.approx((250, 150, 80), abs=8)
+    assert find_circles(other[:10], 400) == []
+
+
+def test_unrolling_makes_a_ring_straight():
+    picture = np.zeros((300, 300, 3), np.uint8)
+    cv2.circle(picture, (150, 150), 80, (255, 255, 255), 3)
+    strip = unroll(picture, Circle(150, 150, 80, 9))
+    rows = strip[..., 0].argmax(axis=0)
+    assert np.ptp(rows) <= 3  # the circle is now a flat line
+
+
+def test_curved_words_replace_the_pieces_that_were_read_as_straight(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    pixels = ring_points(100, 100, 60)
+    curved = [Line("ACME", 0.99, 40, 20, 10), Line("BREWING", 0.99, 200, 20, 10)]
+    monkeypatch.setattr(round_text, "read_ring", lambda *_: curved)
+    reader = SimpleNamespace(text_pixels=lambda image: pixels)
+    curved = [replace(each, on_circle=True) for each in curved]
+    flat = [Line("REWIN", 0.99, 100, 160, 30), Line("IPA", 0.99, 20, 190, 90)]
+    lines = add_round_text(reader, np.zeros((200, 200, 3), np.uint8), flat)
+    assert {each.text for each in lines} == {"ACME", "BREWING", "IPA"}
+    # The name on the ring counts, though its letters are much smaller.
+    assert "ACME" in [each.text for each in main_lines(lines)]
+    del curved[1]  # one word alone is no proof of a circle
+    assert add_round_text(reader, np.zeros((200, 200, 3), np.uint8), flat) == flat
 
 
 # --- Which one is it? --------------------------------------------------------
@@ -195,6 +240,66 @@ def test_private_words_are_never_sent(web: SimpleNamespace):
 def test_the_kinds_are_names_that_the_robot_knows():
     assert PRIVATE | WITH_TITLE <= set(read_names())
     assert not PRIVATE & WITH_TITLE
+
+
+# --- Which product? -----------------------------------------------------------
+
+TISSUES = [line("GROCER JANE'S", 24), line("95 count tissues", 30), line("ultra soft lotion", 20)]
+BRAND = page("Grocer Jane's", "American chain of grocery stores")
+
+
+@pytest.fixture
+def catalog(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    fake = SimpleNamespace(items=[], sent=[])
+
+    def answer(address, question, *_):
+        fake.sent.append(question["s"])
+        return {"items": fake.items}
+
+    monkeypatch.setattr(product, "get_json", answer)
+    return fake
+
+
+def test_the_package_says_what_type_it_is():
+    assert product.find_type(TISSUES, {"a folder": 0.2}) == "tissues"
+    assert product.find_type(TISSUES, {"a cardboard box": 0.9}) == "tissues"
+    assert product.find_type([line("IPA")], {"a coaster": 0.6}) == "a coaster"
+    assert product.PACKAGES | product.NOT_IN_SHOPS <= set(read_names())
+    assert product.find_type([line("Acme")], {"a remote control": 0.9}) == "a remote control"
+    assert product.find_type([line("Acme")], {"a folder": 0.2}) is None
+    assert product.printed_type([line("Dish Soap")]) == "dish soap"
+    assert product.printed_type([line("steam")]) is None  # there is "tea" in it
+
+
+def test_a_product_must_have_the_brand_and_the_type(catalog: SimpleNamespace):
+    catalog.items = [
+        {"title": "Puffs facial tissues", "brand": "Puffs"},
+        {"title": "Grocer Jane's coffee", "brand": "Grocer Jane's"},
+        {"title": "Grocer Jane's Tissues, 3 boxes", "brand": ""},
+        {"title": "Grocer Janes Ultra Soft Tissue", "description": "Very soft. Made of paper. Buy."},
+    ]
+    found = product.find_product("Grocer Jane's", "tissues", TISSUES)
+    assert found == product.Product("Grocer Janes Ultra Soft Tissue", "Very soft. Made of paper.", True)
+    assert catalog.sent == ["Grocer Jane's tissues"]  # nothing else that is on the box
+    assert product.find_product("Acme", "tissues", TISSUES) is None
+
+
+def test_a_brand_answer_is_about_the_product(web: SimpleNamespace, catalog: SimpleNamespace):
+    web.pages = [page("Acme", "Brand of devices")]
+    catalog.items = [{"title": "Acme Voice Remote", "brand": "Acme"}]
+    text, _ = tell_exactly([Guess("a remote control", 0.9)], [line("Acme")], SimpleNamespace())
+    assert text.startswith("This looks like a remote control from Acme. I can't see which model")
+    assert "Acme Voice Remote" in text and "About the brand" in text
+
+
+def test_a_busy_catalog_is_no_disaster(web: SimpleNamespace, monkeypatch: pytest.MonkeyPatch):
+    def busy(*_):
+        raise LookupFailed(product.BUSY)
+
+    monkeypatch.setattr(product, "get_json", busy)
+    web.pages = [BRAND]
+    text, _ = tell_exactly([Guess("a folder", 0.2)], TISSUES, SimpleNamespace())
+    assert text.startswith("This looks like tissues from Grocer Jane's. About the brand")
 
 
 # --- The answer --------------------------------------------------------------
