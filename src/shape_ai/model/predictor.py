@@ -25,8 +25,9 @@ DEFAULT_THRESHOLD = 0.80
 CLOSER_LOOKS: tuple[float, ...] = (1.0, 0.75, 0.55)
 
 # Square or rectangle? A print, or a hand next to the object, can fool the network that sees
-# the whole picture. If the outline says the other one of the two, and is this sure, it wins.
-OUTLINE_WINS = 0.97
+# the whole picture. If the outline says the other one of the two, is at least this
+# sure, and is surer than that network, it wins.
+OUTLINE_WINS = 0.90
 SQUARE_OR_RECTANGLE = ("square", "rectangle")
 
 
@@ -91,7 +92,8 @@ class ShapePredictor:
         if found is None:
             return answer
         probabilities, silhouette = found
-        held = decide(probabilities, self.threshold if answer.label is None else OUTLINE_WINS)
+        needed = self.threshold if answer.label is None else max(OUTLINE_WINS, answer.confidence)
+        held = decide(probabilities, needed)
         if held.label is None or held.label == answer.label:
             return answer
         if answer.label is None or held.label in SQUARE_OR_RECTANGLE:

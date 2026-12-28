@@ -14,6 +14,7 @@ from shape_ai.model.outline_finder import (
     OutlineNet,
     cut_out,
     draw_silhouette,
+    find_closely,
     keep_main_body,
     looks_like_paper,
 )
@@ -56,6 +57,23 @@ def test_loose_bits_are_cut_off_but_corners_stay():
     assert not body[:34].any()
     assert body[square].mean() > 0.97
     assert (keep_main_body(square) == square).mean() > 0.99
+
+
+class BrightnessNet(torch.nn.Module):
+    """Stands in for a trained network: bright pixels are the object."""
+
+    def forward(self, images: torch.Tensor) -> torch.Tensor:
+        return (images.mean(dim=1, keepdim=True) - 0.5) * 40
+
+
+def test_a_small_object_is_seen_larger_in_the_second_look():
+    picture = np.zeros((600, 800, 3), dtype=np.uint8)
+    picture[380:520, 420:560] = 255
+    view, _, mask = find_closely(BrightnessNet(), picture)
+    assert view.shape == (VIEW_SIZE, VIEW_SIZE, 3)
+    side = np.sqrt(mask.sum())
+    assert abs(side - VIEW_SIZE / 1.8) < 5  # it was 30 pixels in the first look
+    assert find_closely(BrightnessNet(), np.zeros((600, 800, 3), dtype=np.uint8)) is None
 
 
 def test_paper_is_light_pale_and_smooth():

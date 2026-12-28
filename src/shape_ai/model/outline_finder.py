@@ -24,6 +24,8 @@ from shape_ai.data.preprocess import center_square
 VIEW_SIZE = 128  # the network looks at the middle square of the picture, at this size
 MIN_AREA = 0.03  # an object must cover at least this share of the view
 BORDER = 16  # pixels added on every side for the look from further away
+ZOOM = 1.8  # the closer view is this many times as large as the object
+SAME_OBJECT = 0.6  # how much the masks of both looks must overlap
 BODY_SHARE = 0.5  # loose bits narrower than half the object are cut off
 OUTLINE_SIZE = 64  # size of the cut-out outline that the judge sees
 
@@ -32,6 +34,7 @@ PAPER_MAX_STEP = 4.0  # brightness change from one pixel to the next that still 
 PAPER_MIN_SMOOTH = 0.75  # share of the object that is smooth
 PAPER_MIN_LIGHT = 0.6  # brightness, compared with the brightest parts of the picture
 PAPER_MAX_COLOR = 75  # 0 is gray, 255 a pure color
+PAPER_SQUARE = 0.97  # an outline that is this surely square is a box, not a page
 
 CHANNELS = (32, 48, 96, 128, 160)
 
@@ -128,17 +131,18 @@ class OutlineFinder:
         has_drawing: a pen drawing was found in the picture. If the object is the paper it
         is on, the answer is None: people ask about the drawing, not about the page.
         """
-        view = shrink_view(image)
-        found = find_object(self.net, view)
+        found = find_closely(self.net, image)
         if found is None:
             return None
-        certainty, mask = found
-        if has_drawing and looks_like_paper(view, mask):
-            return None
+        view, certainty, mask = found
         outline = cut_out(certainty, mask)
         batch = torch.from_numpy(outline).unsqueeze(0).float() / 255
         with torch.no_grad():
             probabilities = self.judge(batch).softmax(dim=1)[0]
+        if has_drawing and looks_like_paper(view, mask):
+            # Pages are hardly ever square. A light square box with a logo on it is common.
+            if probabilities[ANSWER_NAMES.index("square")] < PAPER_SQUARE:
+                return None
         return probabilities, draw_silhouette(outline[1])
 
 
@@ -158,6 +162,42 @@ def find_object(net: OutlineNet, view: np.ndarray) -> tuple[np.ndarray, np.ndarr
     if mask is None or mask.mean() < MIN_AREA:
         return None
     return certainty, mask
+
+
+def find_closely(
+    net: OutlineNet, image: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+    """Find the object, then zoom in on it and find it again, for a sharper outline.
+
+    Returns the view that was used, how certain each pixel is, and the mask. The second look
+    only counts when it finds the same object. A small object has few pixels in the first.
+    """
+    square = center_square(image)
+    view = shrink_view(square)
+    found = find_object(net, view)
+    if found is None:
+        return None
+    rows, columns = np.nonzero(keep_main_body(found[1]))
+    scale = len(square) / VIEW_SIZE
+    side = min(len(square), round(ZOOM * scale * max(np.ptp(rows), np.ptp(columns))))
+    # Keep the closer view inside the picture.
+    left, top = (
+        int(np.clip((places.min() + places.max()) / 2 * scale - side / 2, 0, len(square) - side))
+        for places in (columns, rows)
+    )
+    close_view = shrink_view(square[top : top + side, left : left + side])
+    close = find_object(net, close_view)
+    if close is not None:
+        # The first mask, cut and enlarged in the same way, should show the same object.
+        move = np.float32([
+            [VIEW_SIZE / side * scale, 0, -left * VIEW_SIZE / side],
+            [0, VIEW_SIZE / side * scale, -top * VIEW_SIZE / side],
+        ])
+        size = (VIEW_SIZE, VIEW_SIZE)
+        first = cv2.warpAffine(found[1].astype(np.float32), move, size) > 0.5
+        if (first & close[1]).sum() >= SAME_OBJECT * (first | close[1]).sum():
+            return close_view, *close
+    return view, *found
 
 
 def looks_like_paper(view: np.ndarray, mask: np.ndarray) -> bool:

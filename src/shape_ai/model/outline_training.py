@@ -23,8 +23,7 @@ from .outline_finder import (
     OutlineJudge,
     OutlineNet,
     cut_out,
-    find_object,
-    shrink_view,
+    find_closely,
 )
 
 # Pictures of each shape, of each unknown kind, and with an empty hand.
@@ -63,17 +62,24 @@ def _make(job: tuple[str, str, int]) -> tuple[np.ndarray, np.ndarray]:
     return picture, mask
 
 
-def make_pictures(
-    folder: Path, split: str, counts: tuple[int, int, int]
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Make pictures (N, 3, H, W) and masks (N, 1, H, W), values 0 to 255."""
-    jobs = [(kind, split, FIRST_INDEX + index) for kind, index in plan_held(*counts)]
+def start_workers(photos: Path, finder: dict | None = None) -> ProcessPoolExecutor:
+    """Four helper programs that have the photos in memory."""
     # "spawn" starts clean helper programs. A copy of a program that already uses PyTorch
     # can wait forever.
-    with ProcessPoolExecutor(
-        4, mp_context=get_context("spawn"), initializer=_load, initargs=(folder,)
-    ) as workers:
-        pairs = list(workers.map(_make, jobs, chunksize=50))
+    return ProcessPoolExecutor(
+        4, mp_context=get_context("spawn"), initializer=_load, initargs=(photos, finder)
+    )
+
+
+def make_pictures(
+    workers: ProcessPoolExecutor, split: str, counts: tuple[int, int, int], first: int
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Make pictures (N, 3, H, W) and masks (N, 1, H, W), values 0 to 255.
+
+    `first` is the number of the first picture. Other numbers give other pictures.
+    """
+    jobs = [(kind, split, first + index) for kind, index in plan_held(*counts)]
+    pairs = list(workers.map(_make, jobs, chunksize=50))
     pictures = torch.from_numpy(np.stack([picture for picture, _ in pairs]))
     masks = torch.from_numpy(np.stack([mask for _, mask in pairs]))
     return pictures.permute(0, 3, 1, 2), masks.unsqueeze(1)
@@ -134,8 +140,8 @@ def _find(job: tuple[str, str, int] | Path) -> tuple[np.ndarray, int] | None:
             batch = torch.from_numpy(picture).permute(2, 0, 1).unsqueeze(0).float() / 255
             moved = move_and_mirror(batch, batch[:, :1])[0][0].clamp(0, 1)
             picture = (moved.permute(1, 2, 0).numpy() * 255).astype(np.uint8)
-    found = find_object(_finder, shrink_view(picture))
-    return None if found is None else (cut_out(*found), ANSWER_NAMES.index(label))
+    found = find_closely(_finder, picture)
+    return None if found is None else (cut_out(*found[1:]), ANSWER_NAMES.index(label))
 
 
 def find_outlines(
@@ -148,9 +154,7 @@ def find_outlines(
     jobs += objects * (OBJECT_REPEATS if split == "train" else 1)
     jobs += sorted((data / "scenes" / split / UNKNOWN_NAME).glob("room*.png"))
     jobs += sorted((data / "extra" / split).glob("*/*.png"))
-    with ProcessPoolExecutor(
-        4, mp_context=get_context("spawn"), initializer=_load, initargs=(photos, finder)
-    ) as workers:
+    with start_workers(photos, finder) as workers:
         found = [pair for pair in workers.map(_find, jobs, chunksize=20) if pair is not None]
     if not found:
         raise ValueError("the finder found no object in any picture; train it longer")
@@ -213,9 +217,10 @@ def train_outline_finder(
 ) -> OutlineNet:
     """Train the finder from zero, or further from a saved file."""
     torch.manual_seed(seed)
-    pictures, masks = make_pictures(photos, "train", train_counts)
-    check_pictures, check_masks = make_pictures(photos, "validation", validation_counts)
-    report(f"Made {len(pictures)} pictures to train on and {len(check_pictures)} to check with")
+    workers = start_workers(photos)
+    check_pictures, check_masks = make_pictures(
+        workers, "validation", validation_counts, FIRST_INDEX
+    )
     model = OutlineNet()
     top_rate = TOP_LEARNING_RATE
     if start_from:
@@ -223,12 +228,15 @@ def train_outline_finder(
         model.load_state_dict(saved["finder"])
         top_rate /= 2  # smaller steps, so that it does not forget what it knows
     optimizer = torch.optim.AdamW(model.parameters(), weight_decay=1e-4)
-    batches = max(1, len(pictures) // BATCH_SIZE)
+    batches = max(1, len(plan_held(*train_counts)) // BATCH_SIZE)
     # Start with small steps, then large ones, then smaller and smaller ones.
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, top_rate, total_steps=epochs * batches
     )
     for epoch in range(1, epochs + 1):
+        # New pictures in every round, so that it cannot learn them by heart.
+        first = FIRST_INDEX * (1 + epoch) + 100_000 * (1 + seed)
+        pictures, masks = make_pictures(workers, "train", train_counts, first)
         model.train()
         order, total = torch.randperm(len(pictures)), 0.0
         for number in range(batches):
@@ -244,6 +252,7 @@ def train_outline_finder(
             total += loss.item()
         overlap = measure_overlap(model, check_pictures, check_masks)
         report(f"epoch {epoch:3}/{epochs}  loss {total / batches:.3f}  overlap {overlap:.3f}")
+    workers.shutdown()
     return model
 
 

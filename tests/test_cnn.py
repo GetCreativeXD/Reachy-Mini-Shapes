@@ -249,7 +249,7 @@ class FixedOutlines:
         (None, "square", 0.85, "square"),  # nothing was found yet
         (None, "square", 0.70, None),
         ("rectangle", "square", 0.98, "square"),  # a sure outline corrects it
-        ("rectangle", "square", 0.90, "rectangle"),
+        ("rectangle", "square", 0.88, "rectangle"),
         ("rectangle", "circle", 0.99, "rectangle"),  # only square against rectangle
         ("triangle", "square", 0.99, "triangle"),
     ],
