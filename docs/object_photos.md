@@ -50,6 +50,6 @@ correctly, it learned the shape and not only the objects.
 
 ## Rooms and covers
 
-The same script also saves 617 photos of rooms, people, posters and books in
+The same script also saves 1,018 photos of rooms, people, hands, posters and books in
 `data/backgrounds`. They have no label. They are the material for the practice pictures of
 the [outline finder](outline_finder.md).

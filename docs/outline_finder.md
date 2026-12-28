@@ -35,8 +35,12 @@ from clean shapes, and these have dents and rough edges. The judge learned from 
 that the finder really draws. Teaching a network with the mistakes of the step before it is
 a useful trick.
 
-Both are our own networks, trained from zero. They are the last look, used only when the
-shape network named nothing. An answer that was already there never changes.
+The judge sees every outline twice: as it was found, and with loose bits cut off, such as a
+lamp or a piece of a hand that hangs on the edge.
+
+Both are our own networks, trained from zero. They are the last look. They are used when the
+shape network named nothing, and they can correct a square to a rectangle or the other way
+round if they are at least 97% sure.
 
 **A drawing on a page wins over the page.** If there is a pen drawing and the object is
 light, pale and smooth like paper, the outline is not used. Without this rule the app
@@ -44,11 +48,21 @@ answered "rectangle" for pages with an unclear drawing.
 
 ## Where the practice pictures come from
 
-`src/shape_ai/data/held.py` works like scissors and glue. It cuts a shape out of one photo
-(a poster, a book, or anything else), sticks it on a photo of a room, and draws fingers over
-the edge. Because we cut the shape ourselves, we know the exact mask.
+`src/shape_ai/data/held.py` works like scissors and glue. It takes a photo of a room or a
+person, puts an arm and a hand on it, and then a shape cut out of another photo (a poster, a
+book, or anything else), with fingertips over its edge. Because we cut the shape ourselves,
+we know the exact mask.
 
-The 617 photos are listed in `src/shape_ai/data/background_photos.csv` with photographer,
+**Real hands matter.** In the first version we drew simple fingers. Then Ben held up 12 square
+objects, and only 2 were right: the finder took the palm behind the object for a part of it.
+Now 207 hands are cut out of real photos (`src/shape_ai/data/hands.py`). Many pictures also
+have a lamp or a bright window behind the edge, because those stuck to the outline too.
+
+**A gap between square and rectangle helps.** The practice rectangles are at least 1.3 times as
+long as wide. They started at 1.18 before, and then a tilted square looked like a short
+rectangle, so the judge was unsure about both.
+
+The 1,018 photos are listed in `src/shape_ai/data/background_photos.csv` with photographer,
 license and page. They come from Open Images, like the photos in [object_photos.md](object_photos.md).
 The photos themselves stay out of git. No photo is used for both training and testing.
 
@@ -73,28 +87,29 @@ to `shape_cnn.pt`. Without it, everything works as before.
 ## Results
 
 All pictures here were kept out of training. "Wrong" is a wrong name, including a name for
-an unknown shape. The rest got "I'm not sure".
+an unknown shape. The rest got "I'm not sure". "First version" had the drawn hands.
 
-| Test pictures | Right before | Right now | Wrong before | Wrong now |
-| --- | --- | --- | --- | --- |
-| 7 objects held up to the webcam | 2 | 6 | 0 | 0 |
-| 25 webcam pictures, mostly drawings | 21 | 22 | 1 | 1 |
-| 318 made pictures of held objects | 112 | 229 | 12 | 13 |
-| 175 photos of real objects | 116 | 125 | 24 | 26 |
-| 11 phone photos | 10 | 10 | 1 | 1 |
-| 475 drawn shapes in busy rooms | 431 | 424 | 12 | 31 |
-| 510 outlined and unknown shapes | 501 | 496 | 9 | 14 |
-| 280 FlatShapeNet drawings | 269 | 267 | 6 | 8 |
-| 240 clean shapes | 240 | 240 | 0 | 0 |
+| Test pictures | Right: without | First version | Now | Wrong: without | First version | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ben's 23 objects, 2026-12-27 afternoon | 9 | 12 | **18** | 3 | 3 | 2 |
+| Of those, the 12 squares | 2 | 2 | **7** | 3 | 3 | 2 |
+| Ben's 32 earlier webcam pictures | 23 | 28 | 27 | 1 | 1 | 2 |
+| 175 photos of real objects | 116 | 125 | **135** | 24 | 26 | 24 |
+| 318 made pictures of held objects | not measured | 231 | **256** | not measured | 11 | 6 |
+| 475 drawn shapes in busy rooms | 431 | 424 | 423 | 12 | 31 | 35 |
+| 510 outlined and unknown shapes | 501 | 496 | 492 | 9 | 14 | 18 |
+| 280 FlatShapeNet drawings | 269 | 267 | 267 | 6 | 8 | 8 |
+| 240 clean shapes | 240 | 240 | 240 | 0 | 0 | 0 |
 
 **The price:** unknown shapes, such as a trapezoid or a cross, get a wrong name more often.
-The certainty limit of 85% was chosen on validation pictures, not on these. The seven webcam
-objects showed us the problem, and we looked at them again while building, so they are a
-weaker proof than new objects would be. The 25 pictures also helped to choose the paper rule.
 
-The networks were trained step by step while we tried ideas. `train_outline_finder.py` holds
-the same recipe in one script, but the full run has not been repeated, so a new training can
-give slightly different numbers.
+**Read Ben's rows with care.** Those pictures showed us what to fix, and we looked at them again
+while fixing it. New objects are the real test. The limits of 80% and 97% were compared on
+validation pictures.
 
-Still weak: square and rectangular objects that are strongly tilted or almost square, and
-shiny bags.
+The finder was trained for 18 rounds, and then 10 more after we added the lamps and windows
+(`--start-from`). The judge was trained last. One run of `train_outline_finder.py` from zero
+follows the same recipe, but we have not repeated it, so it can give slightly different numbers.
+
+Still weak: small square objects next to a bright lamp or window, white boxes with a small
+logo (they look like a page with a drawing), and shiny bags.

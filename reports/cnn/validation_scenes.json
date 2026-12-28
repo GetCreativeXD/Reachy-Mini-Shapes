@@ -254,9 +254,9 @@
     }
   ],
   "with_closer_looks": {
-    "right": 329,
-    "wrong": 6,
-    "unsure": 40
+    "right": 341,
+    "wrong": 11,
+    "unsure": 23
   },
   "kinds": {
     "circle": {

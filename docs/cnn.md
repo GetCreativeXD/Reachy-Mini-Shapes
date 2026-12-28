@@ -38,11 +38,11 @@ Unseen test images. The CNN's settings were final before these were scored.
 | Test images | Right reply | Named a wrong shape |
 | --- | --- | --- |
 | Clean (240) | **100%** | 0 |
-| Outlined shapes and unknown shapes (510) | 97% | 14 |
-| Drawn busy room and notebook pages (475) | 89% | 31 |
+| Outlined shapes and unknown shapes (510) | 96% | 18 |
+| Drawn busy room and notebook pages (475) | 89% | 35 |
 | FlatShapeNet, wobbly and dashed lines (280) | 95% | 8 |
 | **Ben's photos (11)** | **10 of 11** | **1** |
-| **Photos of real objects (175)** | **71%** | **26** |
+| **Photos of real objects (175)** | **77%** | **24** |
 
 This is what the program says, with the 80% rule, the closer looks explained below, and the
 [outline finder](outline_finder.md) for objects you hold up. "I'm

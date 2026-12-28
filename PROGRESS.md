@@ -382,6 +382,27 @@ ones got "I'm not sure". Busy covers, fingers and the room behind them confused 
 
 Guide: [docs/outline_finder.md](docs/outline_finder.md)
 
+## Square objects held up to the webcam (2026-12-27, evening)
+
+**Problem:** Ben held up 23 objects. Circles were 6 of 6 right and rectangles 4 of 5, but
+squares only 2 of 12. The outlines contained Ben's hand, because the practice pictures only had
+simple drawn fingers.
+
+1. Cut 207 real hands out of public photos, and added 194 photos with a person close by.
+2. Made new practice pictures with a real hand behind the object, and lamps and windows.
+3. Trained the outline finder and the judge again. The judge now sees each outline twice, and
+   its practice rectangles are at least 1.3 times as long as wide.
+
+| Test pictures | Right before | Right now | Wrong before | Wrong now |
+| --- | --- | --- | --- | --- |
+| Ben's 23 objects | 12 | 18 | 3 | 2 |
+| Of those, the 12 squares | 2 | 7 | 3 | 2 |
+| Ben's 32 earlier webcam pictures | 28 | 27 | 1 | 2 |
+| Photos of real objects (175) | 125 | 135 | 26 | 24 |
+| Drawn busy rooms (475) | 424 | 423 | 31 | 35 |
+
+Guide: [docs/outline_finder.md](docs/outline_finder.md)
+
 ## Where we stopped
 
 **Scores of the current model** on pictures it did not train on:
@@ -389,15 +410,15 @@ Guide: [docs/outline_finder.md](docs/outline_finder.md)
 | Test pictures | Right | Wrong name | Not sure, but should have known |
 | --- | --- | --- | --- |
 | Clean drawn shapes (240) | 240 | 0 | 0 |
-| Outlined and unknown shapes (510) | 496 | 14 | 0 |
+| Outlined and unknown shapes (510) | 492 | 18 | 0 |
 | FlatShapeNet drawings (280) | 267 | 8 | 5 |
-| Drawn busy rooms (475) | 424 | 31 | 20 |
-| Photos of real objects (175) | 125 | 26 | 24 |
+| Drawn busy rooms (475) | 423 | 35 | 17 |
+| Photos of real objects (175) | 135 | 24 | 16 |
 | Ben's phone photos (11) | 10 | 1 | 0 |
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** the number grew from 99 with the first model to 240. All 240 pass on
+**Automatic tests:** the number grew from 99 with the first model to 249. All 249 pass on
 Claude's Linux computer. The full set has not been confirmed on the Mac.
 
 **On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal
