@@ -40,11 +40,16 @@ lamp or a piece of a hand that hangs on the edge.
 
 Both are our own networks, trained from zero. They are the last look. They are used when the
 shape network named nothing, and they can correct a square to a rectangle or the other way
-round if they are at least 97% sure.
+round if they are at least 90% sure, and surer than the shape network.
+
+**Two looks.** The finder first looks at the whole view, then zooms in on what it found and
+looks again. A Rubik's cube far from the camera is only 30 pixels wide in the first look, so
+its outline was rough.
 
 **A drawing on a page wins over the page.** If there is a pen drawing and the object is
 light, pale and smooth like paper, the outline is not used. Without this rule the app
-answered "rectangle" for pages with an unclear drawing.
+answered "rectangle" for pages with an unclear drawing. One exception: a surely square outline
+(97%) counts, because pages are hardly ever square, and white boxes with a logo often are.
 
 ## Where the practice pictures come from
 
@@ -87,28 +92,31 @@ to `shape_cnn.pt`. Without it, everything works as before.
 ## Results
 
 All pictures here were kept out of training. "Wrong" is a wrong name, including a name for
-an unknown shape. The rest got "I'm not sure". "First version" had the drawn hands.
+an unknown shape. The rest got "I'm not sure". "First version" had the
+drawn hands.
 
-| Test pictures | Right: without | First version | Now | Wrong: without | First version | Now |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ben's 23 objects, 2026-12-27 afternoon | 9 | 12 | **18** | 3 | 3 | 2 |
-| Of those, the 12 squares | 2 | 2 | **7** | 3 | 3 | 2 |
-| Ben's 32 earlier webcam pictures | 23 | 28 | 27 | 1 | 1 | 2 |
-| 175 photos of real objects | 116 | 125 | **135** | 24 | 26 | 24 |
-| 318 made pictures of held objects | not measured | 231 | **256** | not measured | 11 | 6 |
-| 475 drawn shapes in busy rooms | 431 | 424 | 423 | 12 | 31 | 35 |
-| 510 outlined and unknown shapes | 501 | 496 | 492 | 9 | 14 | 18 |
-| 280 FlatShapeNet drawings | 269 | 267 | 267 | 6 | 8 | 8 |
-| 240 clean shapes | 240 | 240 | 240 | 0 | 0 | 0 |
+| Test pictures | Right: without | First version | Real hands | Now | Wrong: without | First version | Real hands | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ben's 23 objects, 2:16 PM | 9 | 12 | 18 | **21** | 3 | 3 | 2 | 2 |
+| Ben's 13 objects, 5:10 PM | not measured | not measured | 9 | **10** | not measured | not measured | 1 | 0 |
+| Squares in those two tests (20) | not measured | not measured | 12 | **16** | not measured | not measured | 3 | 2 |
+| Ben's 32 earlier webcam pictures | 23 | 28 | 27 | 28 | 1 | 1 | 2 | 2 |
+| 318 made pictures of held objects | not measured | 231 | 256 | **266** | not measured | 11 | 6 | 7 |
+| 175 photos of real objects | 116 | 125 | 135 | 130 | 24 | 26 | 24 | 26 |
+| 475 drawn shapes in busy rooms | 431 | 424 | 423 | 423 | 12 | 31 | 35 | 38 |
+| 510 outlined and unknown shapes | 501 | 496 | 492 | 491 | 9 | 14 | 18 | 19 |
+| 280 FlatShapeNet drawings | 269 | 267 | 267 | 267 | 6 | 8 | 8 | 8 |
+| 240 clean shapes | 240 | 240 | 240 | 240 | 0 | 0 | 0 | 0 |
 
 **The price:** unknown shapes, such as a trapezoid or a cross, get a wrong name more often.
+Photos of objects that nobody holds got a little worse in the last step.
 
 **Read Ben's rows with care.** Those pictures showed us what to fix, and we looked at them again
-while fixing it. New objects are the real test. The limits of 80% and 97% were compared on
+while fixing it. New objects are the real test. The limits of 80%, 90% and 97% were compared on
 validation pictures.
 
 **A fresh test.** Afterwards Ben held up 13 objects, 2026-12-27 at 5:10 PM. Nobody had used
-these pictures to change anything, so this is the fairest score so far:
+these pictures to change anything at that time, so it was a fair score for that version:
 
 | | Right | Wrong | Not sure |
 | --- | --- | --- | --- |
@@ -118,8 +126,9 @@ these pictures to change anything, so this is the fairest score so far:
 | **All** | **9 of 13** | **1** | **3** |
 
 The finder was trained for 18 rounds, and then 10 more after we added the lamps and windows
-(`--start-from`). The judge was trained last. One run of `train_outline_finder.py` from zero
+(`--start-from`), and then 16 more with new pictures in every round, so that it could not learn
+them by heart. The judge was trained last. One run of `train_outline_finder.py` from zero
 follows the same recipe, but we have not repeated it, so it can give slightly different numbers.
 
-Still weak: small square objects next to a bright lamp or window, white boxes with a small
-logo (they look like a page with a drawing), and shiny bags.
+Still weak: glossy objects that mirror the room, objects that are nearly but not quite square,
+small objects, and shiny bags.

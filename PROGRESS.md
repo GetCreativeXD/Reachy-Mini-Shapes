@@ -402,7 +402,7 @@ simple drawn fingers.
 | Drawn busy rooms (475) | 424 | 423 | 31 | 35 |
 
 **A fresh test.** Afterwards Ben held up 13 objects, 2026-12-27 at 5:10 PM. Nobody had used
-these pictures to change anything, so this is the fairest score so far:
+these pictures to change anything at that time, so it was a fair score for that version:
 
 | | Right | Wrong | Not sure |
 | --- | --- | --- | --- |
@@ -413,6 +413,29 @@ these pictures to change anything, so this is the fairest score so far:
 
 Guide: [docs/outline_finder.md](docs/outline_finder.md)
 
+## Squares, second round (2026-12-27, late evening)
+
+Ben chose to keep improving squares before starting speech.
+
+1. Two white boxes were taken for a page with a drawing. A very sure square is now a box.
+2. The finder zooms in on the object and looks a second time, which helps small objects.
+3. Trained the finder for 16 more rounds, with 10,080 new practice pictures in every round, and
+   the judge again.
+4. If the outline and the shape model disagree about square or rectangle, the surer one wins.
+
+| Test pictures | Right before | Right now | Wrong before | Wrong now |
+| --- | --- | --- | --- | --- |
+| Ben's 23 objects (2:16 PM) | 18 | 21 | 2 | 2 |
+| Ben's 13 objects (5:10 PM) | 9 | 10 | 1 | 0 |
+| Squares in those two tests (20) | 12 | 16 | 3 | 2 |
+| Made pictures of held objects (318) | 256 | 266 | 6 | 7 |
+| Photos of real objects (175) | 135 | 130 | 24 | 26 |
+| Drawn busy rooms (475) | 423 | 423 | 35 | 38 |
+
+Ben's pictures showed us what to fix, so only new objects give a fair score.
+
+Guide: [docs/outline_finder.md](docs/outline_finder.md)
+
 ## Where we stopped
 
 **Scores of the current model** on pictures it did not train on:
@@ -420,15 +443,15 @@ Guide: [docs/outline_finder.md](docs/outline_finder.md)
 | Test pictures | Right | Wrong name | Not sure, but should have known |
 | --- | --- | --- | --- |
 | Clean drawn shapes (240) | 240 | 0 | 0 |
-| Outlined and unknown shapes (510) | 492 | 18 | 0 |
+| Outlined and unknown shapes (510) | 491 | 19 | 0 |
 | FlatShapeNet drawings (280) | 267 | 8 | 5 |
-| Drawn busy rooms (475) | 423 | 35 | 17 |
-| Photos of real objects (175) | 135 | 24 | 16 |
+| Drawn busy rooms (475) | 423 | 38 | 14 |
+| Photos of real objects (175) | 130 | 26 | 19 |
 | Ben's phone photos (11) | 10 | 1 | 0 |
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** the number grew from 99 with the first model to 249. All 249 pass on
+**Automatic tests:** the number grew from 99 with the first model to 250. All 250 pass on
 Claude's Linux computer. The full set has not been confirmed on the Mac.
 
 **On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal
