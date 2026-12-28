@@ -40,6 +40,10 @@ a shape, press space in the camera window, wait for "Listening...", and ask. Try
 Compare "You said: ..." in the terminal with what you really said. That shows whether it misheard
 you or misjudged the shape.
 
+- [ ] **1a. Ask which one it is.** Hold up your book, a game or a box, and ask "What is this?" and then
+      "Tell me more about it". It should name exactly that book. The first start downloads the
+      reading networks (27 MB). Guide: [docs/reading.md](docs/reading.md).
+
 - [ ] **1b. Ask for facts.** Hold up an object and ask "Tell me more about it". This needs the internet.
       Guide: [docs/lookup.md](docs/lookup.md).
 
@@ -54,7 +58,7 @@ python scripts/run_app.py --webcam
 Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
 the version before.
 
-- [ ] **3. Run the automatic tests on the Mac.** All 361 should pass: `python -m pytest`
+- [ ] **3. Run the automatic tests on the Mac.** All 392 should pass: `python -m pytest`
 - [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
       the Mac on the evening of December 27: `git push`
 - [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,
@@ -96,7 +100,7 @@ Ben paused this on December 27 to work on speech. Known weak spots, from our tes
       a little further on them. It learned from everyday photos, and about 4 in 10 of its sentences
       about Ben's webcam pictures were wrong.
 - [ ] Add your own things to `src/shape_ai/describe/object_names.txt`. No training is needed.
-- [ ] Read the words on a cover (text recognition).
+- [x] Read the words on a cover (text recognition). See [docs/reading.md](docs/reading.md).
 
 ## Choices for Ben to confirm
 

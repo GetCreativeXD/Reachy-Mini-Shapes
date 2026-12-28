@@ -673,6 +673,61 @@ a glass with a bird on it". That question was "What is this?", which only gave t
 
 All 361 tests pass on Linux. More training for the sentence writer is in progress.
 
+## 21. Reading the words on an object, to say which one it is (December 28)
+
+Ben held up a book. The robot said "a book" and then explained what a book is. Ben wants
+to hear which book it is, and the same for any object with writing on it.
+
+**Built**
+
+- `src/shape_ai/reading/`: finds the lines of text on the object and reads them, on this computer.
+  Two ready-made networks (PP-OCRv6, 27 MB, downloaded on the first start) run in OpenCV. No new
+  package is needed.
+- `src/shape_ai/lookup/exact.py` and `open_library.py`: search Open Library (books) and Wikipedia for
+  the largest words, and accept a result only if its title is printed on the object.
+- "What is this?" and "Describe the object" now start with the words on the object. "Tell me more about
+  it" says exactly which one it is, with facts about it.
+
+**Decided by Claude:** "What is this?" stays offline. At most six lines of large print are sent, never a
+picture, and nothing for things that are often private, such as envelopes, cards and phones.
+
+**Problems found while testing**
+
+- Two words of a title, printed on different heights, were read as one wrong word. Now the finder
+  looks at the picture in two sizes and keeps the better reading.
+- A search always finds something: a coaster became a comic, and a box of cards a
+  film with a similar name. The checks in `exact.py` now refuse these.
+
+**Result:** both pictures of Ben's book give the right title and author. The other results are in
+the guide.
+
+Guide: [docs/reading.md](docs/reading.md)
+
+## 22. Similar photos in the description (December 28)
+
+Ben asked for a search for similar examples that also tells what the object is, without the
+internet. It became a part of "Describe the object".
+
+- `models/photo_store/` holds 15,473 photos of 113 kinds of things from Open Images, with the name
+  that people gave them. It is not in git. `scripts/build_photo_store.py` makes it.
+- `describe/object_search.py` finds the most similar photos, and lets them vote on the name.
+- `reports/similar_objects.png` shows the five best photos after each description.
+- "Search for similar examples" now gives the same full description.
+- `object_names.txt` grew from 114 to 176 names.
+
+**Result,** on 1,343 photos that are not in the store (`reports/photo_store.json`):
+
+| | Without the photos | With the photos |
+| --- | --- | --- |
+| The first name is right | 79% | **85%** |
+| It says "It looks like ..." | 72% of the time | 72% of the time |
+| ... and is right then | 89% | **94%** |
+
+These are clear photos with a known place of the object, so the webcam is harder. The photos only
+vote about things they show. Without that rule, things without stored photos got worse.
+
+Guide: [docs/descriptions.md](docs/descriptions.md)
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -689,7 +744,7 @@ All 361 tests pass on Linux. More training for the sentence writer is in progres
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 361 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 392 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
