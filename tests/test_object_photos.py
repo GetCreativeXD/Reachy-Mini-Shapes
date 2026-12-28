@@ -6,6 +6,7 @@ import sys
 import numpy as np
 import pytest
 
+from shape_ai.data.held import PHOTO_USES
 from shape_ai.data.config import ANSWER_NAMES, SPLIT_NAMES
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -43,7 +44,7 @@ def test_no_background_photo_is_in_two_splits_or_shows_a_labeled_object():
     photos = [row["image"] for row in rows]
     assert len(photos) == len(set(photos))
     assert {(row["split"], row["use"]) for row in rows} == {
-        (split, use) for split in SPLIT_NAMES for use in ("room", "cover")
+        (split, use) for split in SPLIT_NAMES for use in PHOTO_USES
     }
     assert not set(photos) & {row["image"] for row in objects.read_list(objects.LIST)}
     assert all(row["license"] and row["page"] for row in rows)

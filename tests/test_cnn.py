@@ -18,7 +18,7 @@ from shape_ai.model.dataset import (
 )
 from shape_ai.model.evaluation import evaluate
 from shape_ai.model.network import EMBEDDING_SIZE, ShapeCNN
-from shape_ai.model.predictor import ShapePredictor, decide
+from shape_ai.model.predictor import Prediction, ShapePredictor, decide
 from shape_ai.model.training import TrainingConfig, make_validation_set, train
 
 
@@ -230,3 +230,34 @@ def test_evaluation_counts_add_up(tiny_data: Path):
     assert len(result.mistakes) == len(dataset) - right
     if result.answered:  # none of these pictures is truly unknown
         assert result.answered_accuracy == pytest.approx(right / result.answered)
+
+
+class FixedOutlines:
+    """Stands in for the outline finder, and always gives the same answer."""
+
+    def __init__(self, name: str, confidence: float) -> None:
+        self.probabilities = torch.zeros(len(ANSWER_NAMES))
+        self.probabilities[ANSWER_NAMES.index(name)] = confidence
+
+    def predict(self, image, has_drawing=False):
+        return self.probabilities, np.zeros((160, 160, 3), dtype=np.uint8)
+
+
+@pytest.mark.parametrize(
+    ("whole_picture", "outline", "confidence", "answer"),
+    [
+        (None, "square", 0.85, "square"),  # nothing was found yet
+        (None, "square", 0.70, None),
+        ("rectangle", "square", 0.98, "square"),  # a sure outline corrects it
+        ("rectangle", "square", 0.90, "rectangle"),
+        ("rectangle", "circle", 0.99, "rectangle"),  # only square against rectangle
+        ("triangle", "square", 0.99, "triangle"),
+    ],
+)
+def test_when_the_outline_decides(tmp_path, whole_picture, outline, confidence, answer):
+    save_checkpoint(tmp_path / "model.pt", ShapeCNN(len(ANSWER_NAMES)), {}, {})
+    predictor = ShapePredictor(tmp_path / "model.pt")
+    predictor.outlines = FixedOutlines(outline, confidence)
+    first = Prediction(whole_picture, whole_picture or "unknown", 0.9, {})
+    predictor._look_at_picture = lambda image, threshold: first
+    assert predictor.predict(np.zeros((80, 80, 3), dtype=np.uint8)).label == answer

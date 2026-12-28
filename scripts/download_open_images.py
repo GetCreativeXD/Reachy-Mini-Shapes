@@ -7,7 +7,7 @@ photographer and its license. A person or Claude looked at each one before it we
 list. Most come from Open Images, Google's collection of free photos. A few come from
 Openverse; those are used if scripts/download_object_photos.py has saved them.
 
-A second list, background_photos.csv, names photos of rooms and of covers. They have no label:
+A second list, background_photos.csv, names photos of rooms, faces, hands and covers. They have no label:
 scripts/generate_held.py makes practice pictures out of them.
 
 Photos that are there already are skipped, so you can run this again after a lost connection.
@@ -28,6 +28,7 @@ from PIL import Image
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 
+from shape_ai.data.hands import cut_out_hand  # noqa: E402
 from shape_ai.data.photos import SAVED_SIZE  # noqa: E402
 
 LIST = PROJECT / "src" / "shape_ai" / "data" / "object_photos.csv"
@@ -80,7 +81,7 @@ def read_backgrounds(path: Path) -> list[dict[str, str]]:
 
 
 def save_background(row: dict[str, str], root: Path) -> bool:
-    """Save a room as it is, or cut a cover out of its photo."""
+    """Save a room as it is, or cut the cover, face or hand out of its photo."""
     path = root / row["file"]
     if path.exists():
         return True
@@ -89,9 +90,22 @@ def save_background(row: dict[str, str], root: Path) -> bool:
     except OSError as error:
         print(f"{row['use']} {row['image']}: {error}")
         return False
-    left, right = (round(float(row[side]) * photo.width) for side in ("left", "right"))
-    top, bottom = (round(float(row[side]) * photo.height) for side in ("top", "bottom"))
-    photo = photo.crop((left, top, right, bottom))
+    left, right, top, bottom = (float(row[side]) for side in ("left", "right", "top", "bottom"))
+    if row["use"] == "hand":
+        hand = cut_out_hand(np.array(photo), (left, right, top, bottom))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(hand).save(path)
+        return True
+    if row["use"] == "face":  # a square around the face, like a webcam picture
+        side = min(photo.size)
+        x = min(max(0, (left + right) / 2 * photo.width - side / 2), photo.width - side)
+        y = min(max(0, (top + bottom) / 2 * photo.height - side / 2), photo.height - side)
+        photo = photo.crop((int(x), int(y), int(x) + side, int(y) + side))
+    else:
+        photo = photo.crop((
+            round(left * photo.width), round(top * photo.height),
+            round(right * photo.width), round(bottom * photo.height),
+        ))
     photo.thumbnail((SAVED_SIZE, SAVED_SIZE), Image.Resampling.LANCZOS)
     path.parent.mkdir(parents=True, exist_ok=True)
     photo.save(path, icc_profile=None)  # some photos carry a broken color profile

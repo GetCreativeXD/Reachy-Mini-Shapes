@@ -14,6 +14,7 @@ from shape_ai.model.outline_finder import (
     OutlineNet,
     cut_out,
     draw_silhouette,
+    keep_main_body,
     looks_like_paper,
 )
 from shape_ai.model.outline_training import (
@@ -36,13 +37,25 @@ def test_the_object_is_cut_out_large_and_in_the_middle():
     certainty = mask.astype(np.float32)
     certainty[100:, :20] = 1  # another object, which must disappear
     outline = cut_out(certainty, mask)
-    assert outline.shape == (OUTLINE_SIZE, OUTLINE_SIZE)
+    assert outline.shape == (2, OUTLINE_SIZE, OUTLINE_SIZE)
+    outline = outline[0]
     rows, columns = np.nonzero(outline > 127)
     middle = OUTLINE_SIZE / 2
     assert abs(rows.mean() - middle) < 1.5 and abs(columns.mean() - middle) < 1.5
     assert abs(np.ptp(columns) / np.ptp(rows) - 2) < 0.15
     drawn = draw_silhouette(outline)
     assert drawn[80, 80, 0] < 80 and drawn[2, 2, 0] > 200
+
+
+def test_loose_bits_are_cut_off_but_corners_stay():
+    square = np.zeros((VIEW_SIZE, VIEW_SIZE), dtype=bool)
+    square[40:90, 40:90] = True
+    with_lamp = square.copy()
+    with_lamp[28:42, 60:72] = True
+    body = keep_main_body(with_lamp)
+    assert not body[:34].any()
+    assert body[square].mean() > 0.97
+    assert (keep_main_body(square) == square).mean() > 0.99
 
 
 def test_paper_is_light_pale_and_smooth():
@@ -77,9 +90,11 @@ def test_training_saves_a_network_that_loads(tmp_path: Path):
     noise = np.random.default_rng(1)
     for split in ("train", "validation", "test"):
         (tmp_path / split).mkdir()
-        for use in ("room", "cover"):
+        for use in ("room", "face", "cover"):
             photo = noise.integers(0, 256, (90, 120, 3), dtype=np.uint8)
             cv2.imwrite(str(tmp_path / split / f"{use}_0000.png"), photo)
+        hand = np.full((60, 40, 4), 255, dtype=np.uint8)
+        cv2.imwrite(str(tmp_path / split / "hand_0000.png"), hand)
     lines: list[str] = []
     finder = train_outline_finder(tmp_path, 1, 0, lines.append, (8, 0, 2), (1, 0, 1))
     assert "overlap" in lines[-1]
@@ -89,7 +104,7 @@ def test_training_saves_a_network_that_loads(tmp_path: Path):
     outlines, answers = find_outlines(
         tmp_path, tmp_path / "no_data", "train", (2, 0, 0), finder.state_dict()
     )
-    assert outlines.shape == (8, 1, OUTLINE_SIZE, OUTLINE_SIZE) and len(answers) == 8
+    assert outlines.shape == (8, 2, OUTLINE_SIZE, OUTLINE_SIZE) and len(answers) == 8
     judge = train_judge((outlines, answers), (outlines, answers), 1, lines.append)
     assert "judge" in lines[-1]
 
@@ -101,4 +116,4 @@ def test_training_saves_a_network_that_loads(tmp_path: Path):
 
 
 def test_judge_gives_one_score_per_answer():
-    assert OutlineJudge()(torch.rand(2, 1, OUTLINE_SIZE, OUTLINE_SIZE)).shape == (2, 5)
+    assert OutlineJudge()(torch.rand(2, 2, OUTLINE_SIZE, OUTLINE_SIZE)).shape == (2, 5)

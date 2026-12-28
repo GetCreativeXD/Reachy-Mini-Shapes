@@ -56,7 +56,7 @@ def _load(folder: Path, finder: dict | None = None) -> None:
 
 def _make(job: tuple[str, str, int]) -> tuple[np.ndarray, np.ndarray]:
     kind, split, index = job
-    pair = make_held_and_mask(kind, split, index, _photos[split]["room"], _photos[split]["cover"])
+    pair = make_held_and_mask(kind, split, index, _photos[split])
     picture, mask = (
         cv2.resize(image, (VIEW_SIZE, VIEW_SIZE), interpolation=cv2.INTER_AREA) for image in pair
     )
@@ -127,7 +127,7 @@ def _find(job: tuple[str, str, int] | Path) -> tuple[np.ndarray, int] | None:
         picture, label = load_image(job), job.parent.name
     else:
         kind, split, index = job
-        picture = make_held(kind, split, index, _photos[split]["room"], _photos[split]["cover"])
+        picture = make_held(kind, split, index, _photos[split])
         label = kind if kind in ANSWER_NAMES else UNKNOWN_NAME
         if split == "train":
             torch.manual_seed(index)
@@ -141,7 +141,7 @@ def _find(job: tuple[str, str, int] | Path) -> tuple[np.ndarray, int] | None:
 def find_outlines(
     photos: Path, data: Path, split: str, counts: tuple[int, int, int], finder: dict
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Outlines (N, 1, 64, 64) with values 0..1, and the number of the right answer."""
+    """Outlines (N, 2, 64, 64) with values 0..1, and the number of the right answer."""
     jobs: list = [(kind, split, JUDGE_FIRST_INDEX + index) for kind, index in plan_held(*counts)]
     # Real objects, empty drawn rooms, and shapes that nobody holds.
     objects = sorted((data / "objects" / split).glob("*/*.png"))
@@ -155,7 +155,7 @@ def find_outlines(
     if not found:
         raise ValueError("the finder found no object in any picture; train it longer")
     outlines = torch.from_numpy(np.stack([outline for outline, _ in found]))
-    return outlines.unsqueeze(1).float() / 255, torch.tensor([answer for _, answer in found])
+    return outlines.float() / 255, torch.tensor([answer for _, answer in found])
 
 
 def turn_and_mirror(outlines: torch.Tensor) -> torch.Tensor:
@@ -209,18 +209,24 @@ def train_outline_finder(
     photos: Path, epochs: int, seed: int, report: Callable[[str], None] = print,
     train_counts: tuple[int, int, int] = TRAIN_COUNTS,
     validation_counts: tuple[int, int, int] = VALIDATION_COUNTS,
+    start_from: Path | None = None,
 ) -> OutlineNet:
-    """Train the finder from zero."""
+    """Train the finder from zero, or further from a saved file."""
     torch.manual_seed(seed)
     pictures, masks = make_pictures(photos, "train", train_counts)
     check_pictures, check_masks = make_pictures(photos, "validation", validation_counts)
     report(f"Made {len(pictures)} pictures to train on and {len(check_pictures)} to check with")
     model = OutlineNet()
+    top_rate = TOP_LEARNING_RATE
+    if start_from:
+        saved = torch.load(start_from, map_location="cpu", weights_only=True)
+        model.load_state_dict(saved["finder"])
+        top_rate /= 2  # smaller steps, so that it does not forget what it knows
     optimizer = torch.optim.AdamW(model.parameters(), weight_decay=1e-4)
     batches = max(1, len(pictures) // BATCH_SIZE)
     # Start with small steps, then large ones, then smaller and smaller ones.
     schedule = torch.optim.lr_scheduler.OneCycleLR(
-        optimizer, TOP_LEARNING_RATE, total_steps=epochs * batches
+        optimizer, top_rate, total_steps=epochs * batches
     )
     for epoch in range(1, epochs + 1):
         model.train()
@@ -243,10 +249,19 @@ def train_outline_finder(
 
 def train_both(
     photos: Path, data: Path, output: Path, epochs: int, seed: int,
-    report: Callable[[str], None] = print,
+    report: Callable[[str], None] = print, start_from: Path | None = None,
 ) -> None:
-    """Train the finder, then the judge, and save them together in one file."""
-    finder = train_outline_finder(photos, epochs, seed, report).state_dict()
+    """Train the finder, then the judge, and save them together in one file.
+
+    With 0 epochs, the finder of `start_from` stays as it is and only the judge is trained.
+    """
+    if epochs == 0 and start_from:
+        saved = torch.load(start_from, map_location="cpu", weights_only=True)
+        finder = saved["finder"]
+    else:
+        finder = train_outline_finder(
+            photos, epochs, seed, report, start_from=start_from
+        ).state_dict()
     report("Now finding outlines for the judge")
     train_set = find_outlines(photos, data, "train", JUDGE_TRAIN_COUNTS, finder)
     check_set = find_outlines(photos, data, "validation", JUDGE_VALIDATION_COUNTS, finder)

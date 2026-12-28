@@ -21,9 +21,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=PROJECT / "models" / "outline_finder.pt")
     parser.add_argument("--epochs", type=int, default=18)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--start-from", type=Path, help="train this outline finder further")
     args = parser.parse_args()
     try:
-        train_both(args.photos, args.data, args.output, args.epochs, args.seed)
+        train_both(args.photos, args.data, args.output, args.epochs, args.seed,
+                   start_from=args.start_from)
     except FileNotFoundError as error:
         raise SystemExit(f"{error}. Run scripts/download_open_images.py first.")
     print(f"Saved {args.output}")

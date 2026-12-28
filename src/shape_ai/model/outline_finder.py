@@ -10,6 +10,7 @@ ShapePredictor asks them only when ShapeCNN found no shape. Train both with
 scripts/train_outline_finder.py. See docs/outline_finder.md.
 """
 
+import math
 from pathlib import Path
 
 import cv2
@@ -23,6 +24,7 @@ from shape_ai.data.preprocess import center_square
 VIEW_SIZE = 128  # the network looks at the middle square of the picture, at this size
 MIN_AREA = 0.03  # an object must cover at least this share of the view
 BORDER = 16  # pixels added on every side for the look from further away
+BODY_SHARE = 0.5  # loose bits narrower than half the object are cut off
 OUTLINE_SIZE = 64  # size of the cut-out outline that the judge sees
 
 # When is an object a sheet of paper? Chosen on the validation pictures.
@@ -97,7 +99,7 @@ class OutlineJudge(nn.Sequential):
     def __init__(self) -> None:
         blocks = [
             nn.Sequential(*double_conv(a, b), nn.MaxPool2d(2))
-            for a, b in zip((1, 16, 32, 64), (16, 32, 64, 96))
+            for a, b in zip((2, 16, 32, 64), (16, 32, 64, 96))
         ]
         super().__init__(
             *blocks, nn.Flatten(), nn.Dropout(0.3), nn.Linear(96 * 4 * 4, len(ANSWER_NAMES))
@@ -134,10 +136,10 @@ class OutlineFinder:
         if has_drawing and looks_like_paper(view, mask):
             return None
         outline = cut_out(certainty, mask)
-        batch = torch.from_numpy(outline)[None, None].float() / 255
+        batch = torch.from_numpy(outline).unsqueeze(0).float() / 255
         with torch.no_grad():
             probabilities = self.judge(batch).softmax(dim=1)[0]
-        return probabilities, draw_silhouette(outline)
+        return probabilities, draw_silhouette(outline[1])
 
 
 def shrink_view(image: np.ndarray) -> np.ndarray:
@@ -172,22 +174,47 @@ def looks_like_paper(view: np.ndarray, mask: np.ndarray) -> bool:
 
 
 def cut_out(certainty: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Return the object alone, large and in the middle of a 64x64 picture.
+    """Return two pictures of the object, large and in the middle: (2, 64, 64).
 
-    255 means "surely the object", 0 "surely not", and values between show doubts.
+    The first shows it as it was found, the second only its main body, see keep_main_body.
+    255 means "surely the object", 0 "surely not", and values between show doubts. The main
+    body decides the size and position, so a lamp above the object does not shift it.
     """
     # Keep the soft edge of this object, but nothing of other objects.
     near = cv2.dilate(mask.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
-    certainty = np.where(near, certainty, 0).astype(np.float32)
-    rows, columns = np.nonzero(mask)
+    body = keep_main_body(mask)
+    rows, columns = np.nonzero(body)
     scale = OUTLINE_SIZE / (1.4 * max(np.ptp(rows), np.ptp(columns), 1))
     middle = OUTLINE_SIZE / 2
     move = np.float32([
         [scale, 0, middle - scale * (columns.min() + columns.max()) / 2],
         [0, scale, middle - scale * (rows.min() + rows.max()) / 2],
     ])
-    outline = cv2.warpAffine(certainty, move, (OUTLINE_SIZE, OUTLINE_SIZE))
-    return (outline * 255).astype(np.uint8)
+    pictures = [np.where(area, certainty, 0).astype(np.float32) for area in (near, body)]
+    size = (OUTLINE_SIZE, OUTLINE_SIZE)
+    return np.stack([(cv2.warpAffine(p, move, size) * 255).astype(np.uint8) for p in pictures])
+
+
+def keep_main_body(mask: np.ndarray) -> np.ndarray:
+    """Remove loose bits that hang on the object, such as a lamp or a piece of a hand.
+
+    Shaving off a thick layer all around makes the bits disappear and leaves the core of the
+    object. Growing the core back by a little more than that layer returns its corners.
+    """
+    side = math.sqrt(mask.sum())
+    layer = max(3, int(BODY_SHARE * side)) | 1  # brushes need an odd size
+    edge = layer + 2  # room to work in, so that the picture border does not matter
+    area = np.pad(mask.astype(np.uint8), edge)
+    core = _largest_area(cv2.erode(area, _disc(layer)) > 0)
+    if core is None:
+        return mask
+    grown = cv2.dilate(core.astype(np.uint8), _disc(layer + 2 * max(1, int(0.05 * side))))
+    body = _largest_area((grown > 0) & (area > 0))
+    return mask if body is None else body[edge:-edge, edge:-edge]
+
+
+def _disc(size: int) -> np.ndarray:
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
 
 
 def _three_looks(net: OutlineNet, view: np.ndarray) -> list[np.ndarray]:

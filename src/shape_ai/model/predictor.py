@@ -24,9 +24,10 @@ DEFAULT_THRESHOLD = 0.80
 # the middle 75% and 55% of that square. A small drawing then fills more of the view.
 CLOSER_LOOKS: tuple[float, ...] = (1.0, 0.75, 0.55)
 
-# How sure the answer about the outline of a held object must be. Chosen on the validation
-# pictures: 276 of 399 held shapes named, 3 wrong, and none of the held unknown shapes.
-OUTLINE_THRESHOLD = 0.85
+# Square or rectangle? A print, or a hand next to the object, can fool the network that sees
+# the whole picture. If the outline says the other one of the two, and is this sure, it wins.
+OUTLINE_WINS = 0.97
+SQUARE_OR_RECTANGLE = ("square", "rectangle")
 
 
 @dataclass(frozen=True)
@@ -68,8 +69,9 @@ class ShapePredictor:
            crease in a hand.
         2. At the whole picture. "Unknown" counts as a sure answer from here on.
         3. At the middle of the picture, closer and closer.
-        4. If there is still no shape: at the outline of the object that is held up, see
-           outline_finder.py. Like the first look, it only counts when it names a shape.
+        4. At the outline of the object that is held up, see outline_finder.py. Like the
+           first look, it only counts when it names a shape.
+           It can also correct a square to a rectangle, or the other way round.
 
         Every extra look is one more chance to be wrong, so looks at a part of the picture
         must be surer: 90% when the threshold is 80%. If no look is sure enough, the
@@ -83,13 +85,17 @@ class ShapePredictor:
                 return replace(drawing, view=copy)
 
         answer = self._look_at_picture(image, closer_threshold)
-        if answer.label is None and self.outlines is not None:
-            found = self.outlines.predict(image, has_drawing=copy is not None)
-            if found is not None:
-                probabilities, silhouette = found
-                held = decide(probabilities, max(self.threshold, OUTLINE_THRESHOLD))
-                if held.label is not None:
-                    return replace(held, view=silhouette)
+        if self.outlines is None or answer.label not in (None, *SQUARE_OR_RECTANGLE):
+            return answer
+        found = self.outlines.predict(image, has_drawing=copy is not None)
+        if found is None:
+            return answer
+        probabilities, silhouette = found
+        held = decide(probabilities, self.threshold if answer.label is None else OUTLINE_WINS)
+        if held.label is None or held.label == answer.label:
+            return answer
+        if answer.label is None or held.label in SQUARE_OR_RECTANGLE:
+            return replace(held, view=silhouette)
         return answer
 
     def _look_at_picture(self, image: np.ndarray, closer_threshold: float) -> Prediction:
