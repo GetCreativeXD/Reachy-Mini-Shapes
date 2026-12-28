@@ -40,7 +40,8 @@ class ResponseBuilder(Protocol):
 class RobotOutput(Protocol):
     """Gives the result to people. Real ones: outputs.ConsoleOutput and JsonOutput.
 
-    Step 08 can add one that speaks result.message, and step 09 one that moves the robot.
+    Step 09 can add one that moves the robot. Spoken answers depend on the question, so they
+    are made in shape_ai.speech.
     """
 
     def show(self, result: ShapeResult) -> None: ...

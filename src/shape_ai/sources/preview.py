@@ -1,6 +1,6 @@
 """Show the camera live in a window, so you can line up a shape before it is judged."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -21,14 +21,23 @@ class PreviewSource(ImageSource):
     read() waits for the space key, saves the picture and returns it. It returns None, "no
     more pictures", when you press q or close the window.
 
+    question_ready is for a conversation: read() then also returns as soon as it gives True,
+    for example because someone typed a question.
+
     Saving matters: when an answer is strange, only the picture itself can tell you why.
     """
 
     WINDOW = "What the camera sees"
 
-    def __init__(self, camera: ImageSource, folder: Path) -> None:
+    def __init__(
+        self,
+        camera: ImageSource,
+        folder: Path,
+        question_ready: Callable[[], bool] = lambda: False,
+    ) -> None:
         self.camera = camera
         self.folder = folder  # the pictures can show your home: keep it out of git
+        self.question_ready = question_ready
         self.answer = "Hold a shape inside the box"
 
     def read(self) -> np.ndarray | None:
@@ -38,7 +47,7 @@ class PreviewSource(ImageSource):
             key = cv2.waitKey(30) & 0xFF
             if key in (ord("q"), ESCAPE) or window_closed(self.WINDOW):
                 return None
-            if key == ord(" "):
+            if key == ord(" ") or self.question_ready():
                 self.name = str(self._save(image))
                 return image
         return None
