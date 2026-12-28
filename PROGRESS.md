@@ -835,6 +835,19 @@ more names are read completely, and one badge is read worse. Reading takes about
 
 **Logos:** Ben decided not to build a larger search for logos.
 
+## 28. What a book is about (December 28)
+
+Ben's test with three books: two were found, but only with their year. The third was not found,
+because a part of its title could not be read.
+
+- `src/shape_ai/lookup/book_story.py`: gets a short description from Apple Books, Open Library or the
+  Internet Archive. If there is none, the robot says so and names the subjects of the book.
+- `src/shape_ai/lookup/exact.py`: with the author on the cover, a part of the title is enough. Praise on
+  the cover is ignored. If Open Library finds nothing, Apple Books is asked.
+
+**Checked** on the live websites with the words that the robot had read: all three books are found and
+get a description, and so do two earlier ones.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -851,9 +864,9 @@ more names are read completely, and one badge is read worse. Reading takes about
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 425 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 438 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
-**On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
-which hold the speech work and this file, were only on the Mac when this was written. The trained
+**On GitHub:** Ben pushed everything up to `294aeea`, the deep descriptions. Later commits,
+such as reading words and looking things up, were only on the Mac when this was written. The trained
 models, personal photos, webcam pictures and other people's photos stay out of git on purpose.
