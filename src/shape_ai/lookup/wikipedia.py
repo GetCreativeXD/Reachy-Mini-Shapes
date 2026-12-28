@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -23,11 +24,13 @@ API = "https://en.wikipedia.org/w/api.php"
 # Says what kind of program is asking. Wikipedia likes to see an email address here too, and then
 # allows more questions per second. We need very few, so we leave out who you are.
 USER_AGENT = "object-facts-lookup/1.0 (small learning program)"
+PAUSES = (0, 1.5)  # seconds before the first and the second try
 TIMEOUT = 5  # seconds; the camera window stands still while we wait
 
 TITLES_FILE = Path(__file__).with_name("article_titles.txt")
 SENTENCES = 2  # enough to learn something, short enough to listen to
 LONGEST = 350  # characters
+RESULTS = 15  # how many articles a search returns
 
 OFFLINE = "I could not reach Wikipedia. Is the internet on?"
 BUSY = "Wikipedia did not want to answer right now. Try again in a minute."
@@ -73,7 +76,7 @@ def possible_titles(name: str, known: dict[str, str]) -> list[str]:
     return list(dict.fromkeys(title[0].upper() + title[1:] for title in titles))
 
 
-def first_sentences(text: str) -> str:
+def first_sentences(text: str, count: int = SENTENCES, longest: int = LONGEST) -> str:
     """The start of an article, made easy to listen to."""
     # Text in brackets is mostly pronunciation and old names. The loop also removes brackets
     # inside brackets, from the inside out.
@@ -84,11 +87,11 @@ def first_sentences(text: str) -> str:
     # A sentence ends with . ! or ? before a space and a capital letter.
     sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
     short = sentences[0]
-    for sentence in sentences[1:SENTENCES]:
-        if len(short) + len(sentence) < LONGEST:
+    for sentence in sentences[1:count]:
+        if len(short) + len(sentence) < longest:
             short += " " + sentence
-    if len(short) > LONGEST:  # one very long sentence: stop after a whole word
-        short = short[:LONGEST].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    if len(short) > longest:  # one very long sentence: stop after a whole word
+        short = short[:longest].rsplit(" ", 1)[0].rstrip(",;:") + "..."
     return short
 
 
@@ -107,30 +110,58 @@ class Wikipedia:
 
 def ask_wikipedia(titles: list[str]) -> dict:
     """Ask for the introductions of all these articles in one go."""
+    return _query({
+        "titles": "|".join(titles),
+        "redirects": 1,  # "Cell phone" leads to the article "Mobile phone"
+        "prop": "extracts|pageprops|info",
+    })
+
+
+def search_wikipedia(words: str) -> list[dict]:
+    """The articles that fit these words best, the best first."""
+    reply = _query({
+        "generator": "search", "gsrsearch": words, "gsrlimit": RESULTS, "exlimit": RESULTS,
+        # The description is one short line, such as "1813 novel by Jane Austen".
+        "prop": "extracts|pageprops|info|description",
+    })
+    return sorted(reply.get("pages", []), key=lambda page: page.get("index", RESULTS))
+
+
+def _query(question: dict) -> dict:
+    question = {
+        "action": "query", "format": "json", "formatversion": 2, "inprop": "url",
+        "exintro": 1, "explaintext": 1,  # only the introduction, without layout
+        "ppprop": "disambiguation",  # marks pages that only list meanings of a word
+        **question,
+    }
+    for pause in PAUSES:  # the search is sometimes too busy for a moment
+        time.sleep(pause)
+        reply = get_json(API, question, OFFLINE, BUSY)
+        if "error" not in reply:
+            return reply.get("query", {})  # a search without results has no "query"
+    raise LookupFailed(BUSY)
+
+
+def get_json(
+    address: str, question: dict, offline: str, busy: str, timeout: float = TIMEOUT
+) -> dict:
+    """Ask a website for programs one question. offline and busy: what to say if it fails."""
     # Python from python.org on a Mac may not know which websites to trust. The certifi package
     # has that list. Without it, the safe connection would be refused.
     os.environ.setdefault("SSL_CERT_FILE", certifi.where())
-    question = {
-        "action": "query", "format": "json", "formatversion": 2,
-        "titles": "|".join(titles),
-        "redirects": 1,  # "Cell phone" leads to the article "Mobile phone"
-        "prop": "extracts|pageprops|info", "inprop": "url",
-        "exintro": 1, "explaintext": 1,  # only the introduction, without layout
-        "ppprop": "disambiguation",  # marks pages that only list meanings of a word
-    }
-    request = Request(f"{API}?{urlencode(question)}", headers={"User-Agent": USER_AGENT})
+    request = Request(f"{address}?{urlencode(question)}", headers={"User-Agent": USER_AGENT})
     try:
-        with urlopen(request, timeout=TIMEOUT) as response:
+        with urlopen(request, timeout=timeout) as response:
             reply = json.load(response)
-    except HTTPError as error:  # Wikipedia did answer, but with an error, such as "too busy"
-        raise LookupFailed(BUSY) from error
+    except HTTPError as error:  # the website did answer, but with an error, such as "too busy"
+        raise LookupFailed(busy) from error
     except OSError as error:  # no internet, or no answer in time
-        raise LookupFailed(OFFLINE) from error
+        raise LookupFailed(offline) from error
     except ValueError as error:  # not JSON
-        raise LookupFailed(BUSY) from error
-    if not isinstance(reply, dict) or "query" not in reply:
-        raise LookupFailed(BUSY)
-    return reply["query"]
+        raise LookupFailed(busy) from error
+    if not isinstance(reply, dict):
+        raise LookupFailed(busy)
+    return reply
 
 
 def choose(titles: list[str], reply: dict) -> Article | None:

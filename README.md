@@ -46,6 +46,7 @@ python -m pytest
 | **Ask questions, hear the answers** | `python scripts/talk.py photo.png`, or `--webcam --listen` to use your voice | [docs/speech.md](docs/speech.md) |
 | Hear a deep description of an object | Ask `talk.py` to "Describe the object" | [docs/descriptions.md](docs/descriptions.md) |
 | Hear facts about an object from Wikipedia | Ask `talk.py` "Tell me more about it" | [docs/lookup.md](docs/lookup.md) |
+| Hear exactly which book, game or product it is | Hold up something with writing and ask `talk.py` "Tell me more about it" | [docs/reading.md](docs/reading.md) |
 | Train the network that writes sentences | `python scripts/train_writer.py` | [docs/descriptions.md](docs/descriptions.md) |
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |
@@ -76,6 +77,8 @@ Scoring and predicting also need a trained model in
 | `src/shape_ai/app/` | The app that joins all the parts |
 | `src/shape_ai/speech/` | Understands a question and says the answer |
 | `src/shape_ai/describe/` | Describes the object, with our own sentence writer |
+| `src/shape_ai/reading/` | Reads the words on the object |
+| `src/shape_ai/lookup/` | Finds facts about the object online, from its name or its words |
 | `src/shape_ai/sources/` | Where images come from: file, webcam, later the robot |
 | `src/shape_ai/data/` | Code that creates and loads the shape images |
 | `src/shape_ai/baseline/` | OpenCV rules, for comparison with the model |

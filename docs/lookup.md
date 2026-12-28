@@ -1,7 +1,9 @@
 # Tell me more about it
 
-Hold up an object and ask "Tell me more about it". The robot names the object, looks that name up
-on Wikipedia, and says the first two sentences.
+Hold up an object and ask "Tell me more about it". If there is writing on it, the robot first tries
+to find out exactly which one it is, such as which book. [reading.md](reading.md) explains that
+part. If it can't, it names the kind of object, looks that name up on Wikipedia, and says the first
+two sentences. This page is about that.
 
 ## Run it
 
@@ -25,7 +27,8 @@ python scripts/talk.py --webcam --listen --offline   # never goes online
 
 ## What leaves your computer
 
-Only this question goes online, and only with the name of the object, such as "Mug". The picture,
+Only this question goes online, and only with the name of the object, such as "Mug", or with up to
+six lines of the largest print on it ([reading.md](reading.md) has the exact rules). The picture,
 your voice and your question stay on your computer. As with every website, Wikipedia sees the
 internet address of your home connection. "Describe the object" and "Search for similar examples"
 do not use the internet.
