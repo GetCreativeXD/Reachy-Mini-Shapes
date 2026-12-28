@@ -41,7 +41,7 @@ question: System Settings > Privacy & Security > Microphone, then restart the te
 | Question | Example of an answer |
 | --- | --- |
 | What shape do you see? | "I see a triangle." |
-| Describe the object | "I see a triangle. A triangle has three straight sides and three corners. I am 97 percent sure." |
+| Describe the object | Colors, size, place, what it might be, and a sentence by our own network. See [descriptions.md](descriptions.md) |
 | Find a triangle | "Yes, I see a triangle." or "No, I see a circle, not a triangle." |
 | Search for similar examples | "I see a triangle. The most similar pictures I know show 4 triangles and 1 square." |
 | Help | The list of questions |
@@ -118,7 +118,8 @@ can be very sure and wrong, so the app never says 100.
   camera.
 - On Claude's Linux computer, the real model answered all four questions about a triangle picture,
   and questions typed next to a real window worked, with a picture in place of the camera.
-- Not checked yet: a real person speaking, a real microphone, and `--listen` on the Mac.
+- Ben asked with a real voice on the Mac on 2026-12-28, and it worked. We have not counted how
+  often it mishears a real voice.
 - Paste one question at a time with `--webcam`. A second pasted line may wait.
 - `--webcam` does not work on Windows, and Windows has no voice here yet. Picture files do work.
 
@@ -128,6 +129,7 @@ can be very sure and wrong, so the app never says 100.
 | --- | --- |
 | `src/shape_ai/speech/commands.py` | Turns a question into an intent |
 | `src/shape_ai/speech/replies.py` | All the fixed answers |
+| `src/shape_ai/describe/` | The long description, see [descriptions.md](descriptions.md) |
 | `src/shape_ai/speech/speaker.py` | Says a sentence aloud |
 | `src/shape_ai/speech/microphone.py` | Records, and notices the end of a question |
 | `src/shape_ai/speech/transcriber.py` | Turns the recording into text with Whisper |

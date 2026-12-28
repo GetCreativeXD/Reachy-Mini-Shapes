@@ -4,9 +4,9 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 
 ## Start here next time
 
-Ben has not tried the two newest parts yet. Start with these two tests.
+Start with test 0, the newest part. Ben did test 1 on 2026-12-28, and the microphone worked.
 
-**First, install the new packages.** This is needed once:
+**On a new computer, first install the packages.** This is needed once:
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
@@ -14,7 +14,15 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-- [ ] **1. Ask with your voice.** Guide: [docs/speech.md](docs/speech.md).
+- [ ] **0. Try the deep descriptions.** Hold up a few different things and ask "Describe the object".
+      The first start downloads CLIP (354 MB). `models/writer.pt` must be there. Guide:
+      [docs/descriptions.md](docs/descriptions.md).
+
+```bash
+python scripts/talk.py --webcam --listen
+```
+
+- [x] **1. Ask with your voice.** Guide: [docs/speech.md](docs/speech.md).
 
 ```bash
 python scripts/talk.py --webcam --listen
@@ -42,11 +50,11 @@ python scripts/run_app.py --webcam
 Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
 the version before.
 
-- [ ] **3. Run the automatic tests on the Mac.** All 298 should pass: `python -m pytest`
+- [ ] **3. Run the automatic tests on the Mac.** All 330 should pass: `python -m pytest`
 - [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
       the Mac on the evening of December 27: `git push`
 - [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,
-      `data/photos/` and `data/webcam/` are not on GitHub, on purpose. Copy them to a private
+      `models/writer.pt`, `data/photos/` and `data/webcam/` are not on GitHub, on purpose. Copy them to a private
       place, such as an external drive.
 
 ## Make the model better
@@ -78,6 +86,14 @@ Ben paused this on December 27 to work on speech. Known weak spots, from our tes
 - [ ] Try a short training run on the Mac's graphics chip. Training there is untested:
       `python scripts/train_cnn.py --epochs 2 --checkpoint /tmp/try.pt --reports /tmp/try`
 
+## Make the descriptions better
+
+- [ ] Write a true sentence for each of about 100 webcam pictures of held things, and train the writer
+      a little further on them. It learned from everyday photos, and about 4 in 10 of its sentences
+      about Ben's webcam pictures were wrong.
+- [ ] Add your own things to `src/shape_ai/describe/object_names.txt`. No training is needed.
+- [ ] Read the words on a cover (text recognition).
+
 ## Choices for Ben to confirm
 
 Claude picked these so the work could continue. Changing the second or third means training
@@ -88,11 +104,13 @@ again.
       busy-room pictures it is 1.2 times.
 - [ ] An empty page counts as a rectangle, a diamond road sign as a square, a slice of pizza as
       a triangle, and a stop sign as unknown.
+- [ ] The long description uses CLIP, a ready-made model from OpenAI, as its eyes. The shape still
+      comes only from our own model.
 - [ ] You press space before you speak. The program does not listen all the time.
 - [ ] One second of quiet ends your question.
 - [ ] "Find a triangle" answers yes or no about the current picture. It does not search the room.
 
-## Step 08: speech (built, microphone not yet tried on the Mac)
+## Step 08: speech (done, except a language model)
 
 Goal: ask "What shape do you see?" and hear the answer. Plan:
 [STEP_08_SPEECH.md](Context%20files/STEP_08_SPEECH.md).
@@ -100,7 +118,8 @@ Goal: ask "What shape do you see?" and hear the answer. Plan:
 - [x] Typed questions first: "What shape do you see?", "Describe the object", "Find a triangle",
       "Search for similar examples"
 - [x] Speak the fixed answers aloud (works on the Mac)
-- [x] Understand spoken questions with Whisper (built; Ben still has to try it on the Mac)
+- [x] Understand spoken questions with Whisper (works on the Mac)
+- [x] Deep descriptions with our own sentence writer (built; Ben still has to try them on the Mac)
 - [ ] Fix what the first test with a real voice shows
 - [ ] Only later, a language model for freer conversation. It may only call a few safe functions
       and never control the motors directly.
@@ -119,7 +138,7 @@ Goal: the same program, with the robot's camera. Plan:
 
 ## Later ideas
 
-- [ ] Compare our similar picture search with a ready-made model such as CLIP or ViT. Ours uses
+- [ ] Compare our similar picture search with CLIP, which the descriptions already use. Ours uses
       the model's own view, so it cannot notice the model's mistakes.
 - [ ] Recognize more than one shape in a picture.
 - [ ] Update [docs/app.md](docs/app.md). Its "Checked" part still says that only one

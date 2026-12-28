@@ -6,6 +6,7 @@ Exactly what we did, step by step. What is left is in [TODO.md](TODO.md).
 | --- | --- |
 | [December 26](#december-26-2026) | Steps 00 to 07: from a plan to naming shapes from a live webcam |
 | [December 27](#december-27-2026) | Held objects, better squares, and step 08: questions with spoken answers |
+| [December 28](#december-28-2026) | Deep descriptions, with a network of our own that writes sentences |
 
 The current scores are at the end, in [Where we stopped](#where-we-stopped).
 
@@ -373,8 +374,7 @@ computer.
 # December 27, 2026
 
 The program learned to find an object that is held up to the webcam, got better at squares, and
-can now answer questions aloud. Step 08 (speech) is built, but nobody has tried the microphone on
-the Mac yet. Step 09 (robot) is not started.
+can now answer questions aloud. Step 08 (speech) is built. Step 09 (robot) is not started.
 
 | Part | Time | Result |
 | --- | --- | --- |
@@ -382,7 +382,7 @@ the Mac yet. Step 09 (robot) is not started.
 | [14. Squares](#14-squares-first-round-504-pm) | 5:04 PM | 9 of 13 right in a fresh test |
 | [15. Squares again](#15-squares-second-round-630-pm) | 6:30 PM | 16 of 20 earlier squares right, up from 12 |
 | [16. Typed questions](#16-typed-questions-and-spoken-answers-step-08-part-1-645-pm) | 6:45 PM | Works on the Mac |
-| [17. Microphone](#17-asking-by-microphone-step-08-part-2-744-pm) | 7:44 PM | Works on Linux, not tried on the Mac |
+| [17. Microphone](#17-asking-by-microphone-step-08-part-2-744-pm) | 7:44 PM | Works on the Mac with a real voice |
 
 **Ben's three object tests on the Mac**
 
@@ -584,13 +584,52 @@ already have. faster-whisper needs a package that has no version for Python 3.15
   to expect.
 
 **Result:** Whisper understood 18 of 20 questions from a computer voice. It heard "Help" as "Hell"
-twice. The whole chain worked on Linux with a virtual microphone.
-
-**Not tested yet:** a real voice, a real microphone, and `--listen` on the Mac.
+twice. The whole chain worked on Linux with a virtual microphone. On 2026-12-28 Ben tried it on the
+Mac with a real voice, and it worked.
 
 13 new tests, 298 in total, passed on Linux.
 
 Commits: `31b6cf9`, `a02dd52`. Guide: [docs/speech.md](docs/speech.md)
+
+# December 28, 2026
+
+Ben tried the microphone on the Mac, and it worked. Then Ben asked for deeper descriptions that
+depend on what the robot sees.
+
+## 18. Deep descriptions (built by 1 PM)
+
+**Built**
+
+- `src/shape_ai/describe/writer.py`: our own network that writes a sentence about a picture, one word
+  at a time. It has 11 million weights and knows 10,000 words.
+- `locate.py` and `measure.py` find the object and measure its colors, size, place and tilt.
+- `names.py` guesses what the object is, from the list in `object_names.txt`.
+- `wording.py` turns all of that into sentences. The picture itself chooses the words.
+- `scripts/talk.py` uses it for "Describe the object". `--short` gives the old answer.
+
+**Trained** on COCO: 118,000 photos with five sentences each, written by people. CLIP, a ready-made
+model from OpenAI, looked at every photo first (30 minutes). Then our writer trained for four rounds
+(95 minutes).
+
+**Decided by Claude:** CLIP as the eyes, because learning to see from zero needs millions of
+pictures. The shape still comes only from our own model. Words such as "man" and "woman" became
+"person" in the training sentences.
+
+**Problems found while testing**
+
+- The newest PyTorch can no longer open OpenAI's CLIP file. We now read the weights out of it
+  ourselves, without running anything in it.
+- The writer called a coaster "a cup" and a game disc "a frisbee". A sentence is now dropped if it
+  contradicts the measured facts or CLIP's guess.
+- Warm lamps made a white card look orange. The colors are now corrected for the light.
+
+**Result:** on 300 new photos, 66% of the important words in its sentences were also used by a person
+who described the photo. By luck it would be 9%. All 68 webcam pictures got a different description.
+About 6 in 10 of the writer's sentences about them were true, by Claude's own count.
+
+32 new tests, 330 in total, passed on Linux.
+
+Guide: [docs/descriptions.md](docs/descriptions.md)
 
 # Where we stopped
 
@@ -608,7 +647,7 @@ Commits: `31b6cf9`, `a02dd52`. Guide: [docs/speech.md](docs/speech.md)
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 298 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 330 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
