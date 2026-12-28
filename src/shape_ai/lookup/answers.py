@@ -3,10 +3,11 @@
 from collections.abc import Sequence
 from typing import Protocol
 
+from shape_ai.logo.finder import Logo
 from shape_ai.reading.object_text import quote
 from shape_ai.reading.text_reader import Line
 
-from .exact import Item, find_exact, is_private
+from .exact import WITH_TITLE, Item, find_exact, is_private
 from .product import NOT_IN_SHOPS, find_product, find_type, product_sentences
 from .wikipedia import Article, LookupFailed, first_sentences
 
@@ -31,41 +32,78 @@ class FactSource(Protocol):
     """Where the facts come from. Real one: Wikipedia. The tests use a fake one."""
 
     def find(self, name: str) -> Article | None: ...
+    def article(self, title: str) -> Article | None: ...
 
 
 def tell_exactly(
-    guesses: Sequence[NamedGuess], lines: Sequence[Line], facts: FactSource
+    guesses: Sequence[NamedGuess], lines: Sequence[Line], facts: FactSource,
+    logo: Logo | None = None,
 ) -> tuple[str, str]:
-    """Like tell_more, but first try to find out which one it is, from the words on it.
+    """Like tell_more, but first try to find out which one it is.
 
-    lines: what was read on the object. Without any, this is the same as tell_more.
+    lines: what was read on the object. Printed words say it best, so they come first.
+    logo: the brand whose logo was recognized. It is used if the words did not help.
     """
     words = quote(lines)
-    if not words:
-        return tell_more(guesses, facts)
     kinds = {guess.name: guess.probability for guess in guesses}
-    if is_private(kinds):
-        text, link = tell_more(guesses, facts)
-        return PRIVATE_WORDS if text == UNSURE else f"{PRIVATE_WORDS} {text}", link
+    before = ""
+    if words and is_private(kinds):
+        before = PRIVATE_WORDS
+    elif words:
+        try:
+            item = find_exact(lines, kinds)
+        except LookupFailed as problem:
+            return f'On it I read: "{words}". {problem}', ""
+        if item and item.brand:
+            return tell_product(item, lines, kinds), item.link
+        if item:
+            facts_text = f" {item.source} says: {item.summary}" if item.summary else ""
+            return f"{item.sentence}{facts_text}", item.link
+        before = f'On it I read: "{words}"'
+    if logo:
+        text, link = tell_logo(logo, lines, kinds, facts)
+        # The words of a private thing were not looked up. The name of the brand is from our list.
+        return f"{before.rstrip('.')}. {text}" if before else text, link
+
+    text, link = tell_more(guesses, facts)
+    if before.startswith("On it"):
+        before += ", but I could not find out which one it is."
+    if before and text == UNSURE:
+        return before, link
+    return f"{before} {text}".strip(), link
+
+
+def tell_logo(
+    logo: Logo, lines: Sequence[Line], kinds: dict[str, float], facts: FactSource
+) -> tuple[str, str]:
+    """About a thing with a logo on it. Only the name of the brand and the type go online."""
+    name = logo.brand.name
+    kind = max(kinds, key=kinds.get, default=None)
+    if kind and kinds[kind] >= SURE_ENOUGH and kind not in WITH_TITLE:
+        sentence = f"This looks like {kind} with the logo of {name}."
+    else:
+        sentence = f"I think I see the logo of {name}."
     try:
-        item = find_exact(lines, kinds)
+        article = facts.article(logo.brand.article)
     except LookupFailed as problem:
-        return f'On it I read: "{words}". {problem}', ""
-    if item is None:
-        text, link = tell_more(guesses, facts)
-        general = "" if text == UNSURE else f" {text}"
-        return f'On it I read: "{words}", but I could not find out which one it is.{general}', link
-    if item.brand:
-        return tell_product(item, lines, kinds), item.link
-    facts_text = f" {item.source} says: {item.summary}" if item.summary else ""
-    return f"{item.sentence}{facts_text}", item.link
+        return f"{sentence} {problem}", ""
+    if article is None:
+        return f"{sentence} I found nothing about {name} on Wikipedia.", ""
+    item = Item(sentence, article.summary, "Wikipedia", article.link, brand=name)
+    return tell_product(item, lines, kinds, by_logo=True), article.link
 
 
-def tell_product(item: Item, lines: Sequence[Line], kinds: dict[str, float]) -> str:
-    """About a thing of which we know the brand: first the product, then who makes it."""
+def tell_product(
+    item: Item, lines: Sequence[Line], kinds: dict[str, float], by_logo: bool = False
+) -> str:
+    """About a thing of which we know the brand: first the product, then who makes it.
+
+    A logo is on many things that the brand did not make, so then we keep item.sentence.
+    """
     kind = find_type(lines, kinds)
-    parts = [f"This looks like {kind} from {item.brand}." if kind else item.sentence]
-    if kind and kind not in NOT_IN_SHOPS:
+    named = kind and not by_logo
+    parts = [f"This looks like {kind} from {item.brand}." if named else item.sentence]
+    if kind and kind not in NOT_IN_SHOPS | WITH_TITLE:
         product = find_product(item.brand, kind, lines)
         if product:
             parts.append(product_sentences(product))

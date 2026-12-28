@@ -9,6 +9,7 @@ from shape_ai.app.pipeline import ShapeApp
 from shape_ai.app.result import ShapeResult
 from shape_ai.describe.describer import Description
 from shape_ai.describe.names import Guess
+from shape_ai.logo.finder import Logo, logo_sentence
 from shape_ai.lookup.answers import NO_NAMES, SWITCHED_OFF, FactSource, tell_exactly
 from shape_ai.reading.object_text import words_sentence
 from shape_ai.reading.text_reader import Line
@@ -40,6 +41,12 @@ class WordReader(Protocol):
     def read(self, image: np.ndarray, shape: str | None) -> list[Line]: ...
 
 
+class BrandFinder(Protocol):
+    """Recognizes a logo on the object. Real one: shape_ai.logo.finder.LogoFinder."""
+
+    def find(self, image: np.ndarray, result: ShapeResult, has_words: bool) -> Logo | None: ...
+
+
 class Conversation:
     def __init__(
         self,
@@ -48,12 +55,14 @@ class Conversation:
         describer: PictureDescriber | None = None,  # None: the short, fixed description
         facts: FactSource | None = None,  # None: never look anything up online
         reader: WordReader | None = None,  # None: don't read the words on the object
+        logos: BrandFinder | None = None,  # None: don't look for logos
     ) -> None:
         self.app = app
         self.speaker = speaker
         self.describer = describer
         self.facts = facts
         self.reader = reader
+        self.logos = logos
 
     def ask(self, question: str, image: np.ndarray, picture: str = "picture") -> Answer:
         """Answer a question about an RGB image, and start saying the answer."""
@@ -67,9 +76,10 @@ class Conversation:
                 # One answer for both: the description contains the similar photos.
                 description = self.describer.describe(image, result)
                 text, examples = description.text, description.examples
-                # The words come first: they say best which one it is.
-                words = words_sentence(self._read(image, result))
-                text = f"{words} {text}" if words else text
+                # The words and the logo come first: they say best which one it is.
+                words = words_sentence(self._read(image, result)) or ""
+                logo = logo_sentence(self._find_logo(image, result, bool(words)), words)
+                text = " ".join(filter(None, [words, logo, text]))
             elif command.intent is Intent.TELL_MORE:
                 text, link = self._tell_more(image, result)
             else:
@@ -80,16 +90,21 @@ class Conversation:
         return Answer(text, examples, link, finished=command.intent is Intent.QUIT)
 
     def _tell_more(self, image: np.ndarray, result: ShapeResult) -> tuple[str, str]:
-        """Name the object and read the words on it, on this computer.
+        """Name the object, read the words and find a logo on it, on this computer.
 
-        Only the name, or a few of the largest words, go to the internet. Never the picture.
+        Only names, or a few of the largest words, go to the internet. Never the picture.
         """
         if self.facts is None:
             return SWITCHED_OFF, ""
         if self.describer is None:
             return NO_NAMES, ""
         guesses = self.describer.guess_names(image, result)
-        return tell_exactly(guesses, self._read(image, result), self.facts)
+        lines = self._read(image, result)
+        logo = self._find_logo(image, result, bool(words_sentence(lines)))
+        return tell_exactly(guesses, lines, self.facts, logo)
 
     def _read(self, image: np.ndarray, result: ShapeResult) -> list[Line]:
         return self.reader.read(image, result.shape) if self.reader else []
+
+    def _find_logo(self, image: np.ndarray, result: ShapeResult, has_words: bool) -> Logo | None:
+        return self.logos.find(image, result, has_words) if self.logos else None

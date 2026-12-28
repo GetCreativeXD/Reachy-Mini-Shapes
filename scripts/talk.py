@@ -15,6 +15,8 @@ products, never a picture. --offline switches it off. See docs/reading.md.
 If there is writing on the object, both "Describe the object" and "Tell me more about it" read it.
 The first time, this downloads two reading networks (27 MB) to models/reader. See docs/reading.md.
 
+Both also look for the logo of a well-known brand, without the internet. See docs/logos.md.
+
 "Describe the object" gives a long answer: colors, size, place, what the object might be, similar
 photos from models/photo_store, and a sentence written by our own network. The similar photos are
 drawn in reports/similar_objects.png. No picture leaves this computer. The first time, it
@@ -41,6 +43,8 @@ from shape_ai.app.build import AppConfig, build_app  # noqa: E402
 from shape_ai.describe.describer import Describer  # noqa: E402
 from shape_ai.describe.examples import draw_examples  # noqa: E402
 from shape_ai.describe.object_search import PHOTO_KIND  # noqa: E402
+from shape_ai.describe.pieces import WordCutter  # noqa: E402
+from shape_ai.logo.finder import LogoFinder, read_brands  # noqa: E402
 from shape_ai.lookup.wikipedia import Wikipedia  # noqa: E402
 from shape_ai.reading.object_text import ObjectReader  # noqa: E402
 from shape_ai.sources import FileSource, PreviewSource, SourceError, WebcamSource  # noqa: E402
@@ -174,7 +178,11 @@ def main() -> int:
         describer = None if args.short else load_describer(PROJECT / "models")
         reader = None if args.short else load_reader(PROJECT / "models")
         facts = None if args.offline else Wikipedia()
-        conversation = Conversation(app, speaker, describer, facts, reader)
+        # The logos need CLIP, which the describer has loaded already.
+        logos = describer and LogoFinder(
+            describer.clip, WordCutter(), read_brands(), describer.outlines
+        )
+        conversation = Conversation(app, speaker, describer, facts, reader, logos)
         print('Ask a question, such as "What shape do you see?". Type help or quit.')
         if args.listen:
             print("To ask aloud, press enter without typing, and speak.")

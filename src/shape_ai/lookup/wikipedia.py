@@ -30,6 +30,8 @@ TIMEOUT = 5  # seconds; the camera window stands still while we wait
 TITLES_FILE = Path(__file__).with_name("article_titles.txt")
 SENTENCES = 2  # enough to learn something, short enough to listen to
 LONGEST = 350  # characters
+# This is a part of a name and not the end of a sentence: "The H. J." or "Dr."
+SHORT_FORM = re.compile(r"\b([A-Z]|Dr|Mr|Mrs|St|Ing|h\.c)\.$")
 RESULTS = 15  # how many articles a search returns
 
 OFFLINE = "I could not reach Wikipedia. Is the internet on?"
@@ -85,7 +87,12 @@ def first_sentences(text: str, count: int = SENTENCES, longest: int = LONGEST) -
         before, text = text, re.sub(r"\s*\([^()]*\)", "", text)
     text = re.sub(r"\s+([,.;])", r"\1", " ".join(text.split()))
     # A sentence ends with . ! or ? before a space and a capital letter.
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+    sentences = []
+    for piece in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+        if sentences and SHORT_FORM.search(sentences[-1]):
+            sentences[-1] += " " + piece
+        else:
+            sentences.append(piece)
     short = sentences[0]
     for sentence in sentences[1:count]:
         if len(short) + len(sentence) < longest:
@@ -106,6 +113,12 @@ class Wikipedia:
             titles = possible_titles(name, self.titles)
             self._known[name] = choose(titles, ask_wikipedia(titles))
         return self._known[name]
+
+    def article(self, title: str) -> Article | None:
+        """The article with exactly this title. LookupFailed when offline."""
+        if title not in self._known:
+            self._known[title] = choose([title], ask_wikipedia([title]))
+        return self._known[title]
 
 
 def ask_wikipedia(titles: list[str]) -> dict:

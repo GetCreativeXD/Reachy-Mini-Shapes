@@ -2,7 +2,7 @@
 
 Hold up an object and ask "Tell me more about it". If there is writing on it, the robot first tries
 to find out exactly which one it is, such as which book. [reading.md](reading.md) explains that
-part. If it can't, it names the kind of object, looks that name up on Wikipedia, and says the first
+part. A logo of a well-known brand helps too: [logos.md](logos.md). If it can't, it names the kind of object, looks that name up on Wikipedia, and says the first
 two sentences. This page is about that.
 
 ## Run it

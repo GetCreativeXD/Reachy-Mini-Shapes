@@ -1,0 +1,198 @@
+# Brands that the robot can recognize by their logo. Add a line to teach it another one.
+# No training is needed: CLIP has seen the logos of well-known brands next to their names.
+#
+# If the name also means something else, write what kind of brand it is after "=". That is what
+# is looked up on Wikipedia, for example: Apple = Apple Inc.
+
+# Clothes and shoes
+Nike = Nike, Inc.
+Adidas
+Puma = Puma (brand)
+Reebok
+New Balance
+Converse = Converse (brand)
+Vans
+Under Armour
+Fila = Fila (company)
+Asics
+Champion = Champion (sportswear)
+Lacoste
+Ralph Lauren = Ralph Lauren Corporation
+Tommy Hilfiger = Tommy Hilfiger (company)
+Levi's = Levi Strauss & Co.
+The North Face
+Patagonia = Patagonia, Inc.
+Columbia Sportswear
+Timberland = Timberland (company)
+Jordan = Air Jordan
+Crocs
+Gucci
+Louis Vuitton
+Chanel
+Versace
+Rolex
+Carhartt
+Supreme = Supreme (brand)
+H&M
+Gap = Gap Inc.
+
+# Computers, phones and games
+Apple = Apple Inc.
+Samsung
+Sony
+Microsoft
+Google
+Dell
+HP = HP Inc.
+Lenovo
+Asus
+Acer = Acer Inc.
+Logitech
+Intel
+AMD
+Nvidia
+LG = LG Corporation
+Panasonic
+Philips
+Bose = Bose Corporation
+JBL
+Beats = Beats Electronics
+Canon = Canon Inc.
+Nikon
+GoPro
+Fujifilm
+Kodak
+Motorola
+Nokia
+BlackBerry
+Huawei
+Xiaomi
+Android = Android (operating system)
+Windows = Microsoft Windows
+Linux
+Ubuntu
+Raspberry Pi
+Arduino
+PlayStation
+Xbox
+Nintendo
+Sega
+Steam = Steam (service)
+Roku
+Amazon = Amazon (company)
+Kindle = Amazon Kindle
+Netflix
+Spotify
+YouTube
+Facebook
+Instagram
+Twitter
+TikTok
+WhatsApp
+Snapchat
+Reddit
+LinkedIn
+Discord
+GitHub
+Firefox
+Google Chrome
+
+# Food and drinks
+Coca-Cola
+Pepsi
+Sprite = Sprite (drink)
+Fanta
+Dr Pepper
+Mountain Dew
+Red Bull
+Monster Energy
+Gatorade
+Starbucks
+Dunkin'
+McDonald's
+Burger King
+KFC
+Wendy's
+Subway = Subway (restaurant)
+Taco Bell
+Pizza Hut
+Domino's
+Chipotle = Chipotle Mexican Grill
+Nestle
+Nescafe
+Nutella
+Kellogg's
+Heinz
+Lay's
+Doritos
+Pringles
+Oreo
+KitKat = Kit Kat
+M&M's
+Snickers
+Hershey's = The Hershey Company
+Ben & Jerry's
+Heineken
+Budweiser
+Corona = Corona (beer)
+Guinness
+Jack Daniel's
+
+# Cars and motorbikes
+Toyota
+Honda
+Ford = Ford Motor Company
+Chevrolet
+BMW
+Mercedes-Benz
+Audi
+Volkswagen
+Porsche
+Ferrari
+Lamborghini
+Tesla = Tesla, Inc.
+Nissan
+Hyundai = Hyundai Motor Company
+Kia
+Mazda
+Subaru
+Jeep
+Volvo
+Lexus
+Jaguar = Jaguar Cars
+Renault
+Peugeot
+Harley-Davidson
+Yamaha = Yamaha Corporation
+Suzuki
+Kawasaki = Kawasaki Heavy Industries
+
+# Shops, tools, companies and others
+Target = Target Corporation
+Walmart
+Costco
+IKEA
+FedEx
+UPS = United Parcel Service
+Shell = Shell plc
+BP
+Visa = Visa Inc.
+Mastercard
+Lego
+Disney = The Walt Disney Company
+Pokemon = Pokémon
+Hello Kitty
+Batman
+Superman
+Star Wars
+NASA
+Playboy
+DeWalt
+Bosch = Robert Bosch GmbH
+Dyson = Dyson (company)
+Colgate = Colgate (toothpaste)
+Nivea
+Dove = Dove (toiletries)
+Gillette
+Band-Aid
+Michelin
