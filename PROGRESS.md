@@ -631,6 +631,48 @@ About 6 in 10 of the writer's sentences about them were true, by Claude's own co
 
 Guide: [docs/descriptions.md](docs/descriptions.md)
 
+## 19. Object facts from Wikipedia (December 28)
+
+Ben asked for a way to look up an object's name online, without sending a picture.
+
+**Built**
+
+- `src/shape_ai/lookup/`: takes the name of the object, finds the article on Wikipedia, and keeps the
+  first two sentences. It needs no account, key or new package.
+- `scripts/talk.py` has the new question "Tell me more about it". `--offline` switches it off.
+
+**Decided by Claude:** Wikipedia as the source. An unsure name is not looked up. Only this question
+goes online, and only the name of the object is sent.
+
+**Problems found while testing**
+
+- Some names mean many things: "speaker", "keyboard", "coaster". `article_titles.txt` now says which
+  article we mean.
+- Wikipedia limits how often one internet address may ask. The robot then says that Wikipedia is
+  busy, and not that the internet is off.
+
+**Result:** every name in `object_names.txt` leads to a fitting article on the real Wikipedia, by
+Claude's own reading.
+
+Guide: [docs/lookup.md](docs/lookup.md)
+
+## 20. First test by Ben, and what it changed (December 28)
+
+Ben held up a remote and a cup with flamingos. The remote was named correctly. The answer about
+the cup was wrong: it talked about video games.
+
+**The cause:** the camera picture was taken after the question had ended. By then the cup was
+already out of view. In an earlier picture, with the cup in it, the writer said "a person holding
+a glass with a bird on it". That question was "What is this?", which only gave the shape.
+
+**What changed:**
+
+- The picture of the moment you start to speak is judged (`sources/preview.py`,
+  `speech/questions.py`).
+- "What is this?" and "What am I holding?" now describe the object (`speech/commands.py`).
+
+All 361 tests pass on Linux. More training for the sentence writer is in progress.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -647,7 +689,7 @@ Guide: [docs/descriptions.md](docs/descriptions.md)
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 330 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 361 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,

@@ -14,8 +14,9 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-- [ ] **0. Try the deep descriptions.** Hold up a few different things and ask "Describe the object".
-      The first start downloads CLIP (354 MB). `models/writer.pt` must be there. Guide:
+- [ ] **0. Hold up the cup again.** The first test on 2026-12-28 missed the flamingo cup, because
+      the picture was taken after the question, when the cup was already gone. Now the picture is
+      taken when you start to speak, and "What is this?" describes the object too. Guide:
       [docs/descriptions.md](docs/descriptions.md).
 
 ```bash
@@ -39,6 +40,9 @@ a shape, press space in the camera window, wait for "Listening...", and ask. Try
 Compare "You said: ..." in the terminal with what you really said. That shows whether it misheard
 you or misjudged the shape.
 
+- [ ] **1b. Ask for facts.** Hold up an object and ask "Tell me more about it". This needs the internet.
+      Guide: [docs/lookup.md](docs/lookup.md).
+
 - [ ] **2. Test the newest squares version with new objects.** Hold up about 10 objects you have
       not used before, mostly squares, close and with the flat side toward the camera. Write down
       what you held up and what the program said.
@@ -50,7 +54,7 @@ python scripts/run_app.py --webcam
 Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
 the version before.
 
-- [ ] **3. Run the automatic tests on the Mac.** All 330 should pass: `python -m pytest`
+- [ ] **3. Run the automatic tests on the Mac.** All 361 should pass: `python -m pytest`
 - [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
       the Mac on the evening of December 27: `git push`
 - [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,
