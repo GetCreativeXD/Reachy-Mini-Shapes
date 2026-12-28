@@ -10,9 +10,13 @@ from shape_ai.data.preprocess import center_square
 from shape_ai.describe.locate import SIDE, locate
 from shape_ai.model.outline_finder import OutlineFinder
 
+from .round_text import add_round_text
 from .text_reader import Line, TextReader
 
 ROOM = 0.05  # look a little past the outline, which is never exact
+# The largest letters must be at least this high, compared with the object. Smaller print, such
+# as the sticker on a banana, does not name the thing.
+LARGE_ENOUGH = 0.035
 MAIN_SIZE = 0.4  # compared with the largest letters. Titles and names are printed large
 MOST_LINES = 6
 CLEAR = 0.85  # certainty that a line needs before we say it or look it up
@@ -41,21 +45,27 @@ class ObjectReader:
         room = ROOM * max(right - left, bottom - top)
         x1, y1 = (max(0, int((side - room) * zoom)) for side in (left, top))
         x2, y2 = (int((side + room) * zoom) for side in (right, bottom))
-        lines = self.reader.read(view[y1:y2, x1:x2])
+        cutout = view[y1:y2, x1:x2]
+        lines = add_round_text(self.reader, cutout, self.reader.read(cutout))
         points, *_ = cv2.findContours(
             thing.mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
         )
         outline = cv2.convexHull(np.vstack(points)).astype(np.float32)
-        return [
+        lines = [
             line for line in lines
             if cv2.pointPolygonTest(
                 outline, ((line.x + x1) / zoom, (line.y + y1) / zoom), True
             ) > -room
         ]
+        smallest = LARGE_ENOUGH * max(right - left, bottom - top) * zoom
+        return lines if any(line.height >= smallest for line in main_lines(lines)) else []
 
 
 def main_lines(lines: Sequence[Line]) -> list[Line]:
-    """The few lines with the largest letters, from top to bottom: usually the name."""
+    """The few lines with the largest letters, from top to bottom: usually the name.
+
+    Words around a circle are often a name too, however small, so they always count.
+    """
     clear: dict[str, Line] = {}  # the same words twice count once
     for line in lines:
         letters = sum(letter.isalnum() for letter in line.text)
@@ -66,8 +76,10 @@ def main_lines(lines: Sequence[Line]) -> list[Line]:
     # A large number, such as the 150 in "150 Activities", must not hide the words next to it.
     with_words = [line for line in clear.values() if any(map(str.isalpha, line.text))]
     largest = max(line.height for line in with_words or clear.values())
-    main = [line for line in clear.values() if line.height >= MAIN_SIZE * largest]
-    main = sorted(main, key=lambda line: line.height, reverse=True)[:MOST_LINES]
+    main = [
+        line for line in clear.values() if line.on_circle or line.height >= MAIN_SIZE * largest
+    ]
+    main = sorted(main, key=lambda line: (line.on_circle, line.height), reverse=True)[:MOST_LINES]
     return sorted(main, key=lambda line: line.y)
 
 

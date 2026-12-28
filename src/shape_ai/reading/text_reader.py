@@ -34,6 +34,7 @@ class Line:
     x: float  # the middle of the line, in pixels
     y: float
     height: float  # how large the letters are, in pixels
+    on_circle: bool = False  # runs around a circle; see round_text.py
 
 
 class TextReader:
@@ -50,11 +51,11 @@ class TextReader:
         ]
         self.characters = [characters[place] for place in self.places]
 
-    def read(self, image: np.ndarray) -> list[Line]:
+    def read(self, image: np.ndarray, sides: Sequence[int] = FINDER_SIDES) -> list[Line]:
         """All lines of text in an RGB picture, from top to bottom."""
         picture = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)  # these networks learned with BGR
         found = []
-        for side in FINDER_SIDES:
+        for side in sides:
             for box in self._find(picture, side):
                 text, certainty = self._read_box(picture, box)
                 if certainty >= MIN_CERTAINTY and any(letter.isalnum() for letter in text):
@@ -68,12 +69,24 @@ class TextReader:
                 lines.append(Line(text, certainty, x, y, height))
         return sorted(lines, key=lambda line: line.y)
 
-    def _find(self, picture: np.ndarray, side: int) -> list[tuple]:
-        """Boxes around the lines: ((middle x, middle y), (width, height), angle)."""
+    def text_pixels(self, image: np.ndarray) -> np.ndarray:
+        """The places (x, y) in an RGB picture that look like text, at the smallest size."""
+        textness = self._textness(cv2.cvtColor(image, cv2.COLOR_RGB2BGR), min(FINDER_SIDES))
+        rows, columns = np.nonzero(textness > IS_TEXT)
+        zoom = np.array(image.shape[1::-1]) / np.array(textness.shape[::-1])
+        return np.column_stack([columns, rows]) * zoom
+
+    def _textness(self, picture: np.ndarray, side: int) -> np.ndarray:
+        """How much each pixel looks like text, for the picture shrunk or enlarged to side."""
         scale = side / max(picture.shape[:2])
         height, width = (max(32, round(edge * scale / 32) * 32) for edge in picture.shape[:2])
         self.finder.setInput(to_input(cv2.resize(picture, (width, height))))
-        textness = self.finder.forward()[0, 0]
+        return self.finder.forward()[0, 0]
+
+    def _find(self, picture: np.ndarray, side: int) -> list[tuple]:
+        """Boxes around the lines: ((middle x, middle y), (width, height), angle)."""
+        textness = self._textness(picture, side)
+        height, width = textness.shape
         areas, _ = cv2.findContours(
             (textness > IS_TEXT).astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE
         )
