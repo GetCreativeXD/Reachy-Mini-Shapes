@@ -4,40 +4,54 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 
 ## Start here next time
 
-- [ ] **Ask with your voice on the Mac.** Install the new packages first. Press space in the camera
-      window, speak, and compare "You said" with what you said. Guide:
-      [docs/speech.md](docs/speech.md).
+Ben has not tried the two newest parts yet. Start with these two tests.
+
+**First, install the new packages.** This is needed once:
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+- [ ] **1. Ask with your voice.** Guide: [docs/speech.md](docs/speech.md).
+
+```bash
 python scripts/talk.py --webcam --listen
 ```
 
-- [ ] **Test the newest version with new objects.** Ben paused the accuracy work on 2026-12-27 to
-      start speech, so the second squares round (commit `46e3b1e`) has no fair webcam test yet.
-      Hold up about 10 new objects, mostly squares, close and with the flat side toward the
-      camera. Write down what you held up and what the program said. The score to compare with
-      is 9 of 13, from the version before.
-- [ ] **Run the automatic tests on the Mac.** All 298 should pass.
+The first start downloads the speech model (145 MB). Allow the microphone if the Mac asks. Hold up
+a shape, press space in the camera window, wait for "Listening...", and ask. Try each of these:
+
+  - "What shape do you see?"
+  - "Describe the object"
+  - "Find a triangle"
+  - "Search for similar examples"
+
+Compare "You said: ..." in the terminal with what you really said. That shows whether it misheard
+you or misjudged the shape.
+
+- [ ] **2. Test the newest squares version with new objects.** Hold up about 10 objects you have
+      not used before, mostly squares, close and with the flat side toward the camera. Write down
+      what you held up and what the program said.
 
 ```bash
-cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
-source .venv/bin/activate
-python -m pytest
 python scripts/run_app.py --webcam
 ```
 
-In the webcam window, press space for an answer and `q` to stop.
+Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
+the version before.
 
-- [ ] **Back up the model and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`, `data/photos/` and
-      `data/webcam/` are not on GitHub, on purpose. Copy them to a private place, such as an
-      external drive.
+- [ ] **3. Run the automatic tests on the Mac.** All 298 should pass: `python -m pytest`
+- [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
+      the Mac on the evening of December 27: `git push`
+- [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,
+      `data/photos/` and `data/webcam/` are not on GitHub, on purpose. Copy them to a private
+      place, such as an external drive.
 
 ## Make the model better
 
-Known weak spots, from our tests:
+Ben paused this on December 27 to work on speech. Known weak spots, from our tests:
 
 | Weak spot | What we saw | What could help |
 | --- | --- | --- |
@@ -45,7 +59,7 @@ Known weak spots, from our tests:
 | Kindle | Called a square, should be a rectangle | Photos of tablets, books and phones at different distances |
 | Triangular objects | Most training photos are road signs | Photos of other triangular things |
 | Uneven squares | Between 1.15 and 1.3 times as long as wide, it can say square, rectangle or "not sure" | Photos of 5 to 10 different hand-drawn squares |
-| Small or off-center objects | 8 of 55 moved or shrunken test photos got a wrong name | A search that finds objects, not only pen lines |
+| Small or off-center objects | 8 of 55 moved or shrunken test photos got a wrong name | Measuring again with the outline finder, which was added later and looks for held objects |
 | Empty pages | 6 of 15 drawn empty pages were called a rectangle | More pictures of empty pages |
 | Square objects | 16 of 20 right in the last two webcam tests, but those pictures helped to fix it. Glossy or nearly square objects still fail | A new test with other objects, then more webcam photos |
 | Photos of objects that nobody holds | Went from 135 to 130 of 175 right in the second squares round | Adding such photos when the outline finder is trained again |
@@ -56,9 +70,11 @@ Known weak spots, from our tests:
 - [ ] Take new photos of squares, triangular objects and rectangles. The steps are in
       [docs/webcam_photos.md](docs/webcam_photos.md).
 - [ ] Keep some new photos only for testing. We have just 11 of these, and none shows a square.
-- [ ] Retrain, compare with the scores in [docs/cnn.md](docs/cnn.md), then run
+- [ ] Retrain the shape model, compare with the scores in [docs/cnn.md](docs/cnn.md), then run
       `python scripts/build_vector_store.py`. The last training took 64 minutes on Claude's
       computer.
+- [ ] Retrain the outline finder with more unknown shapes and with objects that nobody holds. See
+      [docs/outline_finder.md](docs/outline_finder.md).
 - [ ] Try a short training run on the Mac's graphics chip. Training there is untested:
       `python scripts/train_cnn.py --epochs 2 --checkpoint /tmp/try.pt --reports /tmp/try`
 
@@ -72,6 +88,9 @@ again.
       busy-room pictures it is 1.2 times.
 - [ ] An empty page counts as a rectangle, a diamond road sign as a square, a slice of pizza as
       a triangle, and a stop sign as unknown.
+- [ ] You press space before you speak. The program does not listen all the time.
+- [ ] One second of quiet ends your question.
+- [ ] "Find a triangle" answers yes or no about the current picture. It does not search the room.
 
 ## Step 08: speech (built, microphone not yet tried on the Mac)
 
@@ -81,7 +100,8 @@ Goal: ask "What shape do you see?" and hear the answer. Plan:
 - [x] Typed questions first: "What shape do you see?", "Describe the object", "Find a triangle",
       "Search for similar examples"
 - [x] Speak the fixed answers aloud (works on the Mac)
-- [x] Understand spoken questions with Whisper (Ben still has to try it on the Mac)
+- [x] Understand spoken questions with Whisper (built; Ben still has to try it on the Mac)
+- [ ] Fix what the first test with a real voice shows
 - [ ] Only later, a language model for freer conversation. It may only call a few safe functions
       and never control the motors directly.
 
@@ -102,4 +122,5 @@ Goal: the same program, with the robot's camera. Plan:
 - [ ] Compare our similar picture search with a ready-made model such as CLIP or ViT. Ours uses
       the model's own view, so it cannot notice the model's mistakes.
 - [ ] Recognize more than one shape in a picture.
-- [ ] Update [docs/app.md](docs/app.md). It still says only one webcam picture was tried.
+- [ ] Update [docs/app.md](docs/app.md). Its "Checked" part still says that only one
+      webcam picture was tried and that the live window was tested only with a fake camera.

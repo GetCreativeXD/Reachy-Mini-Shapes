@@ -2,10 +2,17 @@
 
 Exactly what we did, step by step. What is left is in [TODO.md](TODO.md).
 
+| Day | What we reached |
+| --- | --- |
+| [December 26](#december-26-2026) | Steps 00 to 07: from a plan to naming shapes from a live webcam |
+| [December 27](#december-27-2026) | Held objects, better squares, and step 08: questions with spoken answers |
+
+The current scores are at the end, in [Where we stopped](#where-we-stopped).
+
 # December 26, 2026
 
 In one day the project went from a plan to a program that names shapes from a live webcam.
-Steps 00 to 07 of the plan are built. Steps 08 (speech) and 09 (robot) are not started.
+Steps 00 to 07 of the plan were built.
 
 Times are Pacific. A time in a heading is when that part was saved in git. The code like
 `430c496` is the commit, so `git show 430c496` shows every line that changed.
@@ -359,50 +366,121 @@ Commits: `2e1f19a`, `5d8ee52`, `3189588`, `0de9b41`. Ben saved this point as `63
 Commits: `a066510`, `ca67aed`, `41ec654`, `8fd54be`. Guide:
 [docs/object_photos.md](docs/object_photos.md)
 
-## Objects held up to the webcam (2026-12-27)
+**At the end of the day,** Ben pushed the work to GitHub at 10:10 PM (`495fb49`). The model got
+116 of 175 photos of real objects right, and 216 automatic tests passed on Claude's Linux
+computer.
 
-**Problem:** Ben held up seven objects. The plate was right, but five of the six rectangular
-ones got "I'm not sure". Busy covers, fingers and the room behind them confused the model.
+# December 27, 2026
 
-1. First try: 3,388 practice pictures of printed objects in front of real rooms, and more
-   training. It did not help, so that model was not used.
-2. Second try: two small extra networks. One finds the outline of the held object, the other
-   names the outline. They are used only when the shape model names nothing.
-3. A rule keeps a drawing more important than the page it is on.
+The program learned to find an object that is held up to the webcam, got better at squares, and
+can now answer questions aloud. Step 08 (speech) is built, but nobody has tried the microphone on
+the Mac yet. Step 09 (robot) is not started.
 
-| Test pictures | Right before | Right now | Wrong before | Wrong now |
+| Part | Time | Result |
+| --- | --- | --- |
+| [13. Held objects](#13-objects-held-up-to-the-webcam-205-pm) | 2:05 PM | 6 of Ben's 7 objects right, up from 2 |
+| [14. Squares](#14-squares-first-round-504-pm) | 5:04 PM | 9 of 13 right in a fresh test |
+| [15. Squares again](#15-squares-second-round-630-pm) | 6:30 PM | 16 of 20 earlier squares right, up from 12 |
+| [16. Typed questions](#16-typed-questions-and-spoken-answers-step-08-part-1-645-pm) | 6:45 PM | Works on the Mac |
+| [17. Microphone](#17-asking-by-microphone-step-08-part-2-744-pm) | 7:44 PM | Works on Linux, not tried on the Mac |
+
+**Ben's three object tests on the Mac**
+
+| Time | Version tested | Circles | Rectangles | Squares | All |
+| --- | --- | --- | --- | --- | --- |
+| 11:55 AM | Fifth model, from December 26 | 1 of 1 | 1 of 6 | none | 2 of 7 |
+| 2:16 PM | Part 13 | 6 of 6 | 4 of 5 | 2 of 12 | 12 of 23 |
+| 5:10 PM | Part 14 | 2 of 2 | 2 of 3 | 5 of 8 | 9 of 13 |
+
+These are the fairest scores we have, because each version met new pictures. The version from
+part 15 has not had such a test yet.
+
+## 13. Objects held up to the webcam (2:05 PM)
+
+**Problem:** at 11:55 AM Ben held up one circle and six rectangles. The circle and one rectangle
+were right. The other five got "I'm not sure".
+
+**Cause:** covers full of pictures and text, fingers over the edge, and a person and a room
+behind the object. The model had mostly learned from objects on plain backgrounds.
+
+**First try, not used:** we made 3,388 practice pictures of printed objects in front of real
+rooms, and trained the shape model further on them. It still got 2 of 7, so we threw that version
+away.
+
+**Second try, used:** two small extra networks of our own, trained from zero.
+
+- The *outline finder* marks which pixels belong to the held object.
+- The *judge* names that outline, or says "unknown".
+- They are used only when the shape model names nothing.
+- A drawing still counts more than the page it is on.
+
+**Built**
+
+- `src/shape_ai/data/held.py`: makes the practice pictures out of real photos, like scissors and
+  glue
+- `src/shape_ai/data/background_photos.csv`: lists those photos with photographer and license
+- `src/shape_ai/model/outline_finder.py`: the two networks
+- `src/shape_ai/model/outline_training.py` and `scripts/train_outline_finder.py`: their training
+- `scripts/generate_held.py`: makes 318 test pictures of held objects
+- `src/shape_ai/model/predictor.py`, changed: asks the new networks when the shape model is unsure
+
+The trained networks are in `models/outline_finder.pt`, which is not in git.
+
+**Result**
+
+| Test pictures | Right before | Right after | Wrong before | Wrong after |
 | --- | --- | --- | --- | --- |
 | Ben's 7 objects | 2 | 6 | 0 | 0 |
-| All 32 webcam pictures | 23 | 28 | 1 | 1 |
+| All 32 webcam pictures so far | 23 | 28 | 1 | 1 |
 | Made pictures of held objects (318) | 112 | 229 | 12 | 13 |
 | Photos of real objects (175) | 116 | 125 | 24 | 26 |
 | Drawn busy rooms (475) | 431 | 424 | 12 | 31 |
 
+**Still missed:** a red cloth in a shiny bag.
+
 **Worse:** unknown shapes, such as a cross, get a wrong name more often.
 
-Guide: [docs/outline_finder.md](docs/outline_finder.md)
+240 automatic tests passed on Linux.
 
-## Square objects held up to the webcam (2026-12-27, evening)
+Commits: `553f8d1`, `9eaec84`. Guide: [docs/outline_finder.md](docs/outline_finder.md)
 
-**Problem:** Ben held up 23 objects. Circles were 6 of 6 right and rectangles 4 of 5, but
-squares only 2 of 12. The outlines contained Ben's hand, because the practice pictures only had
-simple drawn fingers.
+## 14. Squares, first round (5:04 PM)
 
-1. Cut 207 real hands out of public photos, and added 194 photos with a person close by.
-2. Made new practice pictures with a real hand behind the object, and lamps and windows.
-3. Trained the outline finder and the judge again. The judge now sees each outline twice, and
-   its practice rectangles are at least 1.3 times as long as wide.
+**Problem:** at 2:16 PM Ben held up 23 objects. Circles and rectangles were good, but only 2 of
+12 squares were right. Three were called rectangles and seven got "I'm not sure".
 
-| Test pictures | Right before | Right now | Wrong before | Wrong now |
+**Cause:** the outline included Ben's hand. The practice pictures only had simple drawn fingers,
+so the finder took the palm behind an object for a part of it.
+
+**What we did**
+
+1. Cut 207 real hands out of public photos, with the new `src/shape_ai/data/hands.py`, and added
+   194 photos with a person close by.
+2. Made new practice pictures with a real hand behind the object.
+3. Trained the outline finder again. The hand was mostly gone, but ceiling lamps and bright
+   windows still stuck to some outlines.
+4. Added lamps and windows to the practice pictures, and trained 10 more rounds.
+5. Changed the judge. It now sees each outline twice: as found, and with loose bits cut off.
+6. Trained the judge with rectangles that are at least 1.3 times as long as wide, so squares and
+   rectangles are easier to tell apart.
+
+**Tried and left out:** cutting the lamp and window off afterwards did not help.
+
+**Result**
+
+| Test pictures | Right before | Right after | Wrong before | Wrong after |
 | --- | --- | --- | --- | --- |
 | Ben's 23 objects | 12 | 18 | 3 | 2 |
 | Of those, the 12 squares | 2 | 7 | 3 | 2 |
 | Ben's 32 earlier webcam pictures | 28 | 27 | 1 | 2 |
+| Made pictures of held objects (318) | 231 | 256 | 11 | 6 |
 | Photos of real objects (175) | 125 | 135 | 26 | 24 |
 | Drawn busy rooms (475) | 424 | 423 | 31 | 35 |
 
-**A fresh test.** Afterwards Ben held up 13 objects, 2026-12-27 at 5:10 PM. Nobody had used
-these pictures to change anything at that time, so it was a fair score for that version:
+The 318 made pictures were drawn again with real hands, so the "before" score differs a little
+from part 13.
+
+**Fresh test, 5:10 PM.** Ben held up 13 objects that nobody had used to change anything:
 
 | | Right | Wrong | Not sure |
 | --- | --- | --- | --- |
@@ -411,19 +489,30 @@ these pictures to change anything at that time, so it was a fair score for that 
 | Squares | 5 of 8 | 1 (called rectangle) | 2 |
 | **All** | **9 of 13** | **1** | **3** |
 
-Guide: [docs/outline_finder.md](docs/outline_finder.md)
+249 automatic tests passed on Linux.
 
-## Squares, second round (2026-12-27, late evening)
+Commits: `fa36b23`, `fa15dee`, `654e47a`. Ben saved this point as `e5a1eba`. Guide:
+[docs/outline_finder.md](docs/outline_finder.md)
 
-Ben chose to keep improving squares before starting speech.
+## 15. Squares, second round (6:30 PM)
 
-1. Two white boxes were taken for a page with a drawing. A very sure square is now a box.
-2. The finder zooms in on the object and looks a second time, which helps small objects.
-3. Trained the finder for 16 more rounds, with 10,080 new practice pictures in every round, and
-   the judge again.
+**Decided by Ben:** keep improving squares before starting speech.
+
+**What we found and changed**
+
+1. Two white boxes were taken for a page with a drawing on it. An outline that is at least 97%
+   sure to be a square now counts as an object.
+2. A Rubik's cube was so small in the picture that its outline was rough. The finder now zooms in
+   on the object and looks a second time.
+3. The finder was trained for 16 more rounds, with 10,080 new practice pictures in every round, so
+   it could not learn them by heart. Then the judge was trained again.
 4. If the outline and the shape model disagree about square or rectangle, the surer one wins.
 
-| Test pictures | Right before | Right now | Wrong before | Wrong now |
+**Tried and left out:** using the old and new versions together gave no real gain.
+
+**Result**
+
+| Test pictures | Right before | Right after | Wrong before | Wrong after |
 | --- | --- | --- | --- | --- |
 | Ben's 23 objects (2:16 PM) | 18 | 21 | 2 | 2 |
 | Ben's 13 objects (5:10 PM) | 9 | 10 | 1 | 0 |
@@ -432,53 +521,80 @@ Ben chose to keep improving squares before starting speech.
 | Photos of real objects (175) | 135 | 130 | 24 | 26 |
 | Drawn busy rooms (475) | 423 | 423 | 35 | 38 |
 
-Ben's pictures showed us what to fix, so only new objects give a fair score.
+**Not a fair score:** Ben's pictures showed us what to fix. Ben has not tested this version on new
+objects yet.
 
-Guide: [docs/outline_finder.md](docs/outline_finder.md)
+**Still weak:** glossy objects that mirror the room, and objects that are nearly square.
 
-## Questions and spoken answers, step 08 part 1 (2026-12-27, evening)
+250 automatic tests passed on Linux.
 
-Ben chose to start speech and come back to improving objects later.
+Commits: `46e3b1e`, `da3b1f0`, `c9fb08c`. Guide: [docs/outline_finder.md](docs/outline_finder.md)
+
+## 16. Typed questions and spoken answers, step 08 part 1 (6:45 PM)
+
+**Decided by Ben:** start the next part of the project, and come back to improving objects later.
 
 **Built**
 
-- `src/shape_ai/speech/commands.py`: turns a typed question into one of seven intents, with rules
+- `src/shape_ai/speech/commands.py`: turns a question into one of seven intents, with fixed rules
 - `src/shape_ai/speech/replies.py`: the fixed answers
 - `src/shape_ai/speech/speaker.py`: says them with the computer's own voice (`say` on a Mac)
 - `src/shape_ai/speech/conversation.py`: one question in, one answer out
 - `scripts/talk.py`: the command, for a picture file or `--webcam`
-- `src/shape_ai/sources/preview.py`: the camera window now also reacts to a typed question
+- `src/shape_ai/sources/preview.py`, changed: the camera window also reacts to a typed question
 
-**Result:** the four questions of the plan work on a test picture and next to the camera window,
-where a picture stood in for the camera. 35 new tests, 285 in total, all pass on Claude's Linux
-computer. The sound, the Mac and a real webcam were not tested by Claude.
+**Questions it understands**
 
-Guide: [docs/speech.md](docs/speech.md)
+| Question | Example of an answer |
+| --- | --- |
+| What shape do you see? | "I see a triangle." |
+| Describe the object | "I see a triangle. A triangle has three straight sides and three corners. I am 97 percent sure." |
+| Find a triangle | "No, I see a circle, not a triangle." |
+| Search for similar examples | "I see a triangle. The most similar pictures I know show 4 triangles and 1 square." |
 
-## Asking by microphone, step 08 part 2 (2026-12-27, late evening)
+"Help" and "Quit" work too. The shape model still decides the shape. Speech only chooses how to
+say it.
 
-Ben ran the typed questions on the Mac, with a picture and with the webcam. Both worked.
+**Checked on the Mac:** Ben ran it with a picture and with the webcam, and both worked.
+
+35 new tests, 285 in total, passed on Linux.
+
+Commits: `9820f4c`, `eab0e32`. Guide: [docs/speech.md](docs/speech.md)
+
+## 17. Asking by microphone, step 08 part 2 (7:44 PM)
 
 **Built**
 
-- `src/shape_ai/speech/microphone.py`: records a question and notices when you stop speaking
-- `src/shape_ai/speech/transcriber.py`: turns the recording into text with Whisper (`base.en`)
-- `src/shape_ai/speech/questions.py`: typed and spoken questions in one place
-- `--listen` in `scripts/talk.py`: space in the camera window, or an empty line, starts listening
-- `requirements.txt`: added sounddevice, openai-whisper and certifi
+- `src/shape_ai/speech/microphone.py`: records a question, and stops after one second of quiet
+- `src/shape_ai/speech/transcriber.py`: turns the recording into text with Whisper, a ready-made
+  speech model from OpenAI that runs on your own computer
+- `src/shape_ai/speech/questions.py`: collects typed and spoken questions in one place
+- `--listen` in `scripts/talk.py`: space in the camera window, or an empty line in the terminal,
+  starts listening
+- `requirements.txt`, changed: added sounddevice, openai-whisper and certifi
 
-**Decided:** OpenAI's own Whisper and not faster-whisper. It runs on the PyTorch we already have.
-faster-whisper needs onnxruntime, which has no version for Python 3.15 on a Mac yet.
+**Decided by Claude:** OpenAI's own Whisper and not faster-whisper. It runs on the PyTorch we
+already have. faster-whisper needs a package that has no version for Python 3.15 on a Mac yet.
 
-**Result:** 18 of 20 questions from a computer voice were understood. The whole chain worked on
-Claude's Linux computer with a virtual microphone. 13 new tests, 298 in total, all pass there. A
-real voice and the Mac microphone are not tested yet.
+**Problems found while testing**
 
-Guide: [docs/speech.md](docs/speech.md)
+- Given only noise, a small Whisper model invented sentences. A recording without speech is now
+  never sent to it.
+- Whisper once heard "Find a triangle" as "I'm the Tri-Angle". It now gets a hint with the words
+  to expect.
 
-## Where we stopped
+**Result:** Whisper understood 18 of 20 questions from a computer voice. It heard "Help" as "Hell"
+twice. The whole chain worked on Linux with a virtual microphone.
 
-**Scores of the current model** on pictures it did not train on:
+**Not tested yet:** a real voice, a real microphone, and `--listen` on the Mac.
+
+13 new tests, 298 in total, passed on Linux.
+
+Commits: `31b6cf9`, `a02dd52`. Guide: [docs/speech.md](docs/speech.md)
+
+# Where we stopped
+
+**Scores of the current version** on pictures it did not train on:
 
 | Test pictures | Right | Wrong name | Not sure, but should have known |
 | --- | --- | --- | --- |
@@ -486,13 +602,15 @@ Guide: [docs/speech.md](docs/speech.md)
 | Outlined and unknown shapes (510) | 491 | 19 | 0 |
 | FlatShapeNet drawings (280) | 267 | 8 | 5 |
 | Drawn busy rooms (475) | 423 | 38 | 14 |
+| Made pictures of held objects (318) | 266 | 7 | 45 |
 | Photos of real objects (175) | 130 | 26 | 19 |
 | Ben's phone photos (11) | 10 | 1 | 0 |
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** the number grew from 99 with the first model to 298. All 298 pass on
-Claude's Linux computer. The full set has not been confirmed on the Mac.
+**Automatic tests:** all 298 pass on Claude's Linux computer. The full set has not been confirmed
+on the Mac.
 
-**On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal
-photos, webcam pictures and other people's photos stay out of git on purpose.
+**On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
+which hold the speech work and this file, were only on the Mac when this was written. The trained
+models, personal photos, webcam pictures and other people's photos stay out of git on purpose.
