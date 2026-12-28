@@ -86,7 +86,9 @@ added at the end and cannot change the answer.
 | `ShapeClassifier` | `ShapePredictor`, our CNN | |
 | `ExampleFinder` | Embeds the picture and asks the `EmbeddingStore` | |
 | `ResponseBuilder` | Fixed sentences | |
-| `RobotOutput` | Prints text or JSON | Speech (step 08), movement (step 09) |
+| `RobotOutput` | Prints text or JSON | Movement (step 09) |
+
+To ask questions and hear the answers, see [speech.md](speech.md). It uses this same app.
 
 ## Ideas to learn here
 

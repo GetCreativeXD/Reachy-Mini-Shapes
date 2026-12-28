@@ -436,6 +436,25 @@ Ben's pictures showed us what to fix, so only new objects give a fair score.
 
 Guide: [docs/outline_finder.md](docs/outline_finder.md)
 
+## Questions and spoken answers, step 08 part 1 (2026-12-27, evening)
+
+Ben chose to start speech and come back to improving objects later.
+
+**Built**
+
+- `src/shape_ai/speech/commands.py`: turns a typed question into one of seven intents, with rules
+- `src/shape_ai/speech/replies.py`: the fixed answers
+- `src/shape_ai/speech/speaker.py`: says them with the computer's own voice (`say` on a Mac)
+- `src/shape_ai/speech/conversation.py`: one question in, one answer out
+- `scripts/talk.py`: the command, for a picture file or `--webcam`
+- `src/shape_ai/sources/preview.py`: the camera window now also reacts to a typed question
+
+**Result:** the four questions of the plan work on a test picture and next to the camera window,
+where a picture stood in for the camera. 35 new tests, 285 in total, all pass on Claude's Linux
+computer. The sound, the Mac and a real webcam were not tested by Claude.
+
+Guide: [docs/speech.md](docs/speech.md)
+
 ## Where we stopped
 
 **Scores of the current model** on pictures it did not train on:
@@ -451,7 +470,7 @@ Guide: [docs/outline_finder.md](docs/outline_finder.md)
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** the number grew from 99 with the first model to 250. All 250 pass on
+**Automatic tests:** the number grew from 99 with the first model to 285. All 285 pass on
 Claude's Linux computer. The full set has not been confirmed on the Mac.
 
 **On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal

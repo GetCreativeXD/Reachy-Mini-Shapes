@@ -4,12 +4,23 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 
 ## Start here next time
 
+- [ ] **Try the spoken answers on the Mac**, with the sound on. Ask "What shape do you see?",
+      "Describe the object", "Find a triangle" and "Search for similar examples". Guide:
+      [docs/speech.md](docs/speech.md).
+
+```bash
+cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
+source .venv/bin/activate
+python scripts/talk.py data/shapes/test/triangle/triangle_0340.png
+python scripts/talk.py --webcam
+```
+
 - [ ] **Test the newest version with new objects.** Ben paused the accuracy work on 2026-12-27 to
       start speech, so the second squares round (commit `46e3b1e`) has no fair webcam test yet.
       Hold up about 10 new objects, mostly squares, close and with the flat side toward the
       camera. Write down what you held up and what the program said. The score to compare with
       is 9 of 13, from the version before.
-- [ ] **Run the automatic tests on the Mac.** All 250 should pass.
+- [ ] **Run the automatic tests on the Mac.** All 285 should pass.
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
@@ -62,14 +73,14 @@ again.
 - [ ] An empty page counts as a rectangle, a diamond road sign as a square, a slice of pizza as
       a triangle, and a stop sign as unknown.
 
-## Step 08: speech (not started)
+## Step 08: speech (first part built)
 
 Goal: ask "What shape do you see?" and hear the answer. Plan:
 [STEP_08_SPEECH.md](Context%20files/STEP_08_SPEECH.md).
 
-- [ ] Typed questions first: "What shape do you see?", "Describe the object", "Find a triangle",
+- [x] Typed questions first: "What shape do you see?", "Describe the object", "Find a triangle",
       "Search for similar examples"
-- [ ] Speak the fixed answers aloud
+- [x] Speak the fixed answers aloud (Ben still has to hear it on the Mac)
 - [ ] Understand spoken questions with Whisper or faster-whisper
 - [ ] Only later, a language model for freer conversation. It may only call a few safe functions
       and never control the motors directly.

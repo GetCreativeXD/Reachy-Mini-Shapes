@@ -43,6 +43,7 @@ python -m pytest
 | Part | Command | Explained in |
 | --- | --- | --- |
 | **Run the app** | `python scripts/run_app.py photo.png` | [docs/app.md](docs/app.md) |
+| **Ask questions, hear the answers** | `python scripts/talk.py photo.png` | [docs/speech.md](docs/speech.md) |
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |
 | Create shapes in a busy room | `python scripts/generate_scenes.py` | [docs/webcam_photos.md](docs/webcam_photos.md) |
@@ -70,6 +71,7 @@ Scoring and predicting also need a trained model in
 | Folder | What is inside |
 | --- | --- |
 | `src/shape_ai/app/` | The app that joins all the parts |
+| `src/shape_ai/speech/` | Understands a question and says the answer |
 | `src/shape_ai/sources/` | Where images come from: file, webcam, later the robot |
 | `src/shape_ai/data/` | Code that creates and loads the shape images |
 | `src/shape_ai/baseline/` | OpenCV rules, for comparison with the model |
@@ -83,4 +85,4 @@ Scoring and predicting also need a trained model in
 | `data/` | Generated images and your photos (not in git) |
 | `models/` | Trained model checkpoints and the vector store (not in git) |
 
-Folders for speech and the robot are added when we reach those steps.
+A folder for the robot is added when we reach that step.
