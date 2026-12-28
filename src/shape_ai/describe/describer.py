@@ -4,11 +4,13 @@
     locate.py   -> where the thing is
     measure.py  -> colors, size, place, tilt     facts
     names.py    -> "a mug"                       a guess, with CLIP
+    object_search.py -> similar photos           they vote on that guess
     writer.py   -> "a person holding a mug"      a guess, with our own trained network
     wording.py  -> the sentences
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from random import Random
 import zlib
@@ -19,12 +21,14 @@ import torch
 from shape_ai.app.result import ShapeResult
 from shape_ai.data.preprocess import center_square
 from shape_ai.model.outline_finder import OutlineFinder, shrink_view
+from shape_ai.search.store import Match
 
 from . import wording
 from .eyes import Clip, load_clip, prepare
 from .locate import Thing, locate
 from .measure import COLORS, Facts, measure
 from .names import Guess, NameGuesser, read_names
+from .object_search import ObjectSearch
 from .pieces import WordCutter
 from .writer import Author
 
@@ -39,20 +43,37 @@ NOT_THINGS = set(
     "a an of s with piece slice roll pair hair paper plastic metal wooden light gift wall "
     "writing".split()
 )
+# Room around the object, as a share of its size.
+CLOSE = (0.05, 0.15)  # two close views to name it
+WIDE = 0.5  # one wider view to write about
 POSSIBLE = 0.03  # a name with a lower probability is as good as ruled out
+
+
+@dataclass(frozen=True)
+class Description:
+    text: str
+    examples: tuple[Match, ...] = ()  # the stored photos that look most like the object
 
 
 class Describer:
     def __init__(
-        self, clip: Clip, names: NameGuesser, author: Author, outlines: OutlineFinder | None
+        self,
+        clip: Clip,
+        names: NameGuesser,
+        author: Author,
+        outlines: OutlineFinder | None,
+        search: ObjectSearch | None = None,  # None: CLIP names the object alone
     ) -> None:
         self.clip = clip
         self.names = names
         self.author = author
         self.outlines = outlines
+        self.search = search
 
     @classmethod
-    def load(cls, clip_file: Path, writer_file: Path, outline_file: Path) -> "Describer":
+    def load(
+        cls, clip_file: Path, writer_file: Path, outline_file: Path, photo_store: Path
+    ) -> "Describer":
         if not writer_file.exists():  # checked first, before the large download of CLIP
             raise FileNotFoundError(f"no trained writer at {writer_file}")
         clip, cutter = load_clip(clip_file), WordCutter()
@@ -61,9 +82,10 @@ class Describer:
             NameGuesser(clip, cutter, read_names()),
             Author.load(writer_file, clip, cutter),
             OutlineFinder(outline_file) if outline_file.exists() else None,
+            ObjectSearch.load(photo_store) if photo_store.exists() else None,
         )
 
-    def describe(self, image: np.ndarray, result: ShapeResult) -> str:
+    def describe(self, image: np.ndarray, result: ShapeResult) -> Description:
         """The answer to "Describe the object". result.shape is never changed here."""
         thing = locate(image, result.shape, self.outlines)
         facts = measure(thing) if thing else None
@@ -76,8 +98,9 @@ class Describer:
         is_drawing = thing is not None and thing.is_drawing
         is_photo = shows_an_object(thing)
         sentences = [wording.shape_sentence(result, is_drawing, words)]
-        guesses = self.names.guess(seen[:2]) if is_photo else []
+        guesses, matches = self._recognize(seen[:2]) if is_photo else ([], ())
         sentences.append(wording.name_sentence(guesses, words))
+        sentences.append(wording.similar_sentence(matches, words))
         if facts:
             if not is_drawing:  # thin pen lines have too few pixels for a sure color
                 sentences.append(wording.surface_sentence(facts, words))
@@ -91,7 +114,7 @@ class Describer:
                     sentences.append(wording.own_sentence(sentence, words))
                     break
         sentences.append(wording.certainty_sentence(result, words))
-        return " ".join(sentence for sentence in sentences if sentence)
+        return Description(" ".join(filter(None, sentences)), matches)
 
     def guess_names(self, image: np.ndarray, result: ShapeResult) -> list[Guess]:
         """What the object could be, the most likely first. Empty for a drawing or a flat shape."""
@@ -99,7 +122,16 @@ class Describer:
         if not shows_an_object(thing):
             return []
         views = look_at(image, thing)[:2]
-        return self.names.guess(self.clip.look(torch.stack([prepare(view) for view in views])))
+        seen = self.clip.look(torch.stack([prepare(view) for view in views]))
+        return self._recognize(seen)[0]
+
+    def _recognize(self, seen: torch.Tensor) -> tuple[list[Guess], tuple[Match, ...]]:
+        """CLIP names the object, and similar photos vote on it. seen: close views of it."""
+        guesses = self.names.guess(seen)
+        if self.search is None:
+            return guesses, ()
+        found = self.search.find(self.clip.picture_meaning(seen).mean(dim=0).numpy(), guesses)
+        return found.guesses, found.matches
 
 
 def shows_an_object(thing: Thing | None) -> bool:
@@ -112,7 +144,7 @@ def look_at(image: np.ndarray, thing: Thing | None) -> Sequence[np.ndarray]:
     if thing is None:
         middle = center_square(image)
         return [middle, middle, middle]
-    return [thing.close_up(0.05), thing.close_up(0.15), thing.close_up(0.5)]
+    return [thing.close_up(room) for room in (*CLOSE, WIDE)]
 
 
 def fits_the_facts(sentence: str, shape: str | None, facts: Facts | None) -> bool:

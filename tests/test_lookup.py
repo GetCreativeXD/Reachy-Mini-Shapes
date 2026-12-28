@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from shape_ai.app.result import ShapeResult
+from shape_ai.describe.describer import Description
 from shape_ai.describe.names import Guess, read_names
 from shape_ai.describe.wording import SURE_NAME
 from shape_ai.lookup import wikipedia
@@ -103,6 +104,7 @@ def test_only_the_name_is_sent_and_only_once(monkeypatch: pytest.MonkeyPatch):
 @pytest.mark.parametrize("answer", ["<html>", "[]", '{"error": {}}'])
 def test_a_strange_reply_is_a_failed_lookup(monkeypatch: pytest.MonkeyPatch, answer: str):
     monkeypatch.setattr(wikipedia, "urlopen", lambda *_, **__: io.StringIO(answer))
+    monkeypatch.setattr(wikipedia, "PAUSES", (0, 0))
     with pytest.raises(LookupFailed):
         Wikipedia().find("a mug")
 
@@ -191,7 +193,7 @@ def talk(describer: object, source: object) -> Conversation:
 
 PICTURE = np.zeros((12, 16, 3), np.uint8)
 DESCRIBER = SimpleNamespace(
-    describe=lambda image, result: "A long description.",
+    describe=lambda image, result: Description("A long description."),
     guess_names=lambda image, result: [Guess("a mug", 0.9)],
 )
 

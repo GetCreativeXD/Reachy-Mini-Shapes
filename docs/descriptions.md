@@ -42,7 +42,8 @@ the same picture always gets the same answer.
 | --- | --- | --- |
 | "I see a square." | Our ShapeCNN, as before | It says its own percentage |
 | Colors, size, place, tilt | Measured in the pixels | Mostly right if the object was found |
-| "It looks like a mug." | CLIP compares the picture with a list of names | A guess |
+| "It looks like a mug." | CLIP compares the picture with a list of names, and similar photos vote | A guess |
+| "The most similar photos I know show ..." | A search in 15,000 stored photos | What the photos show is sure. That yours is the same thing is not |
 | "In my own words: ..." | **Our own writer** | A guess, and sometimes wrong |
 
 "To my left" is the robot's left. The camera window is a mirror, so on your screen it is on the
@@ -53,13 +54,36 @@ right.
 Open `src/shape_ai/describe/object_names.txt` and add a line, such as `a tennis racket`. Start
 the program again and hold it up. No training is needed.
 
+If you also want photos to vote for it, you need examples: see "Similar photos" below.
+
+## Similar photos
+
+`models/photo_store/` holds 15,473 photos of 113 kinds of things, such as mugs, books and remotes.
+The program looks up the five that look most like your object, and mentions them in the answer.
+They are also drawn in `reports/similar_objects.png`, so you can check them. This works without
+the internet. "Search for similar examples" gives the same full description.
+
+This is the vector search of step 06 with other numbers. There, the numbers come from ShapeCNN,
+so a coin is close to a plate: both are round. Here they come from CLIP, so a mug is close to
+other mugs.
+
+**The photos also help to name the object.** The 15 closest ones vote, and closer photos count
+more. This is called **k-nearest neighbors**. The photos can only move votes between things they
+know. A stapler does not lose to a pencil case just because no stapler was stored.
+
+The photos are from Open Images, license CC BY 2.0. The list with every photographer is
+`src/shape_ai/describe/named_photos.csv.gz`. The photos stay out of git. To build the store
+yourself: `python scripts/build_photo_store.py`, about 20 minutes.
+
 ## How it fits together
 
 ```text
              +-> locate.py -> measure.py ------------> colors, size, place, tilt --+
              |       |                                                             v
 picture -----+       +-> close-ups -> CLIP's eyes -+-> names.py ---> a name ----> wording.py -> answer
-             |                                     |                               ^
+             |                                     |        ^                      ^
+             |                                     +-> object_search.py            |
+             |                                     |   similar photos vote         |
              |                                     +-> writer.py -> 40 sentences   |
              |                                             CLIP picks one ---------+
              +-> ShapeCNN -> the shape --------------------------------------------+
@@ -176,6 +200,9 @@ its own license, so we keep them out of git. CLIP's code, weights and word list 
 | `src/shape_ai/describe/measure.py` | Colors, print, size, place and tilt |
 | `src/shape_ai/describe/names.py` | Guesses what the object is |
 | `src/shape_ai/describe/object_names.txt` | The names it can guess. Add your own |
+| `src/shape_ai/describe/object_search.py` | Finds similar photos and lets them vote |
+| `src/shape_ai/describe/examples.py` | Draws the similar photos |
+| `src/shape_ai/data/held_things.py` | Makes practice pictures of a person holding a thing |
 | `src/shape_ai/describe/writer.py` | **Our network that writes sentences** |
 | `src/shape_ai/describe/captions.py` | Cleans the training sentences |
 | `src/shape_ai/describe/wording.py` | Turns facts and guesses into sentences |
@@ -183,6 +210,8 @@ its own license, so we keep them out of git. CLIP's code, weights and word list 
 | `src/shape_ai/describe/clip_file.py` | Downloads CLIP and reads its weights safely |
 | `src/shape_ai/describe/pieces.py` | Cuts words into the pieces CLIP knows |
 | `scripts/prepare_captions.py` | Lets CLIP look at all training photos once |
+| `scripts/build_photo_store.py` | Builds the store of similar photos |
+| `scripts/prepare_lessons.py` | Makes 16,000 practice pictures of held things |
 | `scripts/train_writer.py` | Trains the writer |
 | `scripts/evaluate_writer.py` | Scores it on new photos |
 | `tests/test_describe.py` | Automatic checks |

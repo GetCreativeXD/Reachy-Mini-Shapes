@@ -44,7 +44,10 @@ class NameGuesser:
 
     def guess(self, seen: torch.Tensor) -> list[Guess]:
         """All names, the most likely first. seen: Clip.look() of some views of one thing."""
-        meaning = normalize(self.clip.picture_meaning(seen).mean(dim=0), dim=-1)
-        shares = (SHARPNESS * self.meanings @ meaning).softmax(dim=0).tolist()
+        return self.guess_from_meaning(self.clip.picture_meaning(seen).mean(dim=0))
+
+    def guess_from_meaning(self, meaning: torch.Tensor) -> list[Guess]:
+        """The same for the 512 numbers that CLIP makes from those views."""
+        shares = (SHARPNESS * self.meanings @ normalize(meaning, dim=-1)).softmax(dim=0).tolist()
         guesses = [Guess(name, share) for name, share in zip(self.names, shares)]
         return sorted(guesses, key=lambda guess: guess.probability, reverse=True)

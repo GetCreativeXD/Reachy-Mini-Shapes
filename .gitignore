@@ -26,6 +26,7 @@ __pycache__/
 # Pictures saved by load_image.py and find_similar.py (they may show you or your home)
 /reports/seen.png
 /reports/similar.png
+/reports/similar_objects.png
 
 # Test results on your own webcam photos, with pictures of the mistakes
 /reports/photos/

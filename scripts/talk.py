@@ -5,15 +5,21 @@
     python scripts/talk.py --webcam --listen
     python scripts/talk.py photo.png --mute
 
-You can ask: "What shape do you see?", "Describe the object", "Tell me more about it", "Find a
-triangle" and "Search for similar examples". Type "quit" to stop.
+You can ask: "What shape do you see?", "Describe the object", "Tell me more about it" and "Find a
+triangle". Type "quit" to stop.
 
 "Tell me more about it" is the only question that uses the internet. It sends the name of the
-object to Wikipedia, never a picture. --offline switches it off. See docs/lookup.md.
+object, or the largest words on it, to Wikipedia and Open Library, never a picture. --offline
+switches it off. See docs/lookup.md.
 
-"Describe the object" gives a long answer: colors, size, place, what the object might be, and a
-sentence written by our own network. The first time, it downloads CLIP (354 MB) to models/clip.
---short keeps the short description and needs no download. See docs/descriptions.md.
+If there is writing on the object, both "Describe the object" and "Tell me more about it" read it.
+The first time, this downloads two reading networks (27 MB) to models/reader. See docs/reading.md.
+
+"Describe the object" gives a long answer: colors, size, place, what the object might be, similar
+photos from models/photo_store, and a sentence written by our own network. The similar photos are
+drawn in reports/similar_objects.png. No picture leaves this computer. The first time, it
+downloads CLIP (354 MB) to models/clip. --short keeps the short description and needs no
+download. See docs/descriptions.md.
 
 --listen switches the microphone on. Press enter without typing, say your question, and stop
 speaking. The first time, it downloads the speech model Whisper (145 MB) to models/whisper.
@@ -33,7 +39,10 @@ sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 
 from shape_ai.app.build import AppConfig, build_app  # noqa: E402
 from shape_ai.describe.describer import Describer  # noqa: E402
+from shape_ai.describe.examples import draw_examples  # noqa: E402
+from shape_ai.describe.object_search import PHOTO_KIND  # noqa: E402
 from shape_ai.lookup.wikipedia import Wikipedia  # noqa: E402
+from shape_ai.reading.object_text import ObjectReader  # noqa: E402
 from shape_ai.sources import FileSource, PreviewSource, SourceError, WebcamSource  # noqa: E402
 from shape_ai.speech.conversation import Answer, Conversation  # noqa: E402
 from shape_ai.speech.microphone import Microphone, SpeechError  # noqa: E402
@@ -42,6 +51,8 @@ from shape_ai.speech.speaker import Speaker, find_voice  # noqa: E402
 from shape_ai.speech.transcriber import DEFAULT_MODEL, Transcriber  # noqa: E402
 
 PROMPT = "You: "
+PHOTO_STORE = PROJECT / "models" / "photo_store"
+EXAMPLES_PICTURE = PROJECT / "reports" / "similar_objects.png"
 
 
 def first_sentence(text: str) -> str:
@@ -52,7 +63,10 @@ def first_sentence(text: str) -> str:
 def show(answer: Answer) -> None:
     print(f"Robot: {answer.text}")
     for match in answer.examples:
-        print(f"    {match.similarity:.3f}  {match.example.path}")
+        print(f"    {match.similarity:.3f}  {match.example.label:16} {match.example.path}")
+    if answer.examples and answer.examples[0].example.kind == PHOTO_KIND:
+        if draw_examples(answer.examples, PHOTO_STORE / "photos.zip", EXAMPLES_PICTURE):
+            print(f"    Similar photos: {EXAMPLES_PICTURE.relative_to(PROJECT)}")
     if answer.link:
         print(f"    Read more: {answer.link}")
 
@@ -62,10 +76,21 @@ def load_describer(folder: Path) -> Describer | None:
     print("Loading the models for descriptions...")
     try:
         return Describer.load(
-            folder / "clip" / "ViT-B-32.pt", folder / "writer.pt", folder / "outline_finder.pt"
+            folder / "clip" / "ViT-B-32.pt", folder / "writer.pt", folder / "outline_finder.pt",
+            PHOTO_STORE,
         )
     except (FileNotFoundError, ConnectionError) as error:
         print(f"Descriptions stay short: {error}")
+        return None
+
+
+def load_reader(folder: Path) -> ObjectReader | None:
+    """The networks that read words. Without them, the program still works."""
+    print("Loading the models for reading...")
+    try:
+        return ObjectReader.load(folder / "reader", folder / "outline_finder.pt")
+    except ConnectionError as error:
+        print(f"I can't read the words on objects: {error}")
         return None
 
 
@@ -147,7 +172,9 @@ def main() -> int:
             questions = Questions(speaker, Microphone(), transcriber)
         app = build_app(AppConfig(args.checkpoint, args.store))
         describer = None if args.short else load_describer(PROJECT / "models")
-        conversation = Conversation(app, speaker, describer, None if args.offline else Wikipedia())
+        reader = None if args.short else load_reader(PROJECT / "models")
+        facts = None if args.offline else Wikipedia()
+        conversation = Conversation(app, speaker, describer, facts, reader)
         print('Ask a question, such as "What shape do you see?". Type help or quit.')
         if args.listen:
             print("To ask aloud, press enter without typing, and speak.")

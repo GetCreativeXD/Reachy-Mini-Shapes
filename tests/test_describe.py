@@ -1,5 +1,7 @@
 """Checks for the long description. They need no trained model and no download."""
 
+import csv
+import gzip
 import pickle
 from pathlib import Path
 from random import Random
@@ -16,12 +18,15 @@ from shape_ai.describe import wording
 from shape_ai.describe.captions import END, START, choose_words, clean, to_numbers
 from shape_ai.describe.clip_file import read_weights
 from shape_ai.describe.describer import Describer, fits_the_facts, fits_the_guesses
+from shape_ai.describe.examples import draw_examples
 from shape_ai.describe.eyes import EYE_WIDTH, PATCHES, PICTURE_SIZE, prepare
 from shape_ai.describe.locate import SIDE, Thing, locate
 from shape_ai.describe.measure import COLORS, Facts, color_names, measure
-from shape_ai.describe.names import Guess, read_names
+from shape_ai.describe.names import NAMES_FILE, Guess, read_names
+from shape_ai.describe.object_search import ObjectSearch
 from shape_ai.describe.pieces import WordCutter
 from shape_ai.describe.writer import Writer, write
+from shape_ai.search.store import EmbeddingStore, Example, Match
 
 CUTTER = WordCutter()
 BLUE, YELLOW = (30, 60, 200), (240, 220, 40)
@@ -186,6 +191,9 @@ class FakeClip:
     def look(self, pictures: torch.Tensor) -> torch.Tensor:
         return torch.zeros(len(pictures), PATCHES, EYE_WIDTH)
 
+    def picture_meaning(self, seen: torch.Tensor) -> torch.Tensor:
+        return torch.eye(1, 512).repeat(len(seen), 1)
+
 
 class FakeNames:
     def __init__(self, *guesses: Guess) -> None:
@@ -204,38 +212,42 @@ def describer(*guesses: Guess) -> Describer:
     return Describer(FakeClip(), FakeNames(*guesses), FakeAuthor(), None)
 
 
+def text_about(picture: np.ndarray, seen: ShapeResult, *guesses: Guess) -> str:
+    return describer(*guesses).describe(picture, seen).text
+
+
 def noisy_photo() -> np.ndarray:
     return np.random.default_rng(1).integers(0, 255, (200, 200, 3), np.uint8)
 
 
 def test_the_same_picture_gives_the_same_description():
     picture = drawn_box(200, 200, 100, 100)
-    assert describer().describe(picture, result()) == describer().describe(picture, result())
+    assert text_about(picture, result()) == text_about(picture, result())
 
 
 def test_other_pictures_give_other_descriptions():
     boxes = [(200, 200, 100, 100, BLUE), (20, 30, 80, 80, YELLOW), (150, 150, 220, 220, BLUE)]
-    answers = {describer().describe(drawn_box(*box), result()) for box in boxes}
+    answers = {text_about(drawn_box(*box), result()) for box in boxes}
     assert len(answers) == 3
-    blue, yellow = (describer().describe(drawn_box(*box), result()) for box in boxes[:2])
+    blue, yellow = (text_about(drawn_box(*box), result()) for box in boxes[:2])
     assert "blue" in blue and "yellow" in yellow
     assert "high up and to my left" in yellow
 
 
 def test_the_shape_always_comes_from_our_model():
     for shape in CLASS_NAMES:
-        answer = describer(Guess("a mug", 0.99)).describe(noisy_photo(), result(shape, shape))
+        answer = text_about(noisy_photo(), result(shape, shape), Guess("a mug", 0.99))
         assert answer.startswith(f"I see a {shape}.")
-    unsure = describer().describe(noisy_photo(), result(None, "unknown"))
+    unsure = text_about(noisy_photo(), result(None, "unknown"))
     assert unsure.startswith("I'm not sure about the shape.")
 
 
 def test_guesses_sound_like_guesses():
-    sure = describer(Guess("a mug", 0.9)).describe(noisy_photo(), result())
+    sure = text_about(noisy_photo(), result(), Guess("a mug", 0.9))
     assert "It looks like a mug." in sure or "I think it is a mug." in sure
-    unsure = describer(Guess("a mug", 0.4), Guess("a cup", 0.3)).describe(noisy_photo(), result())
+    unsure = text_about(noisy_photo(), result(), Guess("a mug", 0.4), Guess("a cup", 0.3))
     assert "a mug or a cup" in unsure
-    unknown = describer(Guess("a mug", 0.1)).describe(noisy_photo(), result())
+    unknown = text_about(noisy_photo(), result(), Guess("a mug", 0.1))
     assert "mug" not in unknown
     # "a red cat" was the best sentence, but nothing red was measured.
     assert "a person holding a box" in sure and "cat" not in sure
@@ -244,3 +256,64 @@ def test_guesses_sound_like_guesses():
 def test_it_never_says_100_percent():
     sure = ShapeResult("p", "square", "square", 1.0, (), "")
     assert "99 percent" in wording.certainty_sentence(sure, Random(0))
+
+
+# --- Similar photos ----------------------------------------------------------
+
+
+def photo_search(*labels: str) -> ObjectSearch:
+    """One stored photo per label, each in a direction of its own."""
+    examples = [Example(f"{i}.jpg", label, "open-images") for i, label in enumerate(labels)]
+    return ObjectSearch(EmbeddingStore(np.eye(len(labels), 512), examples, "clip"))
+
+
+def test_similar_photos_help_to_name_an_object():
+    search = photo_search("a mug", "a bowl")
+    own = [Guess("a bowl", 0.5), Guess("a mug", 0.4), Guess("a stapler", 0.1)]
+    found = search.find(np.eye(1, 512)[0], own)  # looks exactly like the stored mug
+    assert found.guesses[0].name == "a mug"
+    assert found.matches[0].example.label == "a mug"
+    assert sum(guess.probability for guess in found.guesses) == pytest.approx(1)
+
+
+def test_photos_cannot_vote_against_a_thing_they_do_not_know():
+    own = [Guess("a stapler", 0.9), Guess("a mug", 0.1)]
+    found = photo_search("a mug", "a bowl").find(np.eye(1, 512)[0], own)
+    assert found.guesses[0] == Guess("a stapler", 0.9)
+
+
+def test_a_description_mentions_the_similar_photos_but_keeps_the_shape():
+    one = Describer(FakeClip(), FakeNames(Guess("a mug", 0.9)), FakeAuthor(), None,
+                    photo_search("a mug", "a bowl"))
+    description = one.describe(noisy_photo(), result("circle", "circle"))
+    assert "photos I know show a mug." in description.text or "of a mug." in description.text
+    assert description.text.startswith("I see a circle.")
+    assert len(description.examples) == 2
+
+
+def test_only_photos_close_to_the_best_one_are_mentioned():
+    matches = [
+        Match(Example("1.jpg", label, "open-images"), similarity)
+        for label, similarity in (("a mug", 0.80), ("a cup", 0.79), ("a mug", 0.78), ("dice", 0.6))
+    ]
+    assert "a mug and a cup." in wording.similar_sentence(matches, Random(1))
+    assert wording.similar_sentence([], Random(1)) is None
+
+
+def test_the_list_of_named_photos_fits_the_names():
+    with gzip.open(NAMES_FILE.with_name("named_photos.csv.gz"), "rt", encoding="utf-8") as lines:
+        rows = list(csv.DictReader(lines))
+    assert {row["name"] for row in rows} <= set(read_names())
+    assert len({row["image"] for row in rows}) == len(rows)  # no photo in and out of the store
+    assert all(row["license"].endswith("/by/2.0/") for row in rows)
+
+
+def test_similar_photos_are_drawn(tmp_path: Path):
+    with zipfile.ZipFile(tmp_path / "photos.zip", "w") as archive:
+        photo = cv2.imencode(".jpg", np.zeros((60, 96, 3), np.uint8))[1]
+        archive.writestr("1.jpg", photo.tobytes())
+    matches = [Match(Example("1.jpg", "a mug", "open-images"), 0.9)] * 3
+    out = tmp_path / "strip.png"
+    assert draw_examples(matches, tmp_path / "photos.zip", out)
+    assert cv2.imread(str(out)).shape[1] == 3 * 192
+    assert not draw_examples(matches, tmp_path / "missing.zip", out)

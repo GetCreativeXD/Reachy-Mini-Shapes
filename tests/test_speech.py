@@ -10,6 +10,7 @@ from PIL import Image
 import pytest
 
 from shape_ai.app.result import ShapeResult
+from shape_ai.describe.describer import Description
 from shape_ai.search.store import Example, Match
 from shape_ai.sources import ImageSource, PreviewSource, preview
 from shape_ai.speech import speaker as speaker_module
@@ -356,9 +357,22 @@ def test_a_typed_question_takes_the_picture(tmp_path: Path, monkeypatch: pytest.
 # --- The long description ----------------------------------------------------
 
 
+MUG = Match(Example("1.jpg", "a mug", "open-images"), 0.9)
+
+
 class FakeDescriber:
-    def describe(self, image: np.ndarray, result: ShapeResult) -> str:
-        return f"A long description of a {result.shape}."
+    def describe(self, image: np.ndarray, result: ShapeResult) -> Description:
+        return Description(f"A long description of a {result.shape}.", (MUG,))
+
+
+def test_similar_examples_are_a_part_of_the_description():
+    conversation = Conversation(FakeApp(), FakeVoice(), FakeDescriber())
+    answers = [
+        conversation.ask(question, PICTURE)
+        for question in ("Describe the object", "Search for similar examples")
+    ]
+    assert answers[0] == answers[1]
+    assert answers[0].examples == (MUG,)
 
 
 def test_only_describe_uses_the_long_description():

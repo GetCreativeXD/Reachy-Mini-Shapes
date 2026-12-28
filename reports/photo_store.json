@@ -1,0 +1,13 @@
+{
+  "photos": 1343,
+  "without search": {
+    "right": 0.79,
+    "says 'it looks like'": 0.719,
+    "right when it says so": 0.89
+  },
+  "with search": {
+    "right": 0.847,
+    "says 'it looks like'": 0.721,
+    "right when it says so": 0.939
+  }
+}

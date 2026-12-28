@@ -13,6 +13,15 @@ a playing card
 a board game
 a rubik s cube
 a toy
+a doll
+a teddy bear
+dice
+a guitar
+a violin
+a flute
+a trumpet
+a drum
+an accordion
 
 # Paper
 a book
@@ -62,6 +71,22 @@ a spoon
 a vase
 an orange
 an apple
+a wine glass
+a glass of beer
+a jug
+a teapot
+a saucer
+a measuring cup
+a drinking straw
+a paper towel
+a cake
+a carrot
+a tomato
+a lemon
+a strawberry
+an egg
+candy
+ice cream
 
 # Boxes and bags
 a cardboard box
@@ -72,6 +97,10 @@ a lunch box
 a plastic bag
 a wallet
 a pencil case
+a handbag
+a backpack
+a suitcase
+a briefcase
 
 # Electronics
 a cell phone
@@ -89,6 +118,11 @@ a speaker
 a camera
 headphones
 a light switch
+a microphone
+a flashlight
+a digital clock
+a hair dryer
+a tripod
 
 # Around the house
 a wall clock
@@ -125,6 +159,36 @@ a hat
 a tie
 a shoe
 sunglasses
+a pen
+a stapler
+an alarm clock
+a lantern
+a flower pot
+a flower
+a glove
+a sock
+a boot
+a bottle of perfume
+lipstick
+a roll of toilet paper
+a soap dispenser
+a hammer
+a screwdriver
+binoculars
+a balloon
+
+# Sports
+a baseball bat
+a baseball glove
+a racket
+a tennis ball
+a table tennis paddle
+a skateboard
+a bicycle
+
+# Animals
+a cat
+a dog
 
 # Signs
 a traffic sign

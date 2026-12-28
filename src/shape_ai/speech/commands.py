@@ -18,7 +18,7 @@ class Intent(Enum):
     WHAT_SHAPE = auto()
     DESCRIBE = auto()
     FIND = auto()  # "Find a triangle", about the picture in front of the camera now
-    SIMILAR = auto()
+    SIMILAR = auto()  # gets the same answer as DESCRIBE, which contains similar photos
     TELL_MORE = auto()  # the only question that uses the internet
     HELP = auto()
     QUIT = auto()

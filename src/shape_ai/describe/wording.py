@@ -11,12 +11,14 @@ from random import Random
 
 from shape_ai.app.result import ShapeResult
 from shape_ai.data.config import UNKNOWN_NAME
+from shape_ai.search.store import Match
 
 from .measure import Facts
 from .names import Guess
 
 SURE_NAME = 0.55  # "It looks like a mug."
 MAYBE_NAME = 0.28  # "It might be a mug or a cup."
+NEARLY_AS_SIMILAR = 0.05  # photos further behind the best one are not mentioned
 MOSTLY = 0.65  # a color with this share is named alone
 STRAIGHT = 8  # degrees; people do not notice a smaller tilt
 ON_ITS_CORNER = 33
@@ -52,6 +54,22 @@ def name_sentence(guesses: Sequence[Guess], words: Random) -> str | None:
     if len(guesses) > 1 and guesses[1].probability >= guesses[0].probability / 2:
         first += " or " + guesses[1].name.replace(" s cube", "'s cube")
     return words.choice([f"It might be {first}.", f"It could be {first}, but I'm not certain."])
+
+
+def similar_sentence(matches: Sequence[Match], words: Random) -> str | None:
+    """What the most similar stored photos show, each thing once, the most similar first."""
+    if not matches:
+        return None
+    limit = matches[0].similarity - NEARLY_AS_SIMILAR
+    names = list(dict.fromkeys(m.example.label for m in matches if m.similarity >= limit))
+    if len(names) == 1:
+        listed = names[0]
+    else:
+        listed = f"{', '.join(names[:-1])} and {names[-1]}"
+    return words.choice([
+        f"The most similar photos I know show {listed}.",
+        f"It reminds me of my photos of {listed}.",
+    ])
 
 
 def surface_sentence(facts: Facts, words: Random) -> str | None:

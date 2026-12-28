@@ -19,8 +19,8 @@ FACTS = {
 }
 
 HELP = (
-    "I can answer five questions. What shape do you see? Describe the object. "
-    "Tell me more about it. Find a triangle. Search for similar examples."
+    "I can answer four questions. What shape do you see? Describe the object. "
+    "Tell me more about it. Find a triangle."
 )
 NOT_UNDERSTOOD = "I did not understand that. Type help to hear what you can ask."
 GOODBYE = "Goodbye."
@@ -71,6 +71,7 @@ def find(shape: str | None, result: ShapeResult) -> str:
 
 
 def similar(result: ShapeResult) -> str:
+    """Only for talk.py --short. The long description has similar photos of its own."""
     matches = result.similar_examples
     if not matches:
         return "I have no stored pictures to compare with."
