@@ -4,9 +4,11 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 
 ## Start here next time
 
-- [ ] **Test more real objects with the webcam.** Try about 20, five per shape, and write down
-      what you held up and what the program said. Hold each one close, with its flat side toward
-      the camera.
+- [ ] **Test the newest version with new objects.** Ben paused the accuracy work on 2026-12-27 to
+      start speech, so the second squares round (commit `46e3b1e`) has no fair webcam test yet.
+      Hold up about 10 new objects, mostly squares, close and with the flat side toward the
+      camera. Write down what you held up and what the program said. The score to compare with
+      is 9 of 13, from the version before.
 - [ ] **Run the automatic tests on the Mac.** All 250 should pass.
 
 ```bash
@@ -35,6 +37,7 @@ Known weak spots, from our tests:
 | Small or off-center objects | 8 of 55 moved or shrunken test photos got a wrong name | A search that finds objects, not only pen lines |
 | Empty pages | 6 of 15 drawn empty pages were called a rectangle | More pictures of empty pages |
 | Square objects | 16 of 20 right in the last two webcam tests, but those pictures helped to fix it. Glossy or nearly square objects still fail | A new test with other objects, then more webcam photos |
+| Photos of objects that nobody holds | Went from 135 to 130 of 175 right in the second squares round | Adding such photos when the outline finder is trained again |
 | Unknown shapes in a busy room | Wrong names went from 12 to 38 of 475 when we added the outline finder | Training the outline judge on more unknown shapes |
 | Shiny or strongly tilted boxes | A red cloth in a shiny bag still gets "not sure" | More webcam photos of such objects |
 | Trapezoids | 10 of 30 got a wrong, confident name | Training on them, after choosing a new shape for the "never seen" test |
