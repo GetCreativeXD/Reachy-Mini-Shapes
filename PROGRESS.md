@@ -820,6 +820,21 @@ what looks like flamingos on it".
 pictures of Ben's remote were "not sure", and are now "rectangle" with 91% and 84%. The other
 scores stayed about the same: [docs/outline_finder.md](docs/outline_finder.md).
 
+## 27. Faded print and names without "Brewing" (December 28)
+
+Ben tested four pictures of three coasters. One worked. The program missed or cut off faded letters on
+wood with the light behind it, and did not look for a brewery when only its own name could be read.
+
+- `src/shape_ai/reading/text_reader.py`: also looks at a version with more contrast. If a word is read
+  once completely and once in part, the complete word wins.
+- `src/shape_ai/lookup/company.py`: on a coaster, the own name of a brewery is enough.
+- `src/shape_ai/lookup/exact.py`: if Wikipedia is too busy, it still asks the lists of companies.
+
+**Checked:** all four pictures now lead to the right brewery. On earlier webcam pictures, several
+more names are read completely, and one badge is read worse. Reading takes about a second longer.
+
+**Logos:** Ben decided not to build a larger search for logos.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -836,7 +851,7 @@ scores stayed about the same: [docs/outline_finder.md](docs/outline_finder.md).
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 421 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 425 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
