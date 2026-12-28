@@ -43,7 +43,7 @@ python -m pytest
 | Part | Command | Explained in |
 | --- | --- | --- |
 | **Run the app** | `python scripts/run_app.py photo.png` | [docs/app.md](docs/app.md) |
-| **Ask questions, hear the answers** | `python scripts/talk.py photo.png` | [docs/speech.md](docs/speech.md) |
+| **Ask questions, hear the answers** | `python scripts/talk.py photo.png`, or `--webcam --listen` to use your voice | [docs/speech.md](docs/speech.md) |
 | Create the 1,600 shape images | `python scripts/generate_dataset.py` | [docs/dataset.md](docs/dataset.md) |
 | Create the outlined and unknown shapes | `python scripts/generate_extra_images.py` | [docs/cnn.md](docs/cnn.md) |
 | Create shapes in a busy room | `python scripts/generate_scenes.py` | [docs/webcam_photos.md](docs/webcam_photos.md) |

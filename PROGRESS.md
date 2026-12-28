@@ -455,6 +455,27 @@ computer. The sound, the Mac and a real webcam were not tested by Claude.
 
 Guide: [docs/speech.md](docs/speech.md)
 
+## Asking by microphone, step 08 part 2 (2026-12-27, late evening)
+
+Ben ran the typed questions on the Mac, with a picture and with the webcam. Both worked.
+
+**Built**
+
+- `src/shape_ai/speech/microphone.py`: records a question and notices when you stop speaking
+- `src/shape_ai/speech/transcriber.py`: turns the recording into text with Whisper (`base.en`)
+- `src/shape_ai/speech/questions.py`: typed and spoken questions in one place
+- `--listen` in `scripts/talk.py`: space in the camera window, or an empty line, starts listening
+- `requirements.txt`: added sounddevice, openai-whisper and certifi
+
+**Decided:** OpenAI's own Whisper and not faster-whisper. It runs on the PyTorch we already have.
+faster-whisper needs onnxruntime, which has no version for Python 3.15 on a Mac yet.
+
+**Result:** 18 of 20 questions from a computer voice were understood. The whole chain worked on
+Claude's Linux computer with a virtual microphone. 13 new tests, 298 in total, all pass there. A
+real voice and the Mac microphone are not tested yet.
+
+Guide: [docs/speech.md](docs/speech.md)
+
 ## Where we stopped
 
 **Scores of the current model** on pictures it did not train on:
@@ -470,7 +491,7 @@ Guide: [docs/speech.md](docs/speech.md)
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** the number grew from 99 with the first model to 285. All 285 pass on
+**Automatic tests:** the number grew from 99 with the first model to 298. All 298 pass on
 Claude's Linux computer. The full set has not been confirmed on the Mac.
 
 **On GitHub:** Ben pushed the day's work at 10:10 PM (`495fb49`). The trained model, personal

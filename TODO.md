@@ -4,15 +4,15 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 
 ## Start here next time
 
-- [ ] **Try the spoken answers on the Mac**, with the sound on. Ask "What shape do you see?",
-      "Describe the object", "Find a triangle" and "Search for similar examples". Guide:
+- [ ] **Ask with your voice on the Mac.** Install the new packages first. Press space in the camera
+      window, speak, and compare "You said" with what you said. Guide:
       [docs/speech.md](docs/speech.md).
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
 source .venv/bin/activate
-python scripts/talk.py data/shapes/test/triangle/triangle_0340.png
-python scripts/talk.py --webcam
+python -m pip install -r requirements.txt
+python scripts/talk.py --webcam --listen
 ```
 
 - [ ] **Test the newest version with new objects.** Ben paused the accuracy work on 2026-12-27 to
@@ -20,7 +20,7 @@ python scripts/talk.py --webcam
       Hold up about 10 new objects, mostly squares, close and with the flat side toward the
       camera. Write down what you held up and what the program said. The score to compare with
       is 9 of 13, from the version before.
-- [ ] **Run the automatic tests on the Mac.** All 285 should pass.
+- [ ] **Run the automatic tests on the Mac.** All 298 should pass.
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
@@ -73,15 +73,15 @@ again.
 - [ ] An empty page counts as a rectangle, a diamond road sign as a square, a slice of pizza as
       a triangle, and a stop sign as unknown.
 
-## Step 08: speech (first part built)
+## Step 08: speech (built, microphone not yet tried on the Mac)
 
 Goal: ask "What shape do you see?" and hear the answer. Plan:
 [STEP_08_SPEECH.md](Context%20files/STEP_08_SPEECH.md).
 
 - [x] Typed questions first: "What shape do you see?", "Describe the object", "Find a triangle",
       "Search for similar examples"
-- [x] Speak the fixed answers aloud (Ben still has to hear it on the Mac)
-- [ ] Understand spoken questions with Whisper or faster-whisper
+- [x] Speak the fixed answers aloud (works on the Mac)
+- [x] Understand spoken questions with Whisper (Ben still has to try it on the Mac)
 - [ ] Only later, a language model for freer conversation. It may only call a few safe functions
       and never control the motors directly.
 
