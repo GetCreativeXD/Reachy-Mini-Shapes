@@ -788,6 +788,38 @@ no brand was named.
 
 Guide: [docs/logos.md](docs/logos.md)
 
+## 26. Second training: held things, prints and long shapes (December 28)
+
+Ben's first test asked for more training. Two of our own networks were trained further.
+
+**The sentence writer** (`models/writer.pt`, 44 minutes). It had learned from everyday photos, and
+few of them look like a webcam picture. The new lessons:
+
+- 16,000 practice pictures (`scripts/prepare_lessons.py`): things from COCO photos, glued into a
+  hand in front of a face, some with a print. We make the picture, so we know the true sentence.
+- 15,473 photos of named things from Open Images, many of them held by a person.
+- 7,900 COCO photos where people wrote that somebody holds something, and 24,000 others in each
+  round, so that it does not forget them.
+
+| | Before | Now |
+| --- | --- | --- |
+| 300 new photos of held things: the sentence names the thing | 51% | **85%** |
+| 300 everyday COCO photos: important words that people used too | 66% | 64% |
+| Ben's 43 held objects of December 27: true sentences, by Claude's own count | about 6 in 10 | 31 of 40 |
+
+For 3 of the 43 no sentence passed the checks, so none was said. We looked at Ben's pictures while
+building this, so new objects will probably score lower.
+
+**What is printed on it** (`describe/prints.py`). The writer sees that there is a print, and CLIP
+chooses what it shows from a list. For Ben's cup, the caption is now "a person holding a cup with
+what looks like flamingos on it".
+
+**Wrong colors** are now left out of a sentence. Before, the whole sentence was thrown away.
+
+**The outline judge** (`models/outline_finder.pt`) learned long things with round ends. Both
+pictures of Ben's remote were "not sure", and are now "rectangle" with 91% and 84%. The other
+scores stayed about the same: [docs/outline_finder.md](docs/outline_finder.md).
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -795,16 +827,16 @@ Guide: [docs/logos.md](docs/logos.md)
 | Test pictures | Right | Wrong name | Not sure, but should have known |
 | --- | --- | --- | --- |
 | Clean drawn shapes (240) | 240 | 0 | 0 |
-| Outlined and unknown shapes (510) | 491 | 19 | 0 |
+| Outlined and unknown shapes (510) | 493 | 17 | 0 |
 | FlatShapeNet drawings (280) | 267 | 8 | 5 |
-| Drawn busy rooms (475) | 423 | 38 | 14 |
-| Made pictures of held objects (318) | 266 | 7 | 45 |
-| Photos of real objects (175) | 130 | 26 | 19 |
+| Drawn busy rooms (475) | 424 | 35 | 16 |
+| Made pictures of held objects (318) | 266 | 8 | 44 |
+| Photos of real objects (173) | 130 | 26 | 17 |
 | Ben's phone photos (11) | 10 | 1 | 0 |
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 417 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 421 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,

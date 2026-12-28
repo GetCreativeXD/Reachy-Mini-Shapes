@@ -130,5 +130,27 @@ The finder was trained for 18 rounds, and then 10 more after we added the lamps 
 them by heart. The judge was trained last. One run of `train_outline_finder.py` from zero
 follows the same recipe, but we have not repeated it, so it can give slightly different numbers.
 
+## Long things, such as a remote
+
+On 2026-12-28 Ben held up a remote control. The name was right, but the shape was "not sure". The
+finder saw the outline well. The judge had only seen rectangles up to 2.1 times as long as wide,
+with small round corners. The remote is about 2.8 times as long, and its ends are round.
+
+So `held.py` now also makes `LONG_THING`: 1.7 to 4 times as long as wide, with round ends, and
+tilted in any direction. The judge learned from about 1,200 of them. The finder did not change.
+
+| Test pictures | Right: before | Right: now | Wrong: before | Wrong: now |
+| --- | --- | --- | --- | --- |
+| Two pictures of the remote | 0 | **2** | 0 | 0 |
+| Ben's 43 held objects of December 27 | 37 | 35 | 3 | 2 |
+| 318 made pictures of held objects | 266 | 266 | 7 | 8 |
+| 173 photos of real objects | 129 | 130 | 26 | 26 |
+| 475 drawn shapes in busy rooms | 423 | 424 | 38 | 35 |
+| 510 outlined and unknown shapes | 491 | 493 | 19 | 17 |
+
+The first try had upright long things only. The remote then reached 70%, below the 80% it needs,
+because Ben held it at an angle. The same two pictures showed us this, so another remote or phone
+is the real test. Two of Ben's older objects now get "not sure": one square and one rectangle.
+
 Still weak: glossy objects that mirror the room, objects that are nearly but not quite square,
 small objects, and shiny bags.

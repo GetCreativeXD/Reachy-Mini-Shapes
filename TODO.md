@@ -16,7 +16,9 @@ python -m pip install -r requirements.txt
 
 - [ ] **0. Hold up the cup again.** The first test on 2026-12-28 missed the flamingo cup, because
       the picture was taken after the question, when the cup was already gone. Now the picture is
-      taken when you start to speak, and "What is this?" describes the object too. Guide:
+      taken when you start to speak, and "What is this?" describes the object too. On the old
+      picture, it now says "a cup with what looks like flamingos on it". Also try the remote: it
+      should be a rectangle. Then try things that you have not shown it before. Guide:
       [docs/descriptions.md](docs/descriptions.md).
 
 ```bash
@@ -64,7 +66,7 @@ python scripts/run_app.py --webcam
 Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
 the version before.
 
-- [ ] **3. Run the automatic tests on the Mac.** All 417 should pass: `python -m pytest`
+- [ ] **3. Run the automatic tests on the Mac.** All 421 should pass: `python -m pytest`
 - [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
       the Mac on the evening of December 27: `git push`
 - [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,
@@ -85,8 +87,9 @@ Ben paused this on December 27 to work on speech. Known weak spots, from our tes
 | Empty pages | 6 of 15 drawn empty pages were called a rectangle | More pictures of empty pages |
 | Square objects | 16 of 20 right in the last two webcam tests, but those pictures helped to fix it. Glossy or nearly square objects still fail | A new test with other objects, then more webcam photos |
 | Photos of objects that nobody holds | Went from 135 to 130 of 175 right in the second squares round | Adding such photos when the outline finder is trained again |
-| Unknown shapes in a busy room | Wrong names went from 12 to 38 of 475 when we added the outline finder | Training the outline judge on more unknown shapes |
+| Unknown shapes in a busy room | Wrong names went from 12 to 38 of 475 (now 35) when we added the outline finder | Training the outline judge on more unknown shapes |
 | Shiny or strongly tilted boxes | A red cloth in a shiny bag still gets "not sure" | More webcam photos of such objects |
+| A flat sign with lines on it | A no-parking sign got "Somebody drew a circle here" | Telling a pen line from a printed line in `describe/locate.py` |
 | Trapezoids | 10 of 30 got a wrong, confident name | Training on them, after choosing a new shape for the "never seen" test |
 
 - [ ] Take new photos of squares, triangular objects and rectangles. The steps are in
