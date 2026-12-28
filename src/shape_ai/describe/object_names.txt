@@ -1,0 +1,132 @@
+# Things the robot can recognize, one per line, small letters, with "a" or "an".
+# Add your own things here. No training is needed. See docs/descriptions.md.
+
+# Games, music and films
+a video game case
+a video game disc
+a movie case
+a compact disc
+a vinyl record
+a game controller
+a deck of cards
+a playing card
+a board game
+a rubik s cube
+a toy
+
+# Paper
+a book
+a comic book
+a magazine
+a notebook
+a brochure
+a flyer
+a greeting card
+a business card
+a passport
+an envelope
+a folder
+a piece of paper
+a newspaper
+a photo
+a sticker
+a map
+a calendar
+
+# Kitchen and food
+a plate
+a paper plate
+a bowl
+a cup
+a mug
+a bottle
+a jar
+a lid
+a tin can
+a frying pan
+a cutting board
+a coaster
+a tray
+a pizza
+a slice of pizza
+a sandwich
+a slice of bread
+a cracker
+a cookie
+a donut
+a chocolate bar
+a banana
+a knife
+a fork
+a spoon
+a vase
+an orange
+an apple
+
+# Boxes and bags
+a cardboard box
+a gift box
+a jewelry box
+a tissue box
+a lunch box
+a plastic bag
+a wallet
+a pencil case
+
+# Electronics
+a cell phone
+a tablet
+an electronic reader
+a laptop
+a keyboard
+a computer mouse
+a remote control
+a calculator
+a hard drive
+a battery
+a charger
+a speaker
+a camera
+headphones
+a light switch
+
+# Around the house
+a wall clock
+a watch
+a picture frame
+a mirror
+a tile
+a wooden block
+a wooden board
+a sponge
+a bar of soap
+a towel
+a piece of cloth
+a pillow
+a candle
+a roll of tape
+a ruler
+a pair of scissors
+a toothbrush
+a hair brush
+an umbrella
+a set square
+a coat hanger
+a badge
+a coin
+a medal
+a key
+a paint palette
+a metal grid
+a ball
+a frisbee
+a wheel
+a hat
+a tie
+a shoe
+sunglasses
+
+# Signs
+a traffic sign
+a sign with writing
+a flag

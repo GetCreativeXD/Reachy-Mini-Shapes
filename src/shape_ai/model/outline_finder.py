@@ -136,14 +136,21 @@ class OutlineFinder:
             return None
         view, certainty, mask = found
         outline = cut_out(certainty, mask)
-        batch = torch.from_numpy(outline).unsqueeze(0).float() / 255
-        with torch.no_grad():
-            probabilities = self.judge(batch).softmax(dim=1)[0]
+        probabilities = self._judge(outline)
         if has_drawing and looks_like_paper(view, mask):
             # Pages are hardly ever square. A light square box with a logo on it is common.
             if probabilities[ANSWER_NAMES.index("square")] < PAPER_SQUARE:
                 return None
         return probabilities, draw_silhouette(outline[1])
+
+    def name_outline(self, certainty: np.ndarray, mask: np.ndarray) -> str:
+        """The most likely shape of an outline from find_object()."""
+        return ANSWER_NAMES[int(self._judge(cut_out(certainty, mask)).argmax())]
+
+    def _judge(self, outline: np.ndarray) -> torch.Tensor:
+        batch = torch.from_numpy(outline).unsqueeze(0).float() / 255
+        with torch.no_grad():
+            return self.judge(batch).softmax(dim=1)[0]
 
 
 def shrink_view(image: np.ndarray) -> np.ndarray:
