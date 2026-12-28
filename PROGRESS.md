@@ -728,6 +728,30 @@ vote about things they show. Without that rule, things without stored photos got
 
 Guide: [docs/descriptions.md](docs/descriptions.md)
 
+## 23. From a brand to the product (December 28)
+
+Ben asked for more than the brand: the robot should know what type of item it is, search for that
+product, and tell about it.
+
+**Built**
+
+- `src/shape_ai/lookup/product.py`: works out the type, first from the words on the package and then
+  from what CLIP sees. It searches the catalog UPCitemdb for the brand and the type.
+- `src/shape_ai/lookup/product_types.txt`: words on packages, such as "tissues" or "ketchup". New words
+  can be added without training.
+- `src/shape_ai/reading/round_text.py`: reads words that run around a circle. In Ben's first test on
+  the Mac, the name of a brewery on a round coaster was missed. Now it is read in all three pictures
+  of that coaster, and the brewery is found on Wikipedia.
+- Very small print, such as a sticker on fruit, no longer counts as the name of a thing.
+
+**Decided by Claude:** UPCitemdb, because it needs no account. It allows 20 searches a day. If it can't
+see which model it is, the robot says so.
+
+**Checked:** the type and the brand on webcam pictures, and the catalog search with made-up answers. The real
+catalog has not been tried yet: its free searches for Claude's shared internet address were used up.
+
+Guide: [docs/reading.md](docs/reading.md)
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -744,7 +768,7 @@ Guide: [docs/descriptions.md](docs/descriptions.md)
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 392 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 399 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
