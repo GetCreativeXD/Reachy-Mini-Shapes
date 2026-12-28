@@ -6,6 +6,7 @@ them. The choice comes from the picture itself, so the same picture always gives
 answer, and another picture usually gets other words.
 """
 
+from collections import Counter
 from collections.abc import Sequence
 from random import Random
 
@@ -56,12 +57,22 @@ def name_sentence(guesses: Sequence[Guess], words: Random) -> str | None:
     return words.choice([f"It might be {first}.", f"It could be {first}, but I'm not certain."])
 
 
-def similar_sentence(matches: Sequence[Match], words: Random) -> str | None:
-    """What the most similar stored photos show, each thing once, the most similar first."""
+def similar_sentence(
+    matches: Sequence[Match], guesses: Sequence[Guess], words: Random
+) -> str | None:
+    """What the most similar stored photos show, if at least two of them agree.
+
+    If all five show something else, nothing in the store is really like this object. The same
+    is true if we are sure that it is a game disc, and the photos show cameras.
+    """
     if not matches:
         return None
     limit = matches[0].similarity - NEARLY_AS_SIMILAR
-    names = list(dict.fromkeys(m.example.label for m in matches if m.similarity >= limit))
+    counts = Counter(match.example.label for match in matches if match.similarity >= limit)
+    names = [name for name, count in counts.most_common() if count > 1]
+    is_sure = guesses and guesses[0].probability >= SURE_NAME
+    if not names or (is_sure and guesses[0].name not in names):
+        return None
     if len(names) == 1:
         listed = names[0]
     else:

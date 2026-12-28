@@ -45,6 +45,7 @@ the same picture always gets the same answer.
 | "It looks like a mug." | CLIP compares the picture with a list of names, and similar photos vote | A guess |
 | "The most similar photos I know show ..." | A search in 15,000 stored photos | What the photos show is sure. That yours is the same thing is not |
 | "In my own words: ..." | **Our own writer** | A guess, and sometimes wrong |
+| "... with what looks like flamingos on it" | Our writer sees that there is a print, CLIP says what it shows | A guess |
 
 "To my left" is the robot's left. The camera window is a mirror, so on your screen it is on the
 right.
@@ -59,8 +60,8 @@ If you also want photos to vote for it, you need examples: see "Similar photos" 
 ## Similar photos
 
 `models/photo_store/` holds 15,473 photos of 113 kinds of things, such as mugs, books and remotes.
-The program looks up the five that look most like your object, and mentions them in the answer.
-They are also drawn in `reports/similar_objects.png`, so you can check them. This works without
+The program looks up the five that look most like your object. If they agree with each other, the
+answer mentions them. They are always drawn in `reports/similar_objects.png`, so you can check them. This works without
 the internet. "Search for similar examples" gives the same full description.
 
 This is the vector search of step 06 with other numbers. There, the numbers come from ShapeCNN,
@@ -75,6 +76,14 @@ The photos are from Open Images, license CC BY 2.0. The list with every photogra
 `src/shape_ai/describe/named_photos.csv.gz`. The photos stay out of git. To build the store
 yourself: `python scripts/build_photo_store.py`, about 20 minutes.
 
+## What is printed on it
+
+Ben held up a cup with flamingos. Our writer said "a cup with a boat on it": it saw the print, but
+a print is too small for it to recognize. So `prints.py` does that part. It asks CLIP to choose
+from a list, in the same way as for the names. Birds, owls and flamingos are one family and share
+their votes, because CLIP often can't choose between them. If no family gets a third of the votes,
+the answer only says "with a picture on it". Add your own prints to `FAMILIES`.
+
 ## How it fits together
 
 ```text
@@ -86,6 +95,7 @@ picture -----+       +-> close-ups -> CLIP's eyes -+-> names.py ---> a name ----
              |                                     |   similar photos vote         |
              |                                     +-> writer.py -> 40 sentences   |
              |                                             CLIP picks one ---------+
+             |                                             prints.py names the print
              +-> ShapeCNN -> the shape --------------------------------------------+
 ```
 
@@ -126,32 +136,35 @@ such words with "person", so the robot does not learn to guess that.
 
 ## Results
 
-**Our writer, on 300 COCO photos it never trained on.** For each important word it used, we checked
-if at least one of the five people used it too (`reports/writer/scores.json`):
+**Our writer,** on photos it never trained on (`reports/writer/scores.json`):
 
-| Sentence | Important words that people used too |
-| --- | --- |
-| Chosen from 40 sentences | **66%** |
-| The first one it wrote | 62% |
-| By luck: compared with another photo | 9% |
+| Test | First training | Now |
+| --- | --- | --- |
+| 300 photos of held things: the sentence names the thing | 51% | **85%** |
+| 300 everyday COCO photos: important words that people used too | 66% | 64% |
+| The same by luck, compared with another photo | 9% | 9% |
 
-It wrote 296 different sentences for the 300 photos. A word that nobody used is not always wrong,
-but it often is. These photos were also used to choose the best training round, so really new ones
-may score a little lower.
+For the second row, five people described each photo. We checked for each important word of our
+sentence if at least one of them used it too. A word that nobody used is not always wrong, but it
+often is.
 
-**Training.** The loss on those photos went from 2.23 to 2.09, 2.02 and 2.01 in the four rounds. The
-last step was tiny, so more rounds of the same training would not help much.
+**Training.** The first training had four rounds on 118,000 everyday photos. The loss on new photos
+went from 2.23 to 2.01, and the last round hardly helped. More of the same would not have solved
+the real problem: few of those photos look like a webcam picture. So the second training used
+other pictures: 16,000 practice pictures of a person holding a thing, and photos of named things
+from Open Images. Everyday photos stayed in the mix. The loss on them still rose a little, to
+2.05. That is the price: it is better at held things, and a bit worse at streets and beaches.
 
 **The name, on 37 photos from the internet**, such as coins, pizzas and clocks. It said "It looks
 like" 25 times, and 23 were right. The program had not seen these photos before, but they are easy:
 one clear object each.
 
-**Ben's 68 webcam pictures.** All 68 descriptions were different.
+**The name, on 1,343 photos of single things:** right for 79% without the similar photos, and for
+85% with them. "It looks like ..." was right 94% of the time (`reports/photo_store.json`).
 
-- "It looks like ..." came 14 times and was right 10 times. A stone coaster became a bar of soap.
-- Our writer wrote a sentence for 45 pictures. By Claude's own count, about 6 in 10 were true.
-  Many true ones are vague, such as "a person holding a small object".
-- These pictures helped to build this part, so new objects will probably score lower.
+**Ben's 43 held objects of December 27.** For 40 of them a sentence passed all checks, and 31 of
+those were true, by Claude's own count. Before the second training, about 6 in 10 were true. These
+pictures helped to build this part, so new objects will probably score lower.
 
 An answer takes about 1 second on Claude's computer.
 
@@ -169,11 +182,15 @@ cd ../..
 python scripts/prepare_captions.py --split val2017       # 1 minute
 python scripts/prepare_captions.py --split train2017     # 30 minutes
 python scripts/train_writer.py                           # 95 minutes
-python scripts/evaluate_writer.py                        # 5 minutes
+python scripts/build_photo_store.py                      # 20 minutes, downloads photos
+python scripts/prepare_lessons.py                        # 15 minutes
+python scripts/train_writer.py --start-from models/writer.pt \
+    --lessons data/lessons/held data/lessons/objects --epochs 2 --rate 2e-4   # 45 minutes
+python scripts/evaluate_writer.py                        # 10 minutes
 ```
 
 The times are from Claude's computer with 4 processor cores and no graphics card. The training
-stops at the version that did best on photos it never saw.
+keeps the version that did best on photos it never saw. The second training keeps the last round.
 
 **Licenses.** The COCO sentences are CC BY 4.0. The photos belong to people on Flickr, each with
 its own license, so we keep them out of git. CLIP's code, weights and word list are from
@@ -181,12 +198,12 @@ its own license, so we keep them out of git. CLIP's code, weights and word list 
 
 ## Weak spots
 
-- **Our writer mostly knows COCO's everyday scenes.** Few photos there show a hand with a game case,
-  so it says "a book" or invents something. Training on descriptions of our own webcam pictures
-  is the best next step.
+- **Flat things look alike to our writer.** A movie case becomes "a book", and a stone tile "a box".
+  Its practice cards and boxes have only a few names.
+- **Many sentences sound alike,** such as "a person holding a card with a picture on it". They are
+  true more often than before, but less colorful.
 - **Colors depend on the light.** We correct for warm lamps, but a white plate in a dim room is
   still called gray.
-- **It cannot read.** It does not say what is written on a cover.
 - **Drawings and clean drawn pictures** get no name and no sentence from the writer, only facts.
 - If the object cannot be found, there are no colors, size or place. That happened with a Rubik's
   cube and a shiny black box.
@@ -201,6 +218,7 @@ its own license, so we keep them out of git. CLIP's code, weights and word list 
 | `src/shape_ai/describe/names.py` | Guesses what the object is |
 | `src/shape_ai/describe/object_names.txt` | The names it can guess. Add your own |
 | `src/shape_ai/describe/object_search.py` | Finds similar photos and lets them vote |
+| `src/shape_ai/describe/prints.py` | Guesses what is printed on the object |
 | `src/shape_ai/describe/examples.py` | Draws the similar photos |
 | `src/shape_ai/data/held_things.py` | Makes practice pictures of a person holding a thing |
 | `src/shape_ai/describe/writer.py` | **Our network that writes sentences** |

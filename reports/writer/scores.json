@@ -1,25 +1,27 @@
 {
   "scores": {
     "photos": 300,
-    "right words, sentence chosen by CLIP": 0.656,
-    "right words, first draft": 0.623,
-    "right words by luck, another photo": 0.092,
-    "different sentences": 296
+    "right words, sentence chosen by CLIP": 0.642,
+    "right words, first draft": 0.614,
+    "right words by luck, another photo": 0.087,
+    "different sentences": 289,
+    "photos of held things": 300,
+    "held thing is named": 0.85
   },
   "examples": [
     {
       "photo": 71711,
-      "ours": "a group of military airplanes in a hangar",
+      "ours": "a group of military jets are on display in a museum",
       "person": "a large airplane museum with old war planes"
     },
     {
       "photo": 429109,
-      "ours": "a city street with several buses and cars in the background",
+      "ours": "a white van is driving down a street with several red buses",
       "person": "a street filled with buses and a white van"
     },
     {
       "photo": 138115,
-      "ours": "a person with a large orange in their mouth",
+      "ours": "a person holding an orange in front of their face",
       "person": "an old person making duck lips while holding an orange"
     },
     {
@@ -29,32 +31,32 @@
     },
     {
       "photo": 559160,
-      "ours": "a person riding a skate board at a skate park",
+      "ours": "a person doing a trick on a skateboard",
       "person": "a person with a skateboard on a street"
     },
     {
       "photo": 105014,
-      "ours": "a plate of food with vegetables and a fork",
+      "ours": "a plate with a variety of food and a pair of scissors",
       "person": "a salad that looks like a boat is next to a fork"
     },
     {
       "photo": 532058,
-      "ours": "a little person laying in a bed holding a green and white plastic cup",
+      "ours": "a young child laying on a bed holding a bottle",
       "person": "a person sipping a milk bottle while lying on a bed"
     },
     {
       "photo": 302452,
-      "ours": "a person is feeding a giraffe with people watching",
+      "ours": "a person holding a baby giraffe in a cage with people watching",
       "person": "a giraffe drinking milk from a bottle behind a cage"
     },
     {
       "photo": 201934,
-      "ours": "a white bus parked in a parking lot next to a fence",
+      "ours": "a white bus parked next to a bus stop",
       "person": "a white bus parked next to a sidewalk near a fence"
     },
     {
       "photo": 132408,
-      "ours": "a person is plowing a field with horses",
+      "ours": "two brown and white horses pulling a plow and a person",
       "person": "two draft horses pulling plow color under cloudy skies with trees and other horses in background"
     },
     {
@@ -69,47 +71,47 @@
     },
     {
       "photo": 161609,
-      "ours": "a person is walking with a dog in a subway station",
+      "ours": "a person holding a dog in a subway station",
       "person": "a brown dog sitting in a mans back pack"
     },
     {
       "photo": 320664,
-      "ours": "a hot dog with macaroni and cheese sitting next to a fork",
+      "ours": "a white plate topped with a hot dog next to a fork",
       "person": "a hot dog is on a plate with macaroni and cheese"
     },
     {
       "photo": 141821,
-      "ours": "a close up of a pizza on a table with a can of soda",
+      "ours": "a large pizza sitting on top of a table next to a can",
       "person": "a close up of a misshapen piece of pizza and a can of soda"
     },
     {
       "photo": 292997,
-      "ours": "a couple of cars are parked on a snowy street",
+      "ours": "a car is parked on the side of a snowy road",
       "person": "a snowy ladnscape with a car crashed into a pole"
     },
     {
       "photo": 88951,
-      "ours": "a person sitting on a bench with a small dog",
+      "ours": "a person sitting on a bench with a dog",
       "person": "a person and their dog sit at the park"
     },
     {
       "photo": 579818,
-      "ours": "a train traveling down a set of stairs in a field",
+      "ours": "a train that is on top of a hill",
       "person": "a train driving over a small bridge on a green hillside"
     },
     {
       "photo": 534394,
-      "ours": "a herd of sheep standing on the side of a road",
+      "ours": "a flock of sheep on a city street near a paved road",
       "person": "a herd of sheep moving up over a wall to a field from a sidewalk"
     },
     {
       "photo": 128654,
-      "ours": "a person jumping in the air while holding a yellow frisbee",
+      "ours": "a person flying through the air while holding a yellow frisbee",
       "person": "person in mid air reaching between their legs to reach a frisbee"
     },
     {
       "photo": 168883,
-      "ours": "a person in a pink dress is talking on a cell phone",
+      "ours": "a person in a pink dress talking on a cell phone",
       "person": "a person wearing a creepy mask standing next to a child"
     },
     {
@@ -119,12 +121,12 @@
     },
     {
       "photo": 137294,
-      "ours": "a person is looking at a machine that is being loaded",
+      "ours": "a person taking a picture of a food machine",
       "person": "a person reaching into a freezer while standing next to a person in a park"
     },
     {
       "photo": 549136,
-      "ours": "a person sitting on a power line on a telephone pole",
+      "ours": "a person hanging from a pole with a telephone pole",
       "person": "a barbed wire fence has a teddy bear in it"
     },
     {
@@ -144,7 +146,7 @@
     },
     {
       "photo": 342128,
-      "ours": "a person in a striped shirt is playing a game of football",
+      "ours": "a person in a striped shirt and blue pants playing soccer",
       "person": "a person is holding a tennis racket while posing"
     },
     {
@@ -154,12 +156,12 @@
     },
     {
       "photo": 497628,
-      "ours": "a large bed with a wooden head board on it",
+      "ours": "a large bed with a large wooden frame",
       "person": "a bedroom with a bed that has an ornate frame"
     },
     {
       "photo": 95155,
-      "ours": "a person riding a snowboard down a snow covered slope",
+      "ours": "a person in red jacket snowboarding down a hill",
       "person": "four picture collage of a snowboarder wearing a red jacket and brown pants going down a snowy mountain side"
     },
     {
@@ -174,37 +176,37 @@
     },
     {
       "photo": 15335,
-      "ours": "a group of people sitting in a booth eating a sandwich",
+      "ours": "three people sitting on a couch eating some food",
       "person": "a group of people sitting at a table with food"
     },
     {
       "photo": 18737,
-      "ours": "a motorcycle parked on the side of a beach",
+      "ours": "a motorcycle parked on the side of a road near a beach",
       "person": "a motorcycle parked near a fence by a beach"
     },
     {
       "photo": 379441,
-      "ours": "a living room filled with furniture and a small lamp",
+      "ours": "a person laying in a room with an open book shelf",
       "person": "a living room filled with furniture and a book shelf filled with books"
     },
     {
       "photo": 86220,
-      "ours": "a car is parked next to a bus stop",
+      "ours": "a silver bus parked next to a white fence",
       "person": "a car and a public transit vehicle on a road"
     },
     {
       "photo": 497867,
-      "ours": "a bus that is sitting in the street",
+      "ours": "a public transit bus on a city street",
       "person": "a hybrid diesel electric commuter bus on the street in england"
     },
     {
       "photo": 304812,
-      "ours": "two surfers are on the beach at sunset",
+      "ours": "a person with a surfboard walking on the beach at sunset",
       "person": "a person walking across a beach next to the ocean"
     },
     {
       "photo": 335954,
-      "ours": "two bowls of food with strawberries on them",
+      "ours": "three small bowls of strawberries and a bowl of salad",
       "person": "two cups filled with veggies and nuts"
     }
   ]

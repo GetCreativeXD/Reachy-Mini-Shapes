@@ -17,7 +17,14 @@ from shape_ai.data.config import CLASS_NAMES
 from shape_ai.describe import wording
 from shape_ai.describe.captions import END, START, choose_words, clean, to_numbers
 from shape_ai.describe.clip_file import read_weights
-from shape_ai.describe.describer import Describer, fits_the_facts, fits_the_guesses
+from shape_ai.describe.describer import (
+    Describer,
+    fits_the_facts,
+    fits_the_guesses,
+    name_the_print,
+    pick_sentence,
+    tidy,
+)
 from shape_ai.describe.examples import draw_examples
 from shape_ai.describe.eyes import EYE_WIDTH, PATCHES, PICTURE_SIZE, prepare
 from shape_ai.describe.locate import SIDE, Thing, locate
@@ -25,6 +32,7 @@ from shape_ai.describe.measure import COLORS, Facts, color_names, measure
 from shape_ai.describe.names import NAMES_FILE, Guess, read_names
 from shape_ai.describe.object_search import ObjectSearch
 from shape_ai.describe.pieces import WordCutter
+from shape_ai.describe.prints import choose_print
 from shape_ai.describe.writer import Writer, write
 from shape_ai.search.store import EmbeddingStore, Example, Match
 
@@ -250,7 +258,7 @@ def test_guesses_sound_like_guesses():
     unknown = text_about(noisy_photo(), result(), Guess("a mug", 0.1))
     assert "mug" not in unknown
     # "a red cat" was the best sentence, but nothing red was measured.
-    assert "a person holding a box" in sure and "cat" not in sure
+    assert "a cat" in sure and "red" not in sure
 
 
 def test_it_never_says_100_percent():
@@ -262,9 +270,10 @@ def test_it_never_says_100_percent():
 
 
 def photo_search(*labels: str) -> ObjectSearch:
-    """One stored photo per label, each in a direction of its own."""
+    """One stored photo per label. The same label twice means the same photo twice."""
+    vectors = np.eye(len(labels), 512)[[labels.index(label) for label in labels]]
     examples = [Example(f"{i}.jpg", label, "open-images") for i, label in enumerate(labels)]
-    return ObjectSearch(EmbeddingStore(np.eye(len(labels), 512), examples, "clip"))
+    return ObjectSearch(EmbeddingStore(vectors, examples, "clip"))
 
 
 def test_similar_photos_help_to_name_an_object():
@@ -284,20 +293,23 @@ def test_photos_cannot_vote_against_a_thing_they_do_not_know():
 
 def test_a_description_mentions_the_similar_photos_but_keeps_the_shape():
     one = Describer(FakeClip(), FakeNames(Guess("a mug", 0.9)), FakeAuthor(), None,
-                    photo_search("a mug", "a bowl"))
+                    photo_search("a mug", "a mug", "a bowl"))
     description = one.describe(noisy_photo(), result("circle", "circle"))
     assert "photos I know show a mug." in description.text or "of a mug." in description.text
     assert description.text.startswith("I see a circle.")
-    assert len(description.examples) == 2
+    assert len(description.examples) == 3
 
 
-def test_only_photos_close_to_the_best_one_are_mentioned():
+def test_similar_photos_must_agree_to_be_mentioned():
     matches = [
         Match(Example("1.jpg", label, "open-images"), similarity)
         for label, similarity in (("a mug", 0.80), ("a cup", 0.79), ("a mug", 0.78), ("dice", 0.6))
     ]
-    assert "a mug and a cup." in wording.similar_sentence(matches, Random(1))
-    assert wording.similar_sentence([], Random(1)) is None
+    assert wording.similar_sentence(matches, [], Random(1)).endswith(" a mug.")
+    assert wording.similar_sentence(matches[:2], [], Random(1)) is None
+    # The photos show mugs, but the name is surely something else.
+    assert wording.similar_sentence(matches, [Guess("a jar", 0.9)], Random(1)) is None
+    assert wording.similar_sentence([], [], Random(1)) is None
 
 
 def test_the_list_of_named_photos_fits_the_names():
@@ -317,3 +329,39 @@ def test_similar_photos_are_drawn(tmp_path: Path):
     assert draw_examples(matches, tmp_path / "photos.zip", out)
     assert cv2.imread(str(out)).shape[1] == 3 * 192
     assert not draw_examples(matches, tmp_path / "missing.zip", out)
+
+
+# --- Prints, and choosing a sentence -----------------------------------------
+
+
+def test_a_family_of_prints_shares_its_votes():
+    cup = {"flamingos": 0.24, "a fish": 0.24, "a bird": 0.09, "birds": 0.08}
+    assert choose_print(cup).name == "flamingos"
+    assert choose_print({"a car": 0.2, "a truck": 0.2}).name == "a vehicle"
+    assert choose_print({"a child": 0.9}).name == "a person"  # never an age or a gender
+    assert choose_print({"a dog": 0.2}) is None
+    assert choose_print({"nothing": 0.9}) is None
+
+
+def test_a_wrong_color_is_left_out_of_a_sentence():
+    facts = measure(locate(drawn_box(20, 40, 200, 100), "rectangle", None))  # blue
+    assert tidy("a person holding a red cup", None, facts) == "a person holding a cup"
+    assert tidy("a person holding a round object", None, facts) == "a person holding an object"
+    assert tidy("a person holding a blue cup", None, facts) == "a person holding a blue cup"
+    assert tidy("a person holding an orange", None, facts) == "a person holding an orange"
+
+
+def test_the_writer_sees_a_print_and_clip_says_what_it_is():
+    cup = "a person holding a cup with a boat on it"
+    birds = Guess("flamingos", 0.4)
+    named = "a person holding a cup with what looks like flamingos on it"
+    assert name_the_print(cup, birds, is_plain=False) == named
+    assert name_the_print(cup, None, False) == "a person holding a cup with a picture on it"
+    assert name_the_print(cup, birds, is_plain=True) == "a person holding a cup"
+    assert name_the_print("a person holding a remote", birds, False) == "a person holding a remote"
+
+
+def test_a_clear_print_helps_a_sentence_that_has_one():
+    drafts = [("a person holding a glass", 0.24), ("a person holding a cup with a cat on it", 0.23)]
+    assert pick_sentence(drafts, None) == drafts[0][0]
+    assert pick_sentence(drafts, Guess("flamingos", 0.4)) == drafts[1][0]

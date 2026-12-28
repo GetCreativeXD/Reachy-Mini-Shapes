@@ -5,6 +5,7 @@ same direction, the text fits the picture. So we can recognize things without tr
 them, only by writing their names in object_names.txt. This is called zero-shot recognition.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -33,12 +34,14 @@ def read_names(file: Path = NAMES_FILE) -> list[str]:
 
 
 class NameGuesser:
-    def __init__(self, clip: Clip, cutter: WordCutter, names: list[str]) -> None:
+    def __init__(
+        self, clip: Clip, cutter: WordCutter, names: list[str], ways: Sequence[str] = WAYS
+    ) -> None:
         self.names = names
         self.clip = clip
         meanings = [
             clip.text_meaning([cutter.cut_text(way.format(name)) for name in names])
-            for way in WAYS
+            for way in ways
         ]
         self.meanings = normalize(torch.stack(meanings).mean(dim=0), dim=-1)
 

@@ -3,6 +3,7 @@
     ShapeCNN    -> the shape                     (already in the ShapeResult)
     locate.py   -> where the thing is
     measure.py  -> colors, size, place, tilt     facts
+    prints.py   -> "flamingos"                   a guess, with CLIP
     names.py    -> "a mug"                       a guess, with CLIP
     object_search.py -> similar photos           they vote on that guess
     writer.py   -> "a person holding a mug"      a guess, with our own trained network
@@ -30,6 +31,7 @@ from .measure import COLORS, Facts, measure
 from .names import Guess, NameGuesser, read_names
 from .object_search import ObjectSearch
 from .pieces import WordCutter
+from .prints import PrintGuesser
 from .writer import Author
 
 COLOR_WORDS = {word for name in COLORS for word in name.split()} - {"light"} | {"grey", "tan"}
@@ -41,11 +43,14 @@ SHAPE_WORDS = {
 # These words are in the name list, but do not name a thing by themselves.
 NOT_THINGS = set(
     "a an of s with piece slice roll pair hair paper plastic metal wooden light gift wall "
-    "writing".split()
+    "writing picture photo".split()
 )
+SMALL_WORDS = set("in on of with up to and at from by its their it that is".split())
 # Room around the object, as a share of its size.
+INSIDE = -0.1  # a view of the thing without its edges, to see what is printed on it
 CLOSE = (0.05, 0.15)  # two close views to name it
 WIDE = 0.5  # one wider view to write about
+PRINT_BONUS = 0.02  # so much is the score of a sentence with a print raised, see pick_sentence
 POSSIBLE = 0.03  # a name with a lower probability is as good as ruled out
 
 
@@ -63,12 +68,14 @@ class Describer:
         author: Author,
         outlines: OutlineFinder | None,
         search: ObjectSearch | None = None,  # None: CLIP names the object alone
+        prints: PrintGuesser | None = None,  # None: never say what is printed on it
     ) -> None:
         self.clip = clip
         self.names = names
         self.author = author
         self.outlines = outlines
         self.search = search
+        self.prints = prints
 
     @classmethod
     def load(
@@ -83,6 +90,7 @@ class Describer:
             Author.load(writer_file, clip, cutter),
             OutlineFinder(outline_file) if outline_file.exists() else None,
             ObjectSearch.load(photo_store) if photo_store.exists() else None,
+            PrintGuesser(clip, cutter),
         )
 
     def describe(self, image: np.ndarray, result: ShapeResult) -> Description:
@@ -98,21 +106,31 @@ class Describer:
         is_drawing = thing is not None and thing.is_drawing
         is_photo = shows_an_object(thing)
         sentences = [wording.shape_sentence(result, is_drawing, words)]
-        guesses, matches = self._recognize(seen[:2]) if is_photo else ([], ())
+        guesses, matches = self._recognize(seen[1:3]) if is_photo else ([], ())
         sentences.append(wording.name_sentence(guesses, words))
-        sentences.append(wording.similar_sentence(matches, words))
+        sentences.append(wording.similar_sentence(matches, guesses, words))
         if facts:
             if not is_drawing:  # thin pen lines have too few pixels for a sure color
                 sentences.append(wording.surface_sentence(facts, words))
             sentences.append(wording.size_sentence(facts, words))
             sentences.append(wording.pose_sentence(result.shape, facts, words))
         if is_photo:
-            for sentence, _ in self.author.sentences(seen[-1:], seed):
-                if fits_the_facts(sentence, result.shape, facts) and (
-                    thing is None or fits_the_guesses(sentence, guesses)
-                ):
-                    sentences.append(wording.own_sentence(sentence, words))
-                    break
+            is_plain = facts is not None and facts.is_plain
+            print_ = self.prints.guess(seen[:2]) if self.prints and not is_plain else None
+            drafts = [
+                (tidy(draft, result.shape, facts), score)
+                for draft, score in self.author.sentences(seen[-1:], seed)
+            ]
+            drafts = [
+                (draft, score) for draft, score in drafts
+                if fits_the_facts(draft, result.shape, facts)
+                and (thing is None or fits_the_guesses(draft, guesses))
+            ]
+            if drafts:
+                best = pick_sentence(drafts, print_)
+                sentences.append(
+                    wording.own_sentence(name_the_print(best, print_, is_plain), words)
+                )
         sentences.append(wording.certainty_sentence(result, words))
         return Description(" ".join(filter(None, sentences)), matches)
 
@@ -121,7 +139,7 @@ class Describer:
         thing = locate(image, result.shape, self.outlines)
         if not shows_an_object(thing):
             return []
-        views = look_at(image, thing)[:2]
+        views = look_at(image, thing)[1:3]
         seen = self.clip.look(torch.stack([prepare(view) for view in views]))
         return self._recognize(seen)[0]
 
@@ -140,11 +158,62 @@ def shows_an_object(thing: Thing | None) -> bool:
 
 
 def look_at(image: np.ndarray, thing: Thing | None) -> Sequence[np.ndarray]:
-    """Two close views to name the thing, and as the last one a wider view to write about."""
+    """What is inside its edges, two close views to name it, and a wider one to write about."""
     if thing is None:
         middle = center_square(image)
-        return [middle, middle, middle]
-    return [thing.close_up(room) for room in (*CLOSE, WIDE)]
+        return [middle] * 4
+    return [thing.close_up(room) for room in (INSIDE, *CLOSE, WIDE)]
+
+
+def tidy(sentence: str, shape: str | None, facts: Facts | None) -> str:
+    """Leave out colors and shapes that we did not measure: "a red cup" becomes "a cup".
+
+    Only in front of another word: in "a person holding an orange", the orange is the thing.
+    """
+    measured = {word for name, _ in facts.colors for word in name.split()} if facts else set()
+    kept = []
+    words = sentence.split()
+    for word, following in zip(words, [*words[1:], "of"]):
+        is_wrong = (word in COLOR_WORDS and word not in measured) or (
+            word in SHAPE_WORDS and SHAPE_WORDS[word] != shape
+        )
+        if is_wrong and following not in SMALL_WORDS:
+            continue
+        if kept and kept[-1] in ("a", "an") and word not in ("a", "an"):
+            kept[-1] = "an" if word[0] in "aeiou" else "a"
+        kept.append(word)
+    return " ".join(kept)
+
+
+def pick_sentence(drafts: Sequence[tuple[str, float]], print_: Guess | None) -> str:
+    """The draft with the best score. If a print is clear, a draft that has one gets a bonus."""
+
+    def worth(draft: tuple[str, float]) -> float:
+        sentence, score = draft
+        return score + (PRINT_BONUS if print_ and has_print(sentence) else 0)
+
+    return max(drafts, key=worth)[0]
+
+
+def has_print(sentence: str) -> bool:
+    """"a person holding a cup with a dog on it" has one. Sometimes the last word is missing."""
+    start, _, details = sentence.partition(" with ")
+    return "holding" in start and details.endswith((" on it", " on"))
+
+
+def name_the_print(sentence: str, print_: Guess | None, is_plain: bool) -> str:
+    """"... a cup with a boat on it" becomes "... a cup with what looks like flamingos on it".
+
+    A print is small, so our writer often sees that there is one, but not what it shows. That
+    is what prints.py is for. And if we measured one plain color, there is no print at all.
+    """
+    start, middle, _ = sentence.partition(" with ")
+    if not has_print(sentence):
+        return sentence
+    if is_plain:
+        return start
+    seen = f"what looks like {print_.name}" if print_ else "a picture"
+    return f"{start}{middle}{seen} on it"
 
 
 def fits_the_facts(sentence: str, shape: str | None, facts: Facts | None) -> bool:
@@ -169,4 +238,6 @@ def fits_the_guesses(sentence: str, guesses: Sequence[Guess]) -> bool:
     possible = {
         word for guess in guesses if guess.probability >= POSSIBLE for word in guess.name.split()
     }
-    return not (set(sentence.split()) & known) - possible
+    # What is printed on the thing is another matter: a cup can have a dog on it.
+    held, _, _ = sentence.partition(" with ")
+    return not (set(held.split()) & known) - possible
