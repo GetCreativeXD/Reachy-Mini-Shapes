@@ -20,22 +20,23 @@ class Book:
     title: str
     authors: tuple[str, ...]
     year: int | None  # when it was first published
-    key: str  # its address on the website, such as "/works/OL123W"
+    key: str  # its address on the website, such as "/works/OL123W". "" if it is not from there
+    subjects: tuple[str, ...] = ()  # such as "Missing persons"
 
     @property
     def link(self) -> str:
-        return SITE + self.key
+        return SITE + self.key if self.key else ""
 
 
 def search_books(words: str) -> list[Book]:
     """The books that fit these words best, the best first."""
     reply = get_json(f"{SITE}/search.json", {
-        "q": words, "limit": RESULTS, "fields": "key,title,author_name,first_publish_year",
+        "q": words, "limit": RESULTS, "fields": "key,title,author_name,first_publish_year,subject",
     }, OFFLINE, BUSY, TIMEOUT)
     return [
         Book(
             found["title"], tuple(found.get("author_name", [])),
-            found.get("first_publish_year"), found["key"],
+            found.get("first_publish_year"), found["key"], tuple(found.get("subject", [])),
         )
         for found in reply.get("docs", []) if "title" in found and "key" in found
     ]

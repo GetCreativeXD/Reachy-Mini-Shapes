@@ -44,12 +44,33 @@ a badge, a wallet, a calendar, a phone or a computer. Lines with an email addres
 more than six digits are left out as well. The naming can be wrong, so don't ask "Tell me more" about
 something with private words in large print.
 
-Two more things can go out, never a picture:
+More things can go out, never a picture:
 
+- If a book is found, its title and author go to Apple Books, and to the Internet Archive if needed.
 - If Wikipedia does not know the name, and a word such as "Brewing" or "Cafe" is on the object, the
   same words go to Open Brewery DB and OpenStreetMap.
 - If a brand is found, the brand and the type, such as "(brand) tissues", go to Open Food Facts and
   Open Products Facts, and to UPCitemdb if those know nothing.
+
+## What a book is about
+
+Open Library finds out which book it is. Often it has no description, so `book_story.py` asks for one:
+
+| Source | What it has |
+| --- | --- |
+| Apple Books | The text of the publisher, for most books that are sold today |
+| Open Library | A description of some books |
+| Internet Archive | Descriptions by libraries, also of older books |
+| Wikipedia | Articles about famous books |
+
+It takes the first description of a book with the same title and the same author. If nobody has one,
+the robot says: *I found no description of what it is about*, and names the subjects of the book. It
+never makes up a story. The text of a publisher is advertising, so it praises the book.
+
+**A part of the title is enough if the author is on the cover too.** Of several books by that author, the
+one that explains the most words on the cover wins. "Harvest" also fits a cover with "Road" and
+"Harvest", but "Long Road to Harvest" explains both words. Praise, such as "New York Times
+bestselling author", does not count.
 
 ## From a brand to a product
 
@@ -128,7 +149,8 @@ three well-known brands and found two of them. UPCitemdb has only been tested wi
 - The product catalogs miss many things, above all electronics. Volunteers fill the open ones, so a name
   can be in another language. Open Food Facts sometimes refuses searches without an account.
 - OpenStreetMap needs every word to be read right. For a chain, it names just one of the places.
-- Facts are looked up, never made up, but they are only as good as Wikipedia and Open Library.
+- Facts are looked up, never made up, but they are only as good as their sources.
+- Apple allows about 20 questions a minute.
 
 ## Files
 
@@ -143,4 +165,5 @@ three well-known brands and found two of them. UPCitemdb has only been tested wi
 | `src/shape_ai/lookup/company.py` | Finds companies that are too small for Wikipedia |
 | `src/shape_ai/lookup/product_types.txt` | Words on packages, and the type they mean |
 | `src/shape_ai/lookup/open_library.py` | Asks the catalog of books |
-| `tests/test_reading.py` | Automatic checks |
+| `src/shape_ai/lookup/book_story.py` | Finds out what a book is about |
+| `tests/test_reading.py`, `tests/test_book_story.py` | Automatic checks |

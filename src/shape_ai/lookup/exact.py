@@ -8,20 +8,22 @@ know, because facts about the wrong book would sound just as convincing.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import get_close_matches
 import re
 
 from shape_ai.reading.object_text import main_lines
 from shape_ai.reading.text_reader import Line
 
+from .book_story import find_story, main_title, search_apple_books, without_brackets
 from .company import COMPANY, company_is_printed, find_company
-from .open_library import Book, about, search_books
+from .open_library import Book, search_books
 from .wikipedia import LookupFailed, first_sentences, search_wikipedia
 from .words import simple
 
 SENTENCES = 3  # about one exact thing we say a little more
 LONGEST = 500  # characters
+SUBJECTS = 3
 
 BOOKS = {"a book", "a comic book", "a magazine", "a notebook", "a brochure", "a flyer"}
 # Things that can be "a work": something with a title of its own.
@@ -51,7 +53,13 @@ MAKER = re.compile(
 # On many boxes, so useless in a search.
 PACKAGING = set("blu ray dvd digital hd the and new for with edition".split())
 KINDS = set("book novel game games video film movie series album edition".split())
+# Praise and advertising on covers. Not a part of the title, so useless in a search for a book.
+PRAISE = set(
+    "new york times bestselling bestseller author international national number one winner award "
+    "novel thriller now major motion picture from".split()
+)
 TITLE_FITS = 0.8  # share of the letters of the title that must be on the object
+PART_FITS = 0.5  # with the author on the cover too, this much of the title is enough
 LINES_FIT = 0.6  # share of the large print that the article must explain
 BRAND_FITS = 0.85  # share of a line that must be the name of the brand
 
@@ -119,11 +127,20 @@ def looks_private(text: str) -> bool:
 
 
 def searches(lines: Sequence[Line]) -> list[str]:
-    """What to ask Open Library: all the large print, then the two largest lines, then the largest."""
+    """What to ask Open Library: the large print, then the two largest lines, then the largest."""
     by_size = sorted(lines, key=lambda line: line.height, reverse=True)
-    choices = [lines, [line for line in lines if line in by_size[:2]], by_size[:1]]
-    texts = [simple(" ".join(line.text for line in choice)) for choice in choices]
+    everything = simple(" ".join(line.text for line in lines))
+    texts = [without_praise(everything), everything] + [
+        simple(" ".join(line.text for line in lines if line in by_size[:count]))
+        for count in (2, 1)
+    ]
     return [text for text in dict.fromkeys(texts) if text]
+
+
+def without_praise(words: str) -> str:
+    """"smith new yo author road home" becomes "smith road home". Very short words go too:
+    they are often pieces, such as "yo" of "York"."""
+    return " ".join(w for w in words.split() if w not in PRAISE and (len(w) > 2 or w.isdigit()))
 
 
 def lines_to_send(lines: Sequence[Line]) -> list[Line]:
@@ -172,48 +189,100 @@ def may_be_work(kinds: dict[str, float]) -> bool:
 
 
 def find_book(large: Sequence[Line], everything: str) -> Book | None:
-    """The first book of which the title and an author are both on the cover."""
-    for words in searches(large):
+    """The book of which the title and an author are on the cover."""
+    questions = searches(large)
+    # Apple is asked last, but is better when a word is missing or wrong.
+    asks = [(search_books, words) for words in questions] + [(search_apple_books, questions[0])]
+    for search, words in asks:
         try:
-            books = search_books(words)
+            books = search(words)
         except LookupFailed:
-            return None  # Wikipedia may still know it
+            continue  # another source may still know it
         fitting = [book for book in books if book_fits(book, large, everything)]
         if fitting:
-            # "Dune" also fits the cover of "Dune Messiah", so the longest title wins.
-            return max(fitting, key=lambda book: len(simple(book.title)))
+            return max(fitting, key=lambda book: how_well(book, large, everything))
     return None
+
+
+def how_well(book: Book, large: Sequence[Line], everything: str) -> tuple[float, float, int]:
+    """"Harvest" also fits the cover of "Road to Harvest", but does not explain "Road".
+
+    So the book that explains the most of the cover wins. If two are equal, it is the one of which
+    more of the title was read, and then the longest title.
+    """
+    title = main_title(book.title)
+    explains = round(explained_by_book(book, large), 1)
+    return explains, round(share_found(title, everything), 1), len(simple(title))
+
+
+def explained_by_book(book: Book, large: Sequence[Line]) -> float:
+    """The share of the large print, without the praise, that is the title or the author."""
+    text = f"{book.title} {' '.join(book.authors)}"
+    title = set(simple(book.title).split())
+    kept = []
+    for line in large:
+        words = [
+            word for word in simple(line.text).split()
+            if word in title or without_praise(word)
+        ]
+        if words:
+            kept.append(replace(line, text=" ".join(words)))
+    return explained(kept, text)
 
 
 def book_fits(book: Book, large: Sequence[Line], everything: str) -> bool:
     surnames = [simple(author).split()[-1] for author in book.authors if simple(author)]
-    return (
-        share_found(book.title, everything) >= TITLE_FITS
-        and any(is_printed(surname, everything) for surname in surnames)
-        and explained(large, f"{book.title} {' '.join(book.authors)}") >= LINES_FIT
-    )
+    if not any(is_printed(surname, everything) for surname in surnames):
+        return False
+    title = simple(main_title(book.title))
+    share = share_found(book.title, everything)
+    if share < TITLE_FITS:
+        # A part of the title is enough if it has two real words that are not the author's name.
+        printed = [
+            word for word in set(title.split())
+            if len(word) > 3 and word not in surnames and share_found(word, everything) == 1
+        ]
+        if share_found(title, everything) < PART_FITS or len(printed) < 2:
+            return False
+    return explained_by_book(book, large) >= LINES_FIT
 
 
 def tell_book(book: Book) -> Item:
-    sentence = f'This is the book "{book.title}" by {" and ".join(book.authors[:2])}.'
+    """Which book it is, when it came out, and what it is about."""
+    sentence = f'This is the book "{without_brackets(book.title)}" by {" and ".join(book.authors[:2])}.'
+    if book.year:
+        sentence += f" It was first published in {book.year}."
+    story = find_story(book)
+    if story:
+        return Item(sentence, shorten(story.text), story.source, story.link)
+    found = book_on_wikipedia(book)
+    if found:
+        return Item(sentence, shorten(found["extract"]), "Wikipedia", found.get("fullurl", ""))
+    sentence += " I found no description of what it is about."
+    if book.subjects:
+        subjects = ", ".join(subject.lower() for subject in book.subjects[:SUBJECTS])
+        sentence += f" Open Library lists it under: {subjects}."
+    return Item(sentence, "", "Open Library", book.link)
+
+
+def book_on_wikipedia(book: Book) -> dict | None:
+    """The article about the book. The same story can be a film too, so the article must say
+    that it is about a book."""
     try:
-        # The same story can be a film too, so the article must say that it is about a book.
-        for page in search_wikipedia(f"{book.title} {book.authors[0]} book"):
-            surname = simple(book.authors[0]).split()[-1]
-            start = f"{page.get('description', '')} {page.get('extract', '')[:300]}"
-            if (
-                simple(title_of(page)) == simple(book.title)
-                and share_found(surname, start) == 1
-                and WORK.search(kind_of(page))
-                and not re.search(r"\b(film|series|album)\b", kind_of(page))
-            ):
-                return Item(sentence, shorten(page["extract"]), "Wikipedia", page.get("fullurl", ""))
+        pages = search_wikipedia(f"{main_title(book.title)} {book.authors[0]} book")
     except LookupFailed:
-        pass  # then the catalog has to do
-    story = about(book)
-    when = f"It was first published in {book.year}." if book.year else ""
-    summary = " ".join(filter(None, [when, shorten(story) if story else ""]))
-    return Item(sentence, summary, "Open Library", book.link)
+        return None
+    surname = simple(book.authors[0]).split()[-1]
+    for page in pages:
+        start = f"{page.get('description', '')} {page.get('extract', '')[:300]}"
+        if (
+            simple(title_of(page)) == simple(main_title(book.title))
+            and share_found(surname, start) == 1
+            and WORK.search(kind_of(page))
+            and not re.search(r"\b(film|series|album)\b", kind_of(page))
+        ):
+            return page
+    return None
 
 
 def find_article(large: Sequence[Line], everything: str, titled: bool) -> Item | None:

@@ -12,6 +12,7 @@ from shape_ai.describe.describer import Description
 from shape_ai.describe.names import Guess, read_names
 from shape_ai.lookup import company, exact, product
 from shape_ai.lookup.answers import PRIVATE_WORDS, tell_exactly
+from shape_ai.lookup.book_story import Story
 from shape_ai.lookup.exact import PRIVATE, WITH_TITLE, find_exact, is_printed, looks_private, share_found
 from shape_ai.lookup.open_library import Book
 from shape_ai.lookup.wikipedia import OFFLINE, Article, LookupFailed
@@ -43,7 +44,7 @@ def page(title: str, description: str, extract: str = "", **more: object) -> dic
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     """A pretend internet. Put pages or books in, and see what was sent."""
-    fake = SimpleNamespace(pages=[], books=[], sent=[])
+    fake = SimpleNamespace(pages=[], books=[], apple=[], sent=[], story=None)
 
     def search(results: str):
         def answer(words: str) -> list:
@@ -53,7 +54,8 @@ def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
 
     monkeypatch.setattr(exact, "search_wikipedia", search("pages"))
     monkeypatch.setattr(exact, "search_books", search("books"))
-    monkeypatch.setattr(exact, "about", lambda book: "A girl grows up.")
+    monkeypatch.setattr(exact, "search_apple_books", search("apple"))
+    monkeypatch.setattr(exact, "find_story", lambda book: fake.story)
     monkeypatch.setattr(company, "ask", lambda *_: [])  # the lists of companies know nothing
     return fake
 
@@ -188,16 +190,53 @@ def test_the_exact_book(web: SimpleNamespace):
         page("Pride and Prejudice", "1813 novel by Jane Austen"),
     ]
     item = find_exact(COVER, {"a book": 0.9})
-    assert item.sentence == 'This is the book "Pride and Prejudice" by Jane Austen.'
-    assert item.source == "Wikipedia"
+    assert item.sentence == (
+        'This is the book "Pride and Prejudice" by Jane Austen. It was first published in 1813.'
+    )
+    assert item.source == "Wikipedia"  # nobody else knew what it is about
     assert "bestseller" not in " ".join(web.sent)  # only the large print is sent
 
 
-def test_a_book_without_an_article_comes_from_the_catalog(web: SimpleNamespace):
+def test_the_answer_says_what_the_book_is_about(web: SimpleNamespace):
     web.books = [BOOK]
+    web.pages = [page("Pride and Prejudice", "1813 novel by Jane Austen")]
+    web.story = Story("A girl grows up. She meets a man.", "Apple Books", "apple")
+    text, link = tell_exactly([Guess("a book", 0.9)], COVER, SimpleNamespace())
+    assert text.endswith("in 1813. Apple Books says: A girl grows up. She meets a man.")
+    assert link == "apple"
+
+
+def test_without_a_description_it_says_so(web: SimpleNamespace):
+    web.books = [replace(BOOK, subjects=("Sisters", "England", "Love", "Money"))]
     item = find_exact(COVER, {"a book": 0.9})
-    assert item.source == "Open Library"
-    assert item.summary == "It was first published in 1813. A girl grows up."
+    assert item.summary == "" and item.link == "https://openlibrary.org/works/OL1W"
+    assert item.sentence.endswith(
+        "I found no description of what it is about. "
+        "Open Library lists it under: sisters, england, love."
+    )
+
+
+ROAD = [line("JOHN", 40, 1), line("SMITHSON", 80, 2), line("New Yo", 30, 3),
+        line("Author", 30, 4), line("Road", 70, 5), line("Harvest", 90, 6)]
+
+
+def test_a_book_is_found_when_words_of_the_title_are_missing(web: SimpleNamespace):
+    whole = Book("Long Road to Harvest", ("John Smithson",), 2018, "/works/OL5W")
+    # "Harvest" is completely on the cover, but then "Road" would have no meaning.
+    web.books = [Book("Harvest", ("John Smithson",), 2021, "/works/OL6W"), whole]
+    assert '"Long Road to Harvest"' in find_exact(ROAD, {"a book": 0.9}).sentence
+    assert web.sent[0] == "john smithson road harvest"  # without the praise
+    web.books = [replace(whole, authors=("Ann Other",))]
+    assert find_exact(ROAD, {"a book": 0.9}) is None  # then a part of the title proves nothing
+    web.books = [replace(whole, title="The Long and Winding Road of Uncle Benjamin")]
+    assert find_exact(ROAD, {"a book": 0.9}) is None
+
+
+def test_apple_helps_if_open_library_does_not(web: SimpleNamespace):
+    web.apple = [Book("Long Road to Harvest", ("John Smithson",), None, "")]
+    item = find_exact(ROAD, {"a book": 0.9})
+    assert item.sentence.startswith('This is the book "Long Road to Harvest" by John Smithson. I')
+    assert item.link == ""
 
 
 def test_another_book_with_the_same_words_is_refused(web: SimpleNamespace):
