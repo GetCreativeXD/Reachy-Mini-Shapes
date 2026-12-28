@@ -66,12 +66,9 @@ def tell_product(item: Item, lines: Sequence[Line], kinds: dict[str, float]) -> 
     kind = find_type(lines, kinds)
     parts = [f"This looks like {kind} from {item.brand}." if kind else item.sentence]
     if kind and kind not in NOT_IN_SHOPS:
-        try:
-            product = find_product(item.brand, kind, lines)
-            if product:
-                parts.append(product_sentences(product))
-        except LookupFailed:
-            pass  # brand and type are still worth saying
+        product = find_product(item.brand, kind, lines)
+        if product:
+            parts.append(product_sentences(product))
     parts.append(f"About the brand, {item.source} says: {first_sentences(item.summary)}")
     return " ".join(parts)
 

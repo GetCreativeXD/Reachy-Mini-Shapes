@@ -44,8 +44,12 @@ a badge, a wallet, a calendar, a phone or a computer. Lines with an email addres
 more than six digits are left out as well. The naming can be wrong, so don't ask "Tell me more" about
 something with private words in large print.
 
-If only a brand is found, the brand and the type, such as "(brand) tissues", also go to UPCitemdb, a
-free catalog of products in shops.
+Two more things can go out, never a picture:
+
+- If Wikipedia does not know the name, and a word such as "Brewing" or "Cafe" is on the object, the
+  same words go to Open Brewery DB and OpenStreetMap.
+- If a brand is found, the brand and the type, such as "(brand) tissues", go to Open Food Facts and
+  Open Products Facts, and to UPCitemdb if those know nothing.
 
 ## From a brand to a product
 
@@ -61,8 +65,19 @@ Then the program asks the catalog, and keeps only products of that brand and tha
 product catalog calls it" only if two more words match, such as "ultra" and "soft". Otherwise it says
 that it can't see which model it is, and names one that fits.
 
-The catalog allows 20 searches a day without an account. After that, or without an answer, you hear
-the type and the brand, and what Wikipedia says about the brand.
+| Source | What it knows | Limit |
+| --- | --- | --- |
+| Wikipedia | Well-known brands | None that you will notice |
+| Open Brewery DB | Breweries, most of them in the United States | None published |
+| OpenStreetMap | Shops, cafes and restaurants | One search a second |
+| Open Food Facts, Open Products Facts | Food, and things such as tissues | 10 searches a minute |
+| UPCitemdb | Things in shops | 20 searches a day |
+
+**None of them is needed.** If one does not answer, the program goes on with the next. If no catalog
+knows the product, you still hear the type and the brand, and what is known about the brand.
+
+Many companies share a name. So the own name must be printed completely, and also a word that says
+that it is a company. "Acme ing Company" is good enough for "Acme Brewing Company"; "Acme" is not.
 
 ## Ideas to learn here
 
@@ -90,11 +105,12 @@ the title of a song must not become that song. A wrong book would sound just as 
 
 ## Checked
 
-On webcam pictures of 13 different things with writing, "Tell me more" found the exact book or game
-for 5 and the brand for 7. For the last one, a film, it said that it could not find out: the reader had
+On webcam pictures of 14 different things with writing, "Tell me more" found the exact book or game
+for 5 and the brand for 8. For the last one, a film, it said that it could not find out: the reader had
 missed a space in the title. No wrong name was left. For other things with writing, such as some
 coasters and labels, it finds nothing. These pictures were used while building it, so new objects will
-probably score lower. The product catalog has only been tested with made-up answers so far.
+probably score lower. The two open catalogs were tried with
+three well-known brands and found two of them. UPCitemdb has only been tested with made-up answers.
 
 ## Limits
 
@@ -103,7 +119,9 @@ probably score lower. The product catalog has only been tested with made-up answ
 - A book that is in neither catalog, or whose author's name can't be read, stays "a book".
 - If neither the words nor the look give the type, it only says "The name on it is" and the brand.
 - Very small print, compared with the object, is ignored: a sticker on a banana does not name it.
-- The product catalog is made for shops. It misses products, and its descriptions can be advertising.
+- The product catalogs miss many things, above all electronics. Volunteers fill the open ones, so a name
+  can be in another language. Open Food Facts sometimes refuses searches without an account.
+- OpenStreetMap needs every word to be read right. For a chain, it names just one of the places.
 - Facts are looked up, never made up, but they are only as good as Wikipedia and Open Library.
 
 ## Files
@@ -116,6 +134,7 @@ probably score lower. The product catalog has only been tested with made-up answ
 | `src/shape_ai/reading/object_text.py` | Keeps the words on the object, and picks the largest |
 | `src/shape_ai/lookup/exact.py` | Finds the exact thing, and checks that it matches |
 | `src/shape_ai/lookup/product.py` | Finds the product of a brand |
+| `src/shape_ai/lookup/company.py` | Finds companies that are too small for Wikipedia |
 | `src/shape_ai/lookup/product_types.txt` | Words on packages, and the type they mean |
 | `src/shape_ai/lookup/open_library.py` | Asks the catalog of books |
 | `tests/test_reading.py` | Automatic checks |

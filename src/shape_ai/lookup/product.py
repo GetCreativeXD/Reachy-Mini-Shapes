@@ -2,7 +2,10 @@
 
 A brand makes many things, so its name alone does not say what you are holding. Two clues tell
 the type of thing: the words on the package ("95 count tissues"), and what CLIP sees. Brand and
-type together are then looked up in UPCitemdb, a catalog of products in shops.
+type together are then looked up in catalogs of products:
+
+- Open Food Facts and Open Products Facts, made by volunteers. No account, no daily limit.
+- UPCitemdb, only if those know nothing. It allows 20 searches a day, and we can do without it.
 """
 
 from collections.abc import Sequence
@@ -12,7 +15,7 @@ from pathlib import Path
 from shape_ai.reading.object_text import CLEAR
 from shape_ai.reading.text_reader import Line
 
-from .wikipedia import first_sentences, get_json, without_article
+from .wikipedia import LookupFailed, first_sentences, get_json, without_article
 from .words import simple
 
 TYPES_FILE = Path(__file__).with_name("product_types.txt")
@@ -28,10 +31,15 @@ PACKAGES = {
 # Things that carry a brand as an advertisement, and are not sold in shops under that name.
 NOT_IN_SHOPS = {"a coaster", "a sticker", "a video game disc", "a sign with writing", "a flyer"}
 
+OPEN_CATALOGS = (
+    "https://world.openfoodfacts.org/cgi/search.pl",
+    "https://world.openproductsfacts.org/cgi/search.pl",
+)
+RESULTS = 20
 # "trial" is the free part, without an account: 20 searches a day.
 CATALOG = "https://api.upcitemdb.com/prod/trial/search"
 OFFLINE = "I could not reach the product catalog."
-BUSY = "The product catalog allows only 20 searches a day, or is too busy."
+BUSY = "The product catalog did not want to answer right now."
 TIMEOUT = 8  # seconds
 SENTENCES = 2
 LONGEST = 300  # characters
@@ -83,29 +91,73 @@ def find_type(lines: Sequence[Line], kinds: dict[str, float]) -> str | None:
 
 
 def find_product(brand: str, kind: str, lines: Sequence[Line]) -> Product | None:
-    """The product in the catalog that fits best. LookupFailed if the catalog does not answer.
+    """The product that fits best. None if no catalog knows one, or if they don't answer.
 
     Only the brand and the type are sent, such as "Acme remote control".
     """
     thing = without_article(kind)
-    reply = get_json(CATALOG, {"s": f"{brand} {thing}", "type": "product"}, OFFLINE, BUSY, TIMEOUT)
+    for search in (search_open_catalogs, search_shops):
+        try:
+            product = choose_product(search(f"{brand} {thing}"), brand, thing, lines)
+        except LookupFailed:
+            continue  # brand and type are still worth saying
+        if product:
+            return product
+    return None
+
+
+def search_open_catalogs(words: str) -> list[dict]:
+    """Ask both open catalogs, and give the products the same fields as those of UPCitemdb."""
+    items, answers = [], 0
+    for catalog in OPEN_CATALOGS:
+        try:
+            reply = get_json(catalog, {
+                "search_terms": words, "action": "process", "json": 1, "page_size": RESULTS,
+                "fields": "product_name,brands,categories,generic_name,quantity",
+            }, OFFLINE, BUSY, TIMEOUT)
+        except LookupFailed:
+            continue
+        answers += 1
+        items += [
+            {
+                "title": each.get("product_name") or "", "brand": each.get("brands") or "",
+                "category": each.get("categories") or "",
+                "description": each.get("generic_name") or "",
+            }
+            for each in reply.get("products", []) if each.get("product_name")
+        ]
+    if not answers:
+        raise LookupFailed(OFFLINE)
+    return items
+
+
+def search_shops(words: str) -> list[dict]:
+    question = {"s": words, "type": "product"}
+    return get_json(CATALOG, question, OFFLINE, BUSY, TIMEOUT).get("items", [])
+
+
+def choose_product(
+    items: Sequence[dict], brand: str, thing: str, lines: Sequence[Line]
+) -> Product | None:
     known = set(simple(f"{brand} {thing}").split()) | COMMON
     printed = {
         word for line in lines if line.certainty >= CLEAR for word in simple(line.text).split()
         if len(word) > 2 and word not in known
     }
-    best, proof = None, -1
-    for item in reply.get("items", []):
+    best, best_score = None, (-1, False)
+    for item in items:
         title = simple(item.get("title", ""))
         if not is_that_brand(brand, item) or not is_that_type(thing, item):
             continue
-        shared = len(printed & set(title.split()))
-        if shared > proof:  # the first one wins a tie: the catalog puts the best first
-            best, proof = item, shared
+        # Some names in the open catalogs are not in English. We like those with the type better.
+        named = is_that_type(thing, {"title": item["title"]})
+        score = (len(printed & set(title.split())), named)
+        if score > best_score:  # the first one wins a tie: the catalog puts the best first
+            best, best_score = item, score
     if best is None:
         return None
     about = first_sentences(best.get("description") or "", SENTENCES, LONGEST)
-    return Product(" ".join(best["title"].split()), about, proof >= PROOF)
+    return Product(" ".join(best["title"].split()), about, best_score[0] >= PROOF)
 
 
 def is_that_brand(brand: str, item: dict) -> bool:

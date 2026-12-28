@@ -10,7 +10,7 @@ import pytest
 from shape_ai.app.result import ShapeResult
 from shape_ai.describe.describer import Description
 from shape_ai.describe.names import Guess, read_names
-from shape_ai.lookup import exact, product
+from shape_ai.lookup import company, exact, product
 from shape_ai.lookup.answers import PRIVATE_WORDS, tell_exactly
 from shape_ai.lookup.exact import PRIVATE, WITH_TITLE, find_exact, is_printed, looks_private, share_found
 from shape_ai.lookup.open_library import Book
@@ -54,6 +54,7 @@ def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     monkeypatch.setattr(exact, "search_wikipedia", search("pages"))
     monkeypatch.setattr(exact, "search_books", search("books"))
     monkeypatch.setattr(exact, "about", lambda book: "A girl grows up.")
+    monkeypatch.setattr(company, "ask", lambda *_: [])  # the lists of companies know nothing
     return fake
 
 
@@ -250,9 +251,11 @@ BRAND = page("Grocer Jane's", "American chain of grocery stores")
 
 @pytest.fixture
 def catalog(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
-    fake = SimpleNamespace(items=[], sent=[])
+    fake = SimpleNamespace(items=[], open_items=[], sent=[])
 
     def answer(address, question, *_):
+        if "s" not in question:  # the open catalogs
+            return {"products": fake.open_items}
         fake.sent.append(question["s"])
         return {"items": fake.items}
 
@@ -284,6 +287,16 @@ def test_a_product_must_have_the_brand_and_the_type(catalog: SimpleNamespace):
     assert product.find_product("Acme", "tissues", TISSUES) is None
 
 
+def test_the_open_catalogs_come_first(catalog: SimpleNamespace):
+    catalog.open_items = [
+        {"product_name": "Acme zakdoekjes", "brands": "Acme", "categories": "Tissues"},
+        {"product_name": "Acme Soft Tissues", "brands": "Acme"},
+    ]
+    found = product.find_product("Acme", "tissues", [line("Acme")])
+    assert found.name == "Acme Soft Tissues"
+    assert catalog.sent == []  # UPCitemdb and its 20 searches a day were not needed
+
+
 def test_a_brand_answer_is_about_the_product(web: SimpleNamespace, catalog: SimpleNamespace):
     web.pages = [page("Acme", "Brand of devices")]
     catalog.items = [{"title": "Acme Voice Remote", "brand": "Acme"}]
@@ -300,6 +313,60 @@ def test_a_busy_catalog_is_no_disaster(web: SimpleNamespace, monkeypatch: pytest
     web.pages = [BRAND]
     text, _ = tell_exactly([Guess("a folder", 0.2)], TISSUES, SimpleNamespace())
     assert text.startswith("This looks like tissues from Grocer Jane's. About the brand")
+
+
+# --- Companies that are too small for Wikipedia -------------------------------
+
+BREWERY = {
+    "name": "Acme Brewing Co", "brewery_type": "micro", "city": "Springfield",
+    "state_province": "Oregon", "website_url": "http://acme.example",
+}
+
+
+def test_a_small_brewery_is_found_although_a_piece_of_its_name_is_missing(
+    web: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+):
+    sent = []
+
+    def ask(address, question):
+        sent.append(question)
+        return [{"name": "Acme Hill Brewing"}, BREWERY] if address == company.BREWERIES else []
+
+    monkeypatch.setattr(company, "ask", ask)
+    words = [line("ACME", y=1), line("ing Company", y=2)]
+    text, link = tell_exactly([Guess("a coaster", 0.9)], words, SimpleNamespace())
+    assert text == (
+        "This looks like a coaster from Acme Brewing Co. About the brand, Open Brewery DB says: "
+        "It is a small brewery in Springfield, Oregon."
+    )
+    assert link == "http://acme.example" and sent[0]["query"] == "acme"
+
+
+def test_the_map_knows_a_cafe(monkeypatch: pytest.MonkeyPatch):
+    cafe = {
+        "name": "Jane's Coffee", "category": "amenity", "type": "cafe", "osm_type": "node",
+        "osm_id": 1, "address": {"town": "Springfield", "state": "Oregon"},
+    }
+    river = {**cafe, "category": "waterway"}
+    monkeypatch.setattr(company, "ask", lambda *_: [river, cafe])
+    found = company.find_company([line("JANE'S COFFEE")])
+    assert found.about == "There is a cafe with this name in Springfield, Oregon."
+    assert found.link.endswith("/node/1")
+
+
+@pytest.mark.parametrize(("name", "printed", "fits"), [
+    ("Acme Brewing Company", "Acme ing Company", True),
+    ("Acme Brewing Company", "Acme", False),  # nothing says that it is a company
+    ("Acme Hill Brewing", "Acme Brewing", False),  # half of the own name
+    ("Brewing Company", "Brewing Company", False),  # no own name at all
+])
+def test_a_company_needs_its_own_name_and_a_word_for_company(name: str, printed: str, fits: bool):
+    assert company.company_is_printed(name, printed) is fits
+
+
+def test_without_a_word_for_company_nothing_is_sent(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(company, "ask", lambda *_: pytest.fail("this should not go online"))
+    assert company.find_company([line("Moonlight Song")]) is None
 
 
 # --- The answer --------------------------------------------------------------

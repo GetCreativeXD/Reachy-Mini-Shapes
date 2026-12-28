@@ -1,0 +1,142 @@
+"""Find a company that is too small for Wikipedia, such as a local brewery or a cafe.
+
+Two free lists, without an account and without a daily limit:
+
+- Open Brewery DB: thousands of breweries, most of them in the United States.
+- OpenStreetMap: the free map of the world, with shops, cafes and restaurants.
+
+Many names occur twice in the world. So the whole own name must be printed on the object, and also
+a word that says it is a company: "Acme" alone proves nothing, "Acme" and "Brewing" do.
+"""
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from shape_ai.reading.text_reader import Line
+
+from .wikipedia import LookupFailed, get_json
+from .words import simple
+
+BREWERIES = "https://api.openbrewerydb.org/v1/breweries/search"
+MAP = "https://nominatim.openstreetmap.org/search"
+RESULTS = 20
+TIMEOUT = 8  # seconds
+OFFLINE = "I could not reach the lists of companies."
+BUSY = "The lists of companies did not want to answer right now."
+
+BEER = set(
+    "brewing brewery breweries brewers brewpub brew beer beers ale ales alehouse lager ipa stout "
+    "pilsner taproom cider".split()
+)
+# Words that say "this is a company", but not which one.
+COMPANY = BEER | set(
+    "company co inc llc ltd corporation cafe coffee roasters restaurant bar grill pub pizza "
+    "pizzeria bakery kitchen deli diner winery vineyards distillery distilling hotel shop store "
+    "market bookstore books museum".split()
+)
+SMALL_WORDS = {"the", "and", "of", "a", "at"}
+SHORTEST = 4  # letters in the own name, or it could be anything
+
+# What Open Brewery DB calls the size of a brewery.
+SIZES = {
+    "micro": "a small brewery", "nano": "a very small brewery", "brewpub": "a brewery with a pub",
+    "regional": "a regional brewery", "large": "a large brewery", "closed": "a closed brewery",
+    "taproom": "a brewery taproom", "contract": "a beer brand",
+}
+PLACES = {"shop", "amenity", "craft", "office", "tourism", "leisure"}  # what OpenStreetMap calls it
+
+
+@dataclass(frozen=True)
+class Company:
+    name: str
+    about: str  # "It is a small brewery in Springfield, Oregon."
+    source: str
+    link: str
+
+
+def company_is_printed(name: str, text: str) -> bool:
+    """Is the own part of the name on the object, and a word that says it is a company?
+
+    A part of the second kind may be missing: "Acme ing Company" is still Acme Brewing Company.
+    """
+    words, printed = simple(name).split(), set(simple(text).split())
+    own = {word for word in words if word not in COMPANY | SMALL_WORDS}
+    return (
+        sum(map(len, own)) >= SHORTEST and own <= printed
+        and bool(printed & COMPANY)
+    )
+
+
+def find_company(lines: Sequence[Line]) -> Company | None:
+    """The company whose name is on the object. None if we can't tell, or without an answer.
+
+    lines: only the few largest ones, because their words are sent.
+    """
+    text = " ".join(line.text for line in lines)
+    words = simple(text).split()
+    if not set(words) & COMPANY:
+        return None  # nothing says that this is a company, so don't even ask
+    searches: list[Callable[[str], list[Company]]] = [search_map]
+    if set(words) & (BEER | {"company", "co"}):
+        searches.insert(0, search_breweries)
+    for search in searches:
+        try:
+            fitting = [each for each in search(text) if company_is_printed(each.name, text)]
+        except LookupFailed:
+            continue  # the other list may still know it
+        if fitting:
+            # The name that explains most of the words says the most.
+            return max(fitting, key=lambda each: len(set(simple(each.name).split()) & set(words)))
+    return None
+
+
+def search_breweries(text: str) -> list[Company]:
+    words = simple(text).split()
+    own = " ".join(
+        word for word in words if len(word) > 2 and word not in SMALL_WORDS
+        and not any(known.endswith(word) for known in COMPANY)  # also "ing", a part of "brewing"
+    )
+    found = ask(BREWERIES, {"query": own, "per_page": RESULTS}) if own else []
+    return [
+        Company(
+            each["name"],
+            f"It is {SIZES.get(each.get('brewery_type'), 'a brewery')}"
+            f"{place(each.get('city'), each.get('state_province'))}.",
+            "Open Brewery DB", each.get("website_url") or "",
+        )
+        for each in found if each.get("name")
+    ]
+
+
+def search_map(text: str) -> list[Company]:
+    """This search needs the words as they are printed: "Jane's" and "Janes" are not the same."""
+    found = ask(MAP, {
+        "q": text, "format": "jsonv2", "addressdetails": 1, "limit": RESULTS,
+        "accept-language": "en",
+    })
+    companies = []
+    for each in found:
+        if not each.get("name") or each.get("category") not in PLACES:
+            continue
+        where = each.get("address", {})
+        city = where.get("city") or where.get("town") or where.get("village")
+        kind = each.get("type", "place").replace("_", " ")
+        kind = "shop" if kind == "yes" else kind
+        companies.append(Company(
+            each["name"],
+            f"There is {'an' if kind[0] in 'aeiou' else 'a'} {kind} with this name"
+            f"{place(city, where.get('state') or where.get('country'))}.",
+            "OpenStreetMap",
+            f"https://www.openstreetmap.org/{each.get('osm_type')}/{each.get('osm_id')}",
+        ))
+    return companies
+
+
+def place(city: str | None, state: str | None) -> str:
+    where = ", ".join(filter(None, [city, state]))
+    return f" in {where}" if where else ""
+
+
+def ask(address: str, question: dict) -> list[dict]:
+    """Both lists answer with a list of dictionaries."""
+    return get_json(address, question, OFFLINE, BUSY, TIMEOUT, expected=list)

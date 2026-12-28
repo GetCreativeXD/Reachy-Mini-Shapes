@@ -143,9 +143,13 @@ def _query(question: dict) -> dict:
 
 
 def get_json(
-    address: str, question: dict, offline: str, busy: str, timeout: float = TIMEOUT
-) -> dict:
-    """Ask a website for programs one question. offline and busy: what to say if it fails."""
+    address: str, question: dict, offline: str, busy: str, timeout: float = TIMEOUT,
+    expected: type = dict,
+) -> dict | list:
+    """Ask a website for programs one question. offline and busy: what to say if it fails.
+
+    expected: dict or list. An answer of another type is an error message.
+    """
     # Python from python.org on a Mac may not know which websites to trust. The certifi package
     # has that list. Without it, the safe connection would be refused.
     os.environ.setdefault("SSL_CERT_FILE", certifi.where())
@@ -159,7 +163,7 @@ def get_json(
         raise LookupFailed(offline) from error
     except ValueError as error:  # not JSON
         raise LookupFailed(busy) from error
-    if not isinstance(reply, dict):
+    if not isinstance(reply, expected):
         raise LookupFailed(busy)
     return reply
 

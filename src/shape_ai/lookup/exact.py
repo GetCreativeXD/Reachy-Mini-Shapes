@@ -15,6 +15,7 @@ import re
 from shape_ai.reading.object_text import main_lines
 from shape_ai.reading.text_reader import Line
 
+from .company import COMPANY, company_is_printed, find_company
 from .open_library import Book, about, search_books
 from .wikipedia import LookupFailed, first_sentences, search_wikipedia
 from .words import simple
@@ -141,7 +142,14 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
         book = find_book(large, everything)
         if book:
             return tell_book(book)
-    return find_article(large, everything, may_be_work(kinds))
+    titled = may_be_work(kinds)
+    item = find_article(large, everything, titled)
+    if item is None and not titled:
+        company = find_company(large)  # too small for Wikipedia?
+        if company:
+            sentence = f"The name on it is {company.name}."
+            return Item(sentence, company.about, company.source, company.link, brand=company.name)
+    return item
 
 
 def is_private(kinds: dict[str, float]) -> bool:
@@ -236,6 +244,9 @@ def article_fits(
 ) -> bool:
     if not page.get("extract") or "disambiguation" in page.get("pageprops", {}):
         return False
+    is_maker = bool(MAKER.search(kind_of(page)))
+    if is_maker and company_is_printed(title_of(page), everything) and named_company(page):
+        return True
     if share_found(title_of(page), everything) < TITLE_FITS:
         return False
     short = f"{page['title']} {page.get('description', '')}"
@@ -245,9 +256,14 @@ def article_fits(
             len(set(simple(title_of(page)).split())) > 1
             or shares_another_word(page, start, everything)
         )
-    if MAKER.search(kind_of(page)):
+    if is_maker:
         return any(explained([line], title_of(page)) >= BRAND_FITS for line in large)
     return False
+
+
+def named_company(page: dict) -> bool:
+    """Does the title itself say that it is a company, like "Acme Brewing Company"?"""
+    return bool(set(simple(title_of(page)).split()) & COMPANY)
 
 
 def shares_another_word(page: dict, start: str, everything: str) -> bool:
