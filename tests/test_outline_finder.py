@@ -122,7 +122,8 @@ def test_training_saves_a_network_that_loads(tmp_path: Path):
     outlines, answers = find_outlines(
         tmp_path, tmp_path / "no_data", "train", (2, 0, 0), finder.state_dict()
     )
-    assert outlines.shape == (8, 2, OUTLINE_SIZE, OUTLINE_SIZE) and len(answers) == 8
+    # Two of each shape, and one long thing more.
+    assert outlines.shape == (9, 2, OUTLINE_SIZE, OUTLINE_SIZE) and len(answers) == 9
     judge = train_judge((outlines, answers), (outlines, answers), 1, lines.append)
     assert "judge" in lines[-1]
 

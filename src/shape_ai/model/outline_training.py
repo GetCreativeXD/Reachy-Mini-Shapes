@@ -16,7 +16,7 @@ from torch.nn import functional
 
 from shape_ai.data.build import load_image
 from shape_ai.data.config import ANSWER_NAMES, UNKNOWN_NAME
-from shape_ai.data.held import load_photos, make_held, make_held_and_mask, plan_held
+from shape_ai.data.held import LONG_THING, load_photos, make_held, make_held_and_mask, plan_held
 
 from .outline_finder import (
     VIEW_SIZE,
@@ -33,6 +33,7 @@ JUDGE_TRAIN_COUNTS = (1900, 330, 1300)
 JUDGE_VALIDATION_COUNTS = (100, 15, 100)
 FIRST_INDEX = 10_000  # numbers that generate_held.py never uses
 JUDGE_FIRST_INDEX = 30_000  # new pictures for the judge
+LONG_SHARE = 0.63  # remotes and phones, only for the judge: this many for each rectangle
 OBJECT_REPEATS = 3  # real photos are few, so the judge sees each one three times
 BATCH_SIZE = 32
 JUDGE_BATCH_SIZE = 64
@@ -134,7 +135,8 @@ def _find(job: tuple[str, str, int] | Path) -> tuple[np.ndarray, int] | None:
     else:
         kind, split, index = job
         picture = make_held(kind, split, index, _photos[split])
-        label = kind if kind in ANSWER_NAMES else UNKNOWN_NAME
+        label = "rectangle" if kind == LONG_THING else kind
+        label = label if label in ANSWER_NAMES else UNKNOWN_NAME
         if split == "train":
             torch.manual_seed(index)
             batch = torch.from_numpy(picture).permute(2, 0, 1).unsqueeze(0).float() / 255
@@ -149,6 +151,7 @@ def find_outlines(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Outlines (N, 2, 64, 64) with values 0..1, and the number of the right answer."""
     jobs: list = [(kind, split, JUDGE_FIRST_INDEX + index) for kind, index in plan_held(*counts)]
+    jobs += [(LONG_THING, split, JUDGE_FIRST_INDEX + i) for i in range(int(LONG_SHARE * counts[0]))]
     # Real objects, empty drawn rooms, and shapes that nobody holds.
     objects = sorted((data / "objects" / split).glob("*/*.png"))
     jobs += objects * (OBJECT_REPEATS if split == "train" else 1)

@@ -8,6 +8,7 @@ import pytest
 
 from shape_ai.data.held import (
     HELD_KINDS,
+    LONG_THING,
     MIN_HELD_RATIO,
     NOTHING_HELD,
     _held_corners,
@@ -26,7 +27,7 @@ HAND[20:80, 10:60] = (200, 150, 120, 255)
 PHOTOS["hand"] = [HAND]
 
 
-@pytest.mark.parametrize("kind", ["circle", "triangle", "square", "rectangle", *HELD_KINDS])
+@pytest.mark.parametrize("kind", ["circle", "triangle", "square", "rectangle", *HELD_KINDS, LONG_THING])
 def test_the_same_numbers_give_the_same_picture(kind: str):
     picture = make_held(kind, "train", 3, PHOTOS)
     assert picture.shape == (SIZE, SIZE, 3) and picture.dtype == np.uint8

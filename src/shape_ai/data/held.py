@@ -36,12 +36,15 @@ HELD_SEED = 3042  # different from the other sets
 NOTHING_HELD = "nothing"  # a room and perhaps a hand; its label is unknown
 HELD_KINDS: tuple[str, ...] = (*(k for k in TRAINED_KINDS if k != "empty"), NOTHING_HELD)
 
+LONG_THING = "long_thing"  # a remote or a phone: a long rectangle with round ends
+
 # Pictures per kind in data/held, the test pictures.
 SHAPE_COUNT, UNKNOWN_COUNT, NOTHING_COUNT = 60, 6, 30
 
 # From a card box to a phone. Few real objects are between 1.1 and 1.3 times as long as wide.
 # Without that gap, a tilted square looks like a short rectangle and gets "not sure".
 MIN_HELD_RATIO, MAX_HELD_RATIO = 1.3, 2.1
+MAX_LONG_RATIO = 4.0  # only for LONG_THING
 FACE_SHARE = 0.45  # how many pictures have a person close behind the object
 REAL_HAND_SHARE = 0.75  # the other hands are drawn
 GLARE_SHARE = 0.45  # how many pictures have a lamp or a bright window behind the edge
@@ -69,7 +72,7 @@ def make_held_and_mask(
 
     The mask covers the whole object, also the parts behind the fingers.
     """
-    kinds = (*CLASS_NAMES, *HELD_KINDS)
+    kinds = (*CLASS_NAMES, *HELD_KINDS, LONG_THING)  # a new kind goes last: the place is a seed
     rng = np.random.default_rng([HELD_SEED, SPLIT_NAMES.index(split), kinds.index(kind), index])
     rooms = photos["face" if rng.random() < FACE_SHARE else "room"]
     picture = _piece(rng, rooms, SIZE, SIZE, smallest=0.55)
@@ -106,9 +109,14 @@ def make_held_and_mask(
 
 def _held_corners(rng: np.random.Generator, kind: str, size: float) -> np.ndarray:
     """The outline around (0, 0): turned a little, tilted, and `size` pixels large."""
-    if kind == "rectangle":
-        ratio = rng.uniform(MIN_HELD_RATIO, MAX_HELD_RATIO)
+    if kind in ("rectangle", LONG_THING):
+        limits = (MIN_HELD_RATIO, MAX_HELD_RATIO)
+        if kind == LONG_THING:
+            limits = (MAX_HELD_RATIO * 0.8, MAX_LONG_RATIO)
+        ratio = rng.uniform(*limits)
         points = np.array([[-1, -ratio], [1, -ratio], [1, ratio], [-1, ratio]])
+        if kind == LONG_THING:
+            points = _round_ends(points, rng.uniform(0.2, 1))
         points = points if rng.random() < 0.6 else points[:, ::-1]  # standing or lying
     elif kind == "square":
         points = np.array([[-1.0, -1], [1, -1], [1, 1], [-1, 1]])
@@ -117,13 +125,24 @@ def _held_corners(rng: np.random.Generator, kind: str, size: float) -> np.ndarra
     else:
         points = _unknown(rng, kind)
     points = (points - points.mean(axis=0)) / math.sqrt(_area(points))
-    # People mostly hold a box upright, and a triangle or star any way round.
+    # People mostly hold a box upright, and a remote, triangle or star any way round.
     upright = kind in ("rectangle", "square") and rng.random() < 0.75
     points = _rotate(points * size, rng.normal(0, 7) if upright else rng.uniform(0, 360))
     points *= min(1.0, 0.86 * SIZE / float(np.ptp(points, axis=0).max()))
     # A strongly tilted square looks like one of our shortest rectangles.
     most = 18 if kind == "square" else 20
     return _tilt(points, *rng.uniform(-most, most, 2))
+
+
+def _round_ends(points: np.ndarray, radius: float) -> np.ndarray:
+    """Replace each corner by a quarter of a circle. The rectangle is 2 wide, so 1 is the most."""
+    turns = np.linspace(0, math.pi / 2, 7)
+    rounded = []
+    for number, corner in enumerate(points):
+        middle = corner - np.sign(corner) * radius
+        angles = turns + math.pi * (1 + number / 2)  # the corners go around, starting top left
+        rounded.append(middle + radius * np.column_stack([np.cos(angles), np.sin(angles)]))
+    return np.vstack(rounded)
 
 
 def _piece(
