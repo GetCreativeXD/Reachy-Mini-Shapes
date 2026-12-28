@@ -752,6 +752,22 @@ catalog has not been tried yet: its free searches for Claude's shared internet a
 
 Guide: [docs/reading.md](docs/reading.md)
 
+## 24. Companies and products without a daily limit (December 28)
+
+In Ben's next test, the robot read only a part of the name of a small brewery, and did not find it.
+Wikipedia has no article about that brewery. Ben also asked for a way that works without UPCitemdb.
+
+**Built**
+
+- `src/shape_ai/lookup/company.py`: finds companies that are too small for Wikipedia in Open Brewery DB
+  and OpenStreetMap. A missing piece of "Brewing" is no longer a problem.
+- `src/shape_ai/lookup/product.py`: asks Open Food Facts and Open Products Facts first. UPCitemdb is
+  asked only if those know nothing. Without any answer, you still hear the type and the brand.
+
+**Checked:** on the live websites. The brewery is found in all three pictures of that coaster, and
+nothing got worse on the earlier pictures. The open catalogs knew two of three well-known brands.
+They know mostly food and household things, and little about electronics.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -768,7 +784,7 @@ Guide: [docs/reading.md](docs/reading.md)
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 399 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 407 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `da3b1f0`, the second squares round. Later commits,
