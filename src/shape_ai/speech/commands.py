@@ -54,7 +54,7 @@ def parse(question: str) -> Command:
         return Command(Intent.HELP)
     if SIMILAR_WORDS & set(words):
         return Command(Intent.SIMILAR)
-    if "describe" in words or "tell me" in text:
+    if {"describe", "description", "details", "detail"} & set(words) or "tell me" in text:
         return Command(Intent.DESCRIBE)
     if len(shapes) == 1:  # "Find a triangle", but also "Is this a triangle?"
         return Command(Intent.FIND, shapes.pop())

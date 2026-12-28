@@ -284,7 +284,7 @@ def run_talk(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Run scripts/talk.py with typed lines, a fake app and no sound."""
 
     def run(typed: str, *arguments: object) -> int:
-        monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--mute", *map(str, arguments)])
+        monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--mute", "--short", *map(str, arguments)])
         monkeypatch.setattr(sys, "stdin", io.StringIO(typed))
         monkeypatch.setattr("shape_ai.app.build.build_app", lambda config: FakeApp())
         with pytest.raises(SystemExit) as stopped:
@@ -349,3 +349,19 @@ def test_a_typed_question_takes_the_picture(tmp_path: Path, monkeypatch: pytest.
     monkeypatch.setattr(preview, "window_closed", lambda window: False)
     source = PreviewSource(OneColorCamera(), tmp_path, question_ready=lambda: True)
     assert np.array_equal(source.read(), PICTURE)
+
+
+# --- The long description ----------------------------------------------------
+
+
+class FakeDescriber:
+    def describe(self, image: np.ndarray, result: ShapeResult) -> str:
+        return f"A long description of a {result.shape}."
+
+
+def test_only_describe_uses_the_long_description():
+    voice = FakeVoice()
+    conversation = Conversation(FakeApp(), voice, FakeDescriber())
+    conversation.ask("Describe the object", PICTURE)
+    conversation.ask("What shape do you see?", PICTURE)
+    assert voice.said == ["A long description of a triangle.", "I see a triangle."]

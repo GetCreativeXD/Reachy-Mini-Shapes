@@ -8,6 +8,10 @@
 You can ask: "What shape do you see?", "Describe the object", "Find a triangle" and "Search
 for similar examples". Type "quit" to stop.
 
+"Describe the object" gives a long answer: colors, size, place, what the object might be, and a
+sentence written by our own network. The first time, it downloads CLIP (354 MB) to models/clip.
+--short keeps the short description and needs no download. See docs/descriptions.md.
+
 --listen switches the microphone on. Press enter without typing, say your question, and stop
 speaking. The first time, it downloads the speech model Whisper (145 MB) to models/whisper.
 
@@ -25,6 +29,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))  # lets this run without installing
 
 from shape_ai.app.build import AppConfig, build_app  # noqa: E402
+from shape_ai.describe.describer import Describer  # noqa: E402
 from shape_ai.sources import FileSource, PreviewSource, SourceError, WebcamSource  # noqa: E402
 from shape_ai.speech.conversation import Answer, Conversation  # noqa: E402
 from shape_ai.speech.microphone import Microphone, SpeechError  # noqa: E402
@@ -44,6 +49,18 @@ def show(answer: Answer) -> None:
     print(f"Robot: {answer.text}")
     for match in answer.examples:
         print(f"    {match.similarity:.3f}  {match.example.path}")
+
+
+def load_describer(folder: Path) -> Describer | None:
+    """Everything for the long description. Without it, the program still works."""
+    print("Loading the models for descriptions...")
+    try:
+        return Describer.load(
+            folder / "clip" / "ViT-B-32.pt", folder / "writer.pt", folder / "outline_finder.pt"
+        )
+    except (FileNotFoundError, ConnectionError) as error:
+        print(f"Descriptions stay short: {error}")
+        return None
 
 
 def talk_about_file(path: Path, questions: Questions, conversation: Conversation) -> None:
@@ -98,6 +115,7 @@ def main() -> int:
         "--whisper", default=DEFAULT_MODEL, metavar="MODEL",
         help="tiny.en is faster, small.en slower (default: %(default)s)",
     )
+    parser.add_argument("--short", action="store_true", help="give only short descriptions")
     parser.add_argument("--mute", action="store_true", help="only print the answers")
     parser.add_argument(
         "--save-to", type=Path, default=PROJECT / "data" / "webcam",
@@ -120,7 +138,9 @@ def main() -> int:
             print("Loading the speech model...")
             transcriber = Transcriber(PROJECT / "models" / "whisper", args.whisper)
             questions = Questions(speaker, Microphone(), transcriber)
-        conversation = Conversation(build_app(AppConfig(args.checkpoint, args.store)), speaker)
+        app = build_app(AppConfig(args.checkpoint, args.store))
+        describer = None if args.short else load_describer(PROJECT / "models")
+        conversation = Conversation(app, speaker, describer)
         print('Ask a question, such as "What shape do you see?". Type help or quit.')
         if args.listen:
             print("To ask aloud, press enter without typing, and speak.")

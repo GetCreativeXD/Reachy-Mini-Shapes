@@ -49,6 +49,7 @@ def picture_reply(command: Command, result: ShapeResult) -> str:
 
 
 def describe(result: ShapeResult) -> str:
+    """The short description. shape_ai.describe makes the long one."""
     # Rounded down, and never 100: a model can be wrong even when it is very sure.
     percent = min(99, int(result.confidence * 100))
     if result.shape is not None:
