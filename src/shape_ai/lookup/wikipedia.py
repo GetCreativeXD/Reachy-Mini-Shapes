@@ -150,7 +150,12 @@ def _query(question: dict) -> dict:
     }
     for pause in PAUSES:  # the search is sometimes too busy for a moment
         time.sleep(pause)
-        reply = get_json(API, question, OFFLINE, BUSY)
+        try:
+            reply = get_json(API, question, OFFLINE, BUSY)
+        except LookupFailed as problem:
+            if str(problem) != OFFLINE or pause == PAUSES[-1]:
+                raise
+            continue  # one slow answer does not mean that the internet is off
         if "error" not in reply:
             return reply.get("query", {})  # a search without results has no "query"
     raise LookupFailed(BUSY)

@@ -155,3 +155,37 @@ def test_the_title_of_another_book_does_not_count():
     assert [each.text for each in without_other_books(lines)] == [
         "JO REED", "SILVER RIVER", "A novel"
     ]
+
+
+def test_small_words_without_spaces_are_split_too():
+    assert split_joined("theroadto") == ["the", "road", "to"]
+    assert split_joined("ofthe") == []
+
+
+def test_a_title_with_a_rare_word_needs_no_author(web: SimpleNamespace):
+    web.unsure = [Book("The Road to Zimmerlund (Classics)", ("Jo Reed",), 2011, "/works/OL7W")]
+    cover = [line("Silver", 50), line("Theroadto", 90), line("ZIMMERLUND", 90)]
+    text = find_exact(cover, BOOK).sentence
+    assert text.startswith('This is the book "The Road to Zimmerlund" by Jo Reed')
+    web.unsure = [Book("The Road", ("Jo Reed",), 2011, "/works/OL8W"), RIVER]
+    assert find_unsure_book(cover) is None
+
+
+def test_a_series_without_an_author_on_the_cover(web: SimpleNamespace):
+    web.unsure = [Book("Cooking", ("Jo Reed",), 2001, "/works/OL9W")]
+    cover = [line("AcmeKitchenClub", 70), line("Cooking", 90), line("Soups and Bread", 60)]
+    assert find_unsure_book(cover).title == "Cooking"  # the only book with all these words
+    web.unsure = [*web.unsure, Book("Harvest", ("Ann Other",), 2001, "/works/OL2W")]
+    assert find_unsure_book(cover) is None
+    title = "AcmeKitchenClub Cooking"
+    web.unsure = [Book("Cooking", ("Jo Reed",), 2001, "/works/OL9W", edition=title)]
+    assert find_unsure_book(cover).title == title
+    assert questions_for(cover)[0] == "acmekitchenclub cooking soups"
+
+
+def test_a_book_about_the_author_is_refused(web: SimpleNamespace):
+    web.unsure = [Book("Jo Zimmerlund", ("Ann Other",), 1999, "/works/OL2W")]
+    cover = [line("The River", 90), line("by Jo", 60), line("Zimmerlund", 60)]
+    assert find_unsure_book(cover) is None
+    web.unsure = [Book("Jo Zimmerlund", ("Ann Zimmerlund",), 1999, "/works/OL2W")]
+    assert find_unsure_book(cover) is None

@@ -13,14 +13,14 @@ from difflib import get_close_matches
 import re
 
 from shape_ai.reading.clutter import without_other_books
-from shape_ai.reading.object_text import main_lines
+from shape_ai.reading.object_text import CLEAR, main_lines
 from shape_ai.reading.text_reader import Line
 
 from .book_story import find_story, main_title, search_apple_books, without_brackets
 from .company import COMPANY, SMALL_WORDS, company_is_printed, company_lines, find_company
 from .open_library import Book, search_books
 from .spelling import corrected, fuzzy, one_mistake
-from .unsure_book import find_unsure_book
+from .unsure_book import find_unsure_book, is_large
 from .website import describe_website
 from .wikipedia import LookupFailed, ask_wikipedia, first_sentences, search_wikipedia
 from .words import simple
@@ -208,6 +208,7 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
         lines = large
     if not large:
         return None
+    as_read = lines
     if likely & BOOKS:
         lines, large = split_words(lines), split_words(large)
     everything = " ".join(line.text for line in lines)
@@ -215,7 +216,7 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
         book = find_book(large, everything)
         if isinstance(book, Book):
             return tell_book(book, everything)
-        unsure = tell_unsure_book(lines) if is_book(kinds) else None
+        unsure = tell_unsure_book(as_read) if is_book(kinds) else None
         if unsure:
             return unsure
         if book:
@@ -296,6 +297,8 @@ def tell_unsure_book(lines: Sequence[Line], only_with_author: bool = False) -> I
     if book is None:
         return None
     item = tell_book(book, " ".join(line.text for line in readable))
+    if is_large(main_title(book.title), [line for line in readable if line.certainty >= CLEAR]):
+        return item  # the title was easy to read, only the search was not
     return replace(item, sentence=f"{HARD_TO_READ} {item.sentence}")
 
 
