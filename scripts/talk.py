@@ -6,7 +6,8 @@
     python scripts/talk.py photo.png --mute
 
 You can ask: "What shape do you see?", "Describe the object", "Tell me more about it" and "Find a
-triangle". Type "quit" to stop.
+triangle". Your own words work too, such as "Who makes this?". See docs/understanding.md. Type
+"quit" to stop.
 
 "Tell me more about it" is the only question that uses the internet. It sends the name of the
 object, or the largest words on it, to Wikipedia, Open Library, and lists of companies and
@@ -48,11 +49,13 @@ from shape_ai.logo.finder import LogoFinder, read_brands  # noqa: E402
 from shape_ai.lookup.wikipedia import Wikipedia  # noqa: E402
 from shape_ai.reading.object_text import ObjectReader  # noqa: E402
 from shape_ai.sources import FileSource, PreviewSource, SourceError, WebcamSource  # noqa: E402
+from shape_ai.speech.commands import parse  # noqa: E402
 from shape_ai.speech.conversation import Answer, Conversation  # noqa: E402
 from shape_ai.speech.microphone import Microphone, SpeechError  # noqa: E402
 from shape_ai.speech.questions import Questions  # noqa: E402
 from shape_ai.speech.speaker import Speaker, find_voice  # noqa: E402
 from shape_ai.speech.transcriber import DEFAULT_MODEL, Transcriber  # noqa: E402
+from shape_ai.speech.understander import Understander  # noqa: E402
 
 PROMPT = "You: "
 PHOTO_STORE = PROJECT / "models" / "photo_store"
@@ -182,7 +185,15 @@ def main() -> int:
         logos = describer and LogoFinder(
             describer.clip, WordCutter(), read_brands(), describer.outlines
         )
-        conversation = Conversation(app, speaker, describer, facts, reader, logos)
+        # It needs CLIP too. Without it, fixed rules look for certain words.
+        understander = describer and Understander.load(
+            PROJECT / "models" / "understander.pt", describer.clip
+        )
+        questions.understander = understander
+        understand = understander.understand if understander else parse
+        conversation = Conversation(
+            app, speaker, describer, facts, reader, logos, understand
+        )
         print('Ask a question, such as "What shape do you see?". Type help or quit.')
         if args.listen:
             print("To ask aloud, press enter without typing, and speak.")

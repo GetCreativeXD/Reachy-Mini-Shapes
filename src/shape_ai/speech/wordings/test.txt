@@ -1,0 +1,119 @@
+# Wordings the network never learns from, to measure it honestly. Do not copy these into train.txt.
+
+[WHAT_SHAPE]
+which of the four shapes would you call this
+can you work out the shape for me
+tell me the shape please
+what kind of shape have I got here
+is it round or does it have corners
+shape?
+how many sides does this have
+do you know which shape that is
+what geometric figure is this
+name this shape
+is that more of a square or more of a rectangle
+I wonder what shape this could be
+
+[DESCRIBE]
+what am I holding
+give me a description of this thing
+what have I got in my hand
+what's that
+explain what you are looking at
+what colors do you see on this
+can you tell what this is
+paint me a picture of it in words
+say what is in front of you
+how would you describe what I'm showing you
+do you recognize this
+what does it look like to you
+
+[FIND]
+is there a triangle here
+do you spot a circle
+would you say it's a square
+am I holding up a rectangle
+could this be a circle
+that's a triangle right
+look for a square
+can you see any rectangles
+is what I'm holding circular
+does that look like a triangle to you
+show me where the square is
+have you found a circle
+
+[SIMILAR]
+have you seen anything like this before
+which of your photos look like it
+got any pictures that resemble this
+what else looks like this
+find me something comparable
+does this remind you of other pictures
+show similar ones
+are there other things like it in your memory
+pull up some lookalikes
+compare it with your stored photos
+
+[TELL_MORE]
+tell me something about this
+who makes this
+who wrote this book
+what is this book about
+give me some background on it
+what company is this from
+when was it published
+I'd like to learn more about this thing
+do you have any facts about it
+can you look that up for me
+what else do you know about it
+where does this come from
+what is it used for
+search the web for this
+
+[HELP]
+what kind of questions do you understand
+I don't know what to say
+how does this work
+what are my options
+list the things you can do
+give me some instructions
+what are you able to do
+how do I use you
+
+[QUIT]
+okay we're done here
+that will be all
+you can switch off now
+let's end it here
+see you later
+shut down please
+I'm finished
+goodnight robot
+
+[OTHER]
+test reps
+nope
+the weather tomorrow will be cloudy with rain
+did you feed the cat already
+he scored twice in the second half
+yeah I know right
+what time is dinner
+could you pass me the salt
+I told her we would be there by six
+move your arm to the left
+play some music
+thanks
+hang on a second
+my phone is almost dead
+is anybody home
+what did the doctor say
+turn the lights off in the kitchen
+we should buy a new couch
+do you want coffee or tea
+that movie was way too long
+how old are you
+what's the capital of France
+she never listens to me
+up next the evening news
+one two three testing
+I love this song

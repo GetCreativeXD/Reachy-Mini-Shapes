@@ -1,5 +1,6 @@
 """One question in, one answer out: joins the commands, the app, the replies and the voice."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -15,7 +16,7 @@ from shape_ai.reading.object_text import words_sentence
 from shape_ai.reading.text_reader import Line
 from shape_ai.search.store import Match
 
-from .commands import Intent, parse
+from .commands import Command, Intent, parse
 from .replies import fixed_reply, picture_reply
 from .speaker import Speaker
 
@@ -56,6 +57,7 @@ class Conversation:
         facts: FactSource | None = None,  # None: never look anything up online
         reader: WordReader | None = None,  # None: don't read the words on the object
         logos: BrandFinder | None = None,  # None: don't look for logos
+        understand: Callable[[str], Command] = parse,  # or Understander.understand
     ) -> None:
         self.app = app
         self.speaker = speaker
@@ -63,10 +65,11 @@ class Conversation:
         self.facts = facts
         self.reader = reader
         self.logos = logos
+        self.understand = understand
 
     def ask(self, question: str, image: np.ndarray, picture: str = "picture") -> Answer:
         """Answer a question about an RGB image, and start saying the answer."""
-        command = parse(question)
+        command = self.understand(question)
         text = fixed_reply(command)
         examples: tuple[Match, ...] = ()
         link = ""

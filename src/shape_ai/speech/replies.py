@@ -22,12 +22,25 @@ HELP = (
     "I can answer four questions. What shape do you see? Describe the object. "
     "Tell me more about it. Find a triangle."
 )
-NOT_UNDERSTOOD = "I did not understand that. Type help to hear what you can ask."
+NOT_UNDERSTOOD = "I did not understand that. Ask for help to hear what you can ask."
+# How to ask back when the network has an idea, but is not sure.
+OFFERS = {
+    Intent.WHAT_SHAPE: "name the shape",
+    Intent.DESCRIBE: "describe the object",
+    Intent.FIND: "check for a certain shape",
+    Intent.SIMILAR: "show similar photos",
+    Intent.TELL_MORE: "look up more about it",
+    Intent.HELP: "explain what you can ask",
+    Intent.QUIT: "stop the program",
+}
 GOODBYE = "Goodbye."
 
 
 def fixed_reply(command: Command) -> str | None:
     """The answer to a command that needs no picture, or None if it does need one."""
+    if command.guess:
+        offer = OFFERS[command.guess]
+        return f"I'm not sure what you mean. Should I {offer}? Say yes, or use other words."
     if command.intent is Intent.FIND and command.shape is None:
         return "I can only find circles, triangles, squares and rectangles."
     return {

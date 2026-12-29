@@ -16,7 +16,6 @@ from shape_ai.sources import ImageSource, PreviewSource, preview
 from shape_ai.speech import speaker as speaker_module
 from shape_ai.speech.commands import Command, Intent, parse
 from shape_ai.speech.conversation import Conversation
-from shape_ai.speech.microphone import has_speech, question_ended
 from shape_ai.speech.questions import Questions
 from shape_ai.speech.replies import picture_reply
 from shape_ai.speech.speaker import Speaker, find_voice
@@ -185,76 +184,72 @@ def test_a_mac_uses_say(monkeypatch: pytest.MonkeyPatch):
     assert find_voice() == "/usr/bin/say"
 
 
-# --- When does a spoken question end? ----------------------------------------
-# One level is 0.05 seconds, so 20 levels are one second.
-
-ROOM = 0.002
-VOICE = 0.08
-
-
-@pytest.mark.parametrize(
-    ("levels", "ended"),
-    [
-        ([ROOM] * 60, False),  # nothing said yet: wait a bit longer
-        ([ROOM] * 100, True),  # five seconds of nothing: give up
-        ([ROOM] * 10 + [VOICE] * 20 + [ROOM] * 8, False),  # a short pause between words
-        ([ROOM] * 10 + [VOICE] * 20 + [ROOM] * 20, True),  # a full second of quiet
-        ([VOICE] * 3 + [ROOM] * 30, False),  # only the key you pressed to start
-        ([VOICE] * 200, True),  # never quiet: stop after ten seconds
-        ([0.02] * 10 + [0.2] * 20 + [0.02] * 20, True),  # a noisy room
-    ],
-)
-def test_the_end_of_a_question_is_noticed(levels: list[float], ended: bool):
-    assert question_ended(levels) is ended
-
-
-def test_a_steady_noise_is_not_speech():
-    assert not has_speech([0.03] * 60)
-    assert has_speech([0.03] * 30 + [0.2] * 10)
-
-
 # --- Questions by microphone -------------------------------------------------
 
 
 class FakeMicrophone:
-    """Hears the given levels at once."""
+    """Has heard everything at once."""
 
-    def __init__(self, levels: list[float]) -> None:
-        self.levels = levels
-        self.finished = True
+    def __init__(self, recording: float = 0.1, hears_speech: bool = True) -> None:
+        self.recording = np.full(10, recording, np.float32)
+        self.hears_speech = hears_speech
+        self.finished = self.all_quiet = True
         self.started = 0
 
     def start(self) -> None:
         self.started += 1
 
     def stop(self) -> np.ndarray:
-        return np.array(self.levels, np.float32)
+        return self.recording
+
+    def question(self) -> np.ndarray:
+        return self.recording
 
 
 class FakeTranscriber:
+    """Hears these texts, one after the other. The last one stays."""
+
+    def __init__(self, *texts: str) -> None:
+        self.texts = list(texts or ["Find a circle."])
+
     def text(self, recording: np.ndarray) -> str:
-        return "Find a circle."
+        return self.texts.pop(0) if len(self.texts) > 1 else self.texts[0]
 
 
-SPOKEN = [ROOM] * 10 + [VOICE] * 20 + [ROOM] * 20
+class FakeUnderstander:
+    """Everything with "tell" or "stop" is a question, "tell" most surely."""
+
+    def score(self, sentence: str, alone: bool = True) -> float:
+        if "stop" in sentence.lower():
+            return 0.7 if alone else 0.0
+        return 0.9 if "tell" in sentence.lower() else 0.0
+
+
+def listening(microphone: FakeMicrophone, *texts: str) -> tuple[Questions, list[str]]:
+    questions = Questions(FakeVoice(), microphone, FakeTranscriber(*texts))
+    questions.understander = FakeUnderstander()
+    told: list[str] = []
+    questions.tell = told.append
+    questions.space_pressed()
+    return questions, told
 
 
 def test_an_empty_line_starts_listening(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(sys, "stdin", io.StringIO("\n"))
-    microphone = FakeMicrophone(SPOKEN)
+    microphone = FakeMicrophone()
     assert Questions(FakeVoice(), microphone, FakeTranscriber()).wait() == "Find a circle."
     assert microphone.started == 1
 
 
 def test_typing_still_works_with_a_microphone(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(sys, "stdin", io.StringIO("help\n"))
-    microphone = FakeMicrophone(SPOKEN)
+    microphone = FakeMicrophone()
     assert Questions(FakeVoice(), microphone, FakeTranscriber()).wait() == "help\n"
     assert microphone.started == 0
 
 
 def test_the_window_keeps_moving_while_you_speak():
-    microphone = FakeMicrophone(SPOKEN)
+    microphone = FakeMicrophone()
     microphone.finished = False
     questions = Questions(FakeVoice(), microphone, FakeTranscriber())
     questions.space_pressed()
@@ -267,16 +262,58 @@ def test_the_window_keeps_moving_while_you_speak():
 
 
 @pytest.mark.parametrize(
-    ("levels", "message"), [([ROOM] * 100, "heard nothing"), ([0.0] * 100, "Privacy")]
+    ("microphone", "message"),
+    [(FakeMicrophone(hears_speech=False), "heard no question"), (FakeMicrophone(0.0), "Privacy")],
 )
-def test_silence_is_explained_and_never_becomes_a_question(levels, message: str):
-    told: list[str] = []
-    questions = Questions(FakeVoice(), FakeMicrophone(levels), FakeTranscriber())
-    questions.tell = told.append
-    questions.space_pressed()
-    questions._finish_listening()
-    assert questions._question is None
+def test_silence_is_explained_and_never_becomes_a_question(microphone, message: str):
+    questions, told = listening(microphone)
+    assert not questions.ready()
     assert message in told[-1]
+
+
+def test_stray_words_around_a_question_are_dropped():
+    # This is what the program heard in one of Ben's tests.
+    questions, _ = listening(FakeMicrophone(), "Test reps. Tell me more about it. Nope.")
+    assert questions.ready()
+    assert questions.take() == "Tell me more about it."
+
+
+def test_it_listens_on_after_talk_that_was_not_for_the_robot():
+    microphone = FakeMicrophone()
+    questions, told = listening(
+        # Each recording is heard twice: the voice in front, and then everybody.
+        microphone, "Dinner is ready.", "Dinner is ready.", "Tell me about this."
+    )
+    assert not questions.ready()
+    assert questions.listening and "Still listening" in told[-1]
+    assert questions.ready()
+    assert questions.take() == "Tell me about this."
+    assert microphone.started == 2
+
+
+def test_a_television_does_not_keep_it_listening_forever():
+    microphone = FakeMicrophone()
+    questions, told = listening(microphone, "Dinner is ready.")
+    while questions.listening:
+        assert not questions.ready()
+    assert microphone.started == 3
+    assert "Start again" in told[-1]
+
+
+def test_a_softer_voice_is_heard_when_the_loud_one_asked_nothing():
+    microphone = FakeMicrophone()
+    microphone.all_quiet = False
+    questions, _ = listening(microphone, "Dinner is ready.", "Tell me about this.")
+    assert not questions.ready()  # the softer voice is still talking
+    microphone.all_quiet = True
+    assert questions.ready()
+    assert microphone.started == 1
+
+
+def test_stop_only_counts_when_it_is_all_you_said():
+    questions, _ = listening(FakeMicrophone())
+    assert questions.pick_question("Stop.") == "Stop."
+    assert questions.pick_question("Nope. Stop.") is None
 
 
 # --- The command -------------------------------------------------------------

@@ -1,0 +1,443 @@
+# Many ways to ask the same thing. scripts/train_understander.py learns from these.
+# (a|b) means: a or b. One line can stand for many sentences. An empty choice is allowed.
+
+[WHAT_SHAPE]
+what shape (do you see|is this|is it|is that|am I showing you|is the object|does it have|does this have|am I holding)
+which shape (do you see|is this|is it|is that|am I holding|do I have here)
+(tell me|say|do you know|can you tell me|can you say|could you tell me) (what|which) shape (this is|it is|that is|you see|I am holding)
+what is (the shape|its shape|the shape of this|the shape of the object|the shape of that)
+(what sort of|what type of) shape (is this|is it|do you see|am I holding)
+what is this shape (called|)
+identify the shape
+recognize the shape
+(guess|figure out|determine) (the|what|which) shape (it is|this is|)
+is it a square or a rectangle
+is this a circle or a triangle
+is that a rectangle or a square
+is this square or rectangular
+is it a triangle or a square
+does it have (corners|round edges|sides|straight sides)
+how many (corners|edges|angles) (does it have|are there|do you see|does this shape have)
+what is the name of this shape
+what form does it have
+what is the outline of this
+see any shape
+what shape
+the shape please
+now what shape is it
+and this one what shape is it
+okay robot what shape is this
+circle triangle square or rectangle
+is it one of the shapes you know
+(what|which) shape would you (say|call) (this|it|that) (is|)
+could you (name|identify|recognize|determine) the shape (for me|of this|)
+(can you|do you) (see|recognize|know) (what|which) shape (it has|this has|it is)
+is this (round|square|rectangular|triangular) or (round|square|rectangular|triangular)
+is it more like a (circle|square) or (a triangle|a rectangle)
+does it have (three|four) (corners|sides) or none
+does (this|it) have any corners
+count the (corners|sides)
+(tell|show) me its shape
+what is this shaped like
+how is this shaped
+what is it shaped like
+I want to know the shape (of this|)
+the shape of this is what
+in what shape is this
+what geometry does this have
+what are the outlines of the object
+is this one of your four shapes
+what figure (is this|do you see)
+take a guess at the shape
+is this square or rectangle
+circle or square
+same question what shape is this one
+and the shape
+
+[DESCRIBE]
+describe (the object|this|it|that|this object|this thing|what you see|the thing in my hand|what I am holding|the picture)
+(can you|could you|please|would you) describe (the object|this|it|that|what you see|this thing)
+what do you see
+what can you see
+what are you seeing
+what is (this|that|it|this thing|this object|that object|the object|in my hand|in the picture|in front of the camera)
+what's (this|it|in my hand|this thing|this object)
+what (object|thing|item) (is this|is it|do you see|am I holding|do I have)
+(tell me|say) what (this is|it is|you see|that is|I am holding|you are seeing)
+(can you|could you) (tell me|say) what (this is|it is|you see|I am holding)
+what am I (showing you|showing|holding up|holding in my hand)
+what do I have (here|in my hand|in my hands)
+what did I pick up
+(give me|I want) (a description|the details|a detailed description|the full description)
+do you know what (this is|it is|that is|I am holding)
+(guess|identify|name) (what this is|the object|this object|what I am holding|this thing)
+what does (it|this|the object) look like
+what color is (it|this|the object|that)
+which colors does it have
+how big is (it|this)
+what is written on (it|this)
+read (the words|the text|what it says) (on it|on this|)
+what does it say on (it|this|there)
+what kind of (object|thing|item) is (this|it|that)
+look at this and tell me what you see
+have a look what is this
+take a look at this thing
+and what about this one
+how about this
+what might this be
+any idea what this is
+recognize this object
+I am holding something what is it
+so what is it
+what (is this thing|is that thing|is this object) called
+what do you think (this is|it is|I am holding)
+(can you|could you|do you) (see|recognize|identify) (what this is|this object|this thing|what I have here|what is in my hand)
+give me a (full|short|detailed|complete) description
+describe everything you (see|notice)
+describe it (in detail|to me|again|for me)
+(tell|show) me what you (notice|observe|are looking at|think it is)
+what (are you looking at|are you looking at now|catches your eye)
+which (colors|color) (is this|do you see|can you see)
+what (material|size|color) (is it|is this)
+how does (it|this) look
+what is on (it|this|the cover|the front)
+what are the words on (it|this)
+what (word|name|title) (is|do you see) on (it|this)
+can you read (this|it|the title|what is on it)
+I (am showing|want to show) you something
+here is (something new|another one|another object)
+(and|so|now) what is (this|it|this one)
+what about this (thing|object|one)
+look what I (have|found|got)
+do you see (the thing|the object|what) (in my hand|I am holding)
+is this a (book|cup|phone|bottle|toy|pen|plate)
+which object is this
+what am I holding (now|right now|here|in front of you)
+what would you call this (thing|object)
+put (this|it|what you see) into words
+how would you describe (it|this|this object)
+
+[FIND]
+find (a|the) {shape}
+find {shape}s
+search for (a|the) {shape}
+look for (a|the) {shape}
+(is this|is it|is that|is the object) a {shape}
+(do|can) you see (a|the|any) {shape}
+(is there|are there) (a|any) {shape} (in the picture|in front of you|in my hand|)
+(am I holding|did I draw|am I showing you) a {shape}
+(is this|is it) really a {shape}
+is this shaped like a {shape}
+does (this|it) look like a {shape}
+does this count as a {shape}
+I think (it is|this is) a {shape}
+this is a {shape} isn't it
+tell me if (this is|it is|you see) a {shape}
+check (if|whether) (this is|it is) a {shape}
+{shape} or not
+do you think (this is|it is) a {shape}
+where is the {shape}
+can you find (a|the|me a) {shape}
+is it {shape_word}
+is this thing {shape_word}
+find (a star|a heart|an oval|a hexagon|a pentagon|a diamond)
+do you see a (star|heart|hexagon|pentagon|diamond|cube)
+(would|could) you call this a {shape}
+(would|could) (this|that|it) be a {shape}
+do you (recognize|notice|detect) a {shape}
+(tell|show) me the {shape}
+is the shape a {shape}
+is the thing in my hand a {shape}
+is (the|this) (object|book|box|thing) a {shape}
+is (the|this) (object|book|box|thing) {shape_word}
+does it have the shape of a {shape}
+is this in the shape of a {shape}
+yes or no is it a {shape}
+am I right that this is a {shape}
+it is a {shape} right
+this looks like a {shape}
+this must be a {shape}
+let me know when you see a {shape}
+are you sure it is a {shape}
+is there anything {shape_word} here
+do you see something {shape_word}
+can you see something shaped like a {shape}
+is (that|it) not a {shape}
+find me something {shape_word}
+any {shape}s here
+{shape} yes or no
+find a (cube|star|ball|cross|hexagon)
+
+[SIMILAR]
+search for similar (examples|pictures|photos|objects|things)
+find similar (examples|pictures|photos|objects|things|shapes)
+(show|give) me (similar|some similar|more) (examples|pictures|photos|objects|things)
+(show|find) me (pictures|photos|things|objects|something) like (this|it|that)
+what (looks like|is similar to|resembles) (this|it)
+which (pictures|photos|examples|objects) (look like|are similar to|are like|resemble) (this|it)
+do you (have|know) (similar|any similar) (pictures|photos|examples|objects|things)
+do you (have|know) (anything|something|pictures|photos) like (this|it)
+have you seen (this|something like this|something similar|one of these) before
+what does (this|it) remind you of
+what is the (closest|nearest|best) (match|picture|example)
+similar (examples|pictures|photos|ones please)
+search your (photos|pictures|memory|examples)
+compare (this|it) (to|with) (your photos|other pictures|other objects|what you know)
+any (matches|examples|similar things)
+find a match for this
+are there more like this
+other examples of this
+(show|give) me (examples|an example|other examples) (of this|like this|)
+(show|find) me (another one|others) like (this|it)
+which (of your|stored) (pictures|photos|examples) (are the closest|match|fit best)
+what (pictures|photos) (match|fit) (this|it)
+do you have (matching|related|comparable) (pictures|photos|objects|examples)
+what is (it|this) (close to|comparable to|like)
+what else is like (this|it)
+(find|show) (lookalikes|related pictures|the closest photos|matching pictures)
+have you (ever|already) seen (this|one like this|one of these|something like it)
+do you remember (seeing this|anything like this|something similar)
+(what|which) (things|objects) (look|are) (similar|alike|the same)
+is there (anything|something) (similar|like it|like this) in your (photos|memory|pictures)
+look for (similar|matching|related) (things|pictures|objects)
+does (it|this) look like any of your (photos|pictures|examples)
+what does it look similar to
+show me your photos of this
+go through your photos
+
+[TELL_MORE]
+tell me (more|something more|a bit more|a little more|everything|some more) (about it|about this|about that|about this object|about this thing|)
+tell me (something|a fact|some facts|an interesting fact|anything) about (it|this object|that|this thing|the object|this book|this brand)
+(can you|could you|please) tell me (more|something|more information) about (this|it|the object|this book)
+(I want to|I would like to) (know more|hear more|find out more) (about this|about it|)
+what (do you know|can you tell me|can you say) about (this|it|this book|this brand|the object)
+give me (more information|information|more details|some facts|the facts|the history) (about this|about it|on this|)
+look (it|this|that|this book|the object) up (online|on the internet|on wikipedia|)
+search (the internet|online|wikipedia|google) for (it|more|information|this book)
+(google|look up) (this|it|this book|the object)
+who (made|manufactures|produces|sells|invented|designed) (this|it|that|this product)
+who is the (maker|author|manufacturer|writer|inventor) (of this|of it|of this book|)
+who (is the author|wrote it|wrote that|wrote this)
+which (company|brand|author) (made this|is this|is it|makes it|makes this|wrote this)
+what (brand|make|model|product) is (this|it)
+which (book|movie|product|cup) is this exactly
+what is (this book|the book|the story|it) about
+what happens in this book
+when was (it|this|this book) (made|written|invented|released|first published)
+how old is this (book|thing|object)
+where is (this|it) made
+what (do you use this for|do people use this for|can you do with it|is this for|is it for|is the purpose of this)
+how does this (thing|object) work
+what is the (history|story|background|origin) of (this|it)
+why is (it|this) famous
+teach me (about this|something about this|about it)
+more information please
+more about it
+more details about this book
+go on tell me more
+keep going
+what else
+is this book any good
+what is this made of and who makes it
+what (else|more) (can you tell me|do you know|is there to know) (about it|about this|)
+(anything|something) else (about it|you know about this|you can tell me about it)
+(can|could) you (find out|look up|search) (more|what this is about|who made it|more information|the author)
+(I am|I'm) (curious|interested) (about this|about it|in this|)
+I want (more information|the details about this book|to learn about it|to read about this)
+(tell|teach) me (something|anything) (interesting|new) about (this|it)
+(share|give me) (a fact|a fun fact|some trivia|what you know) (about this|about it|)
+who (published|created|directed|wrote|founded) (this|it|this book|this company)
+whose (book|product|brand|logo) is this
+from (which|what) (company|brand) is this
+what (company|manufacturer) (makes|made|sells) (this|it)
+what (author|writer) (is this|wrote it)
+the (author|maker|brand) (please|of this)
+(summarize|explain) (this book|the story|the plot)
+what is the (plot|story|subject|topic) (of this book|)
+is there a (story|history) behind (this|it)
+what (year|country) is (this|it) from
+in what year was (it|this) (made|written|published)
+when did (this|it) come out
+how much does (this|it) cost
+what do people (use this for|do with it|say about it)
+how do (you|people) use (this|it)
+what is (it|this) good for
+how is (this|it) made
+what is so special about (it|this)
+(read|get|fetch) me the (wikipedia article|information|facts) (about this|)
+is this (famous|popular|rare|valuable)
+do you know (this book|this brand|the author|who made this|anything about this)
+(look|check) (on the internet|online|wikipedia)
+have you heard of (this|this book|this brand)
+
+[HELP]
+help
+help me
+(what can|what else can) (you do|I ask|I ask you|I say)
+what (questions|things) can I ask (you|)
+what (questions|commands) (do you know|are there|can you answer)
+how do I (use this|ask you something|talk to you|start)
+I need help
+I am stuck
+I don't know what to (do|ask|ask you)
+what should I (say|ask|ask you|do)
+(show|tell|give) me (the options|the commands|what I can ask|the list of questions|what you can do|how to use this)
+what do you do
+what are you for
+explain how (this works|you work|to use you|I can talk to you)
+give me an example of a question
+instructions please
+can you help me
+what is possible
+which things do you understand
+(help|help me) (please|out|)
+(I need|give me|can I get|can you give me) (some help|a hint|help|help please|instructions)
+(please|can you|could you) help (me|me out|)
+(what|which) (other things|other questions) (can you do|can you answer|can I ask)
+(tell|explain to) me (what you can do|how you work|how to use you|how to start)
+what (do I|can I|should I) (do now|do here|say to you|tell you)
+what (can|could) I (try|do with you|ask for)
+which commands (work|are there|do you understand)
+I (don't|do not) (know how this works|understand how to use you|get how you work)
+(list|show|read) (the|your|all) (commands|questions|options|features|abilities)
+how (can|do|should) I (ask you things|ask a question|give you a command|work with you|get started)
+what (are your|are the) (abilities|features|functions|commands|skills)
+what else (are you able to do|do you do|is there)
+what (kinds|sort) of (things|questions) (do you know|can you handle|can you do)
+(manual|guide|user guide|menu|options) (please|)
+
+[QUIT]
+(quit|exit|stop|goodbye|bye|bye bye)
+(quit|exit|stop|close|end) (the program|the app|now|please|this|it)
+(please|you can|okay) (quit|exit|stop) (now|)
+(goodbye|bye|good night|see you) (robot|now|tomorrow|soon|)
+(turn|switch|shut) (yourself|it|the program) off
+turn off
+shut down
+(I am|we are) (done|all done|finished with this)
+that is (all|enough|it for today)
+(that's|that is) all (thanks|for now|thank you)
+stop listening
+I want to stop
+no more questions
+let's stop
+end the conversation
+we can stop now
+I have to go now
+talk to you later
+(okay|all right|thanks|thank you|that's all) (goodbye|bye|bye robot|you can stop)
+(I am|I'm|we're) (done|done for today|done with you|finished|finished now|all set)
+(good night|goodbye|bye|see you) (then|everybody|my friend|next time|)
+(close|quit|exit|leave|end) (the window|the program|the session|the app|this program|everything)
+(power|shut) (off|yourself down|it down|down now)
+(turn|switch) (off|yourself off) (please|now|robot)
+(let's|we can|you can|you may) (stop|finish|quit|end) (now|here|this|for today|)
+go to sleep
+(that's|that was|this is) (it|all|everything|enough) (for today|for now|thanks|)
+I (want|would like) to (quit|exit|end this|finish)
+(finish|end|stop) (the conversation|the program|this conversation|our talk)
+(I'm|I am) (leaving|going) now goodbye
+no more questions (thanks|for today|goodbye)
+stop now (please|)
+you (are|may be) dismissed
+
+[OTHER]
+test test
+testing testing
+check one two
+(yes|no|yeah|yep|nah|okay|ok|sure|maybe|right|exactly|really|sorry|hello|hi|hey|wow|oh|hmm|um|well|great|cool|perfect)
+(oh my gosh|oh no|no way|never mind|of course|I guess|I see|I know|got it|thank you|thank you very much|not yet|all right|excuse me|come on)
+(wait|wait a minute|hold on|just a moment|one second|give me a minute)
+(turn|move) your (head|hand|body|antenna) (to the right|up|down|around|)
+(move|walk|drive) (forward|backward|over here|to the door)
+(raise|lower|wave) your (arm|hand)
+come here
+dance for me
+sing (a song|something)
+(turn|switch) (on|off) the (tv|light|radio|heater|music)
+(turn|switch) the (tv|radio|music|volume) (off|on|down|up)
+(play|stop) the (video|song|music|movie)
+call (mom|my brother|the office)
+send (him|her|them) a (message|text|picture)
+set (a timer|an alarm) for (ten minutes|seven o'clock)
+what time is it
+what day is it today
+what is the weather (today|like|going to be)
+is it going to rain (today|tomorrow)
+what are we having for (lunch|breakfast)
+where (are|did you put) (my keys|the scissors|your shoes)
+where are you going
+when (are you coming home|does the store close|is the game)
+who (is at the door|was that|called|won the game)
+what is your name
+who are you
+how are you (today|doing|)
+do you love me
+are you (a robot|ready|awake|coming|hungry|okay)
+tell me a (joke|story)
+what is (two plus two|the largest city in the world|the meaning of life|for dinner)
+how (far is it|much does it cost to fly there|was school|was your day)
+why did you do that
+(can|could) you (open the door|close the window|wait a moment|come here|call me back|hurry up)
+do you want (something to drink|to go outside|the last piece)
+(I am|we are) (going to the store|hungry|tired|late again|on my way|leaving soon)
+(I have|we have) (a meeting at three|to finish this today|no milk left)
+I (forgot my wallet|need to go to the bathroom|don't think so|can't hear you|will call you later|already did that)
+(he|she|they) (said it was fine|went to work early|is coming over tonight|lost the game|wants a new car)
+(the|our) (dog|train|bus|teacher|neighbor) (is outside|was late|needs to leave|called again)
+the (president|governor|company|police) (said on Tuesday that prices will rise|announced a new plan|did not comment)
+and now (back to the studio|a word from our sponsors|the sports)
+(our guest tonight has written three novels|he joins us from the studio|stay with us after the break|breaking news this hour)
+(temperatures will drop tonight|sunny in the afternoon with some wind|traffic is slow on the highway)
+the team (lost|won) the final (game|match) of the season
+call now and save fifty percent
+(baby|darling) I (need|miss) you tonight
+dinner is ready
+look out
+be careful
+good (morning|evening|job|luck)
+put (it|that) (down|back|on the table)
+(give|hand) me (the remote|that|a towel|your phone)
+(leave|stop) (it|that|bothering your sister)
+that is (funny|so nice|not true|my seat|too expensive)
+it is (too loud|late|cold in here|your turn|broken again)
+let's (go|eat|watch something|see)
+you (are right|should see this movie|look tired)
+no no no
+la la la
+(did|do|does|have|has) (you|he|she|they) (finish the homework|call your sister|like the soup|pay the bill|see the game|get my message)
+(I|we) (bought|need|want|lost|found|like) (some bread|new shoes|the tickets|a bigger table|that song|the car keys)
+(when|where|why|how) (did|does|will|is) (he|she|it|the bus|the party|the train) (leave|start|end|arrive|get there)
+(who|what) (told you that|happened|was that noise|are you doing|did she say|did you say|are you talking about)
+(is|are|was) (it|he|she|they|the door|the coffee) (raining|asleep|ready|locked|at home|still hot)
+(please|can you|could you) (be quiet|move over|hurry|sit down|wash the dishes|feed the dog|take out the trash|answer the phone)
+(go|come) (to bed|upstairs|outside|with me|back|home|and eat)
+(yes|no) (please|thank you|I will|I can't|he didn't|that's fine|not really|of course)
+(ha ha|ugh|ouch|oops|shh|bless you|cheers|congratulations|happy birthday)
+(good|very good|that's great|nice work|well done|not bad|too bad)
+(what is|what's) (your favorite color|the time|the date|the score|on tv|wrong|wrong with you|going on|up|the password|your address)
+(what is|what's) the (population|capital|president|temperature|distance) (of Germany|of Texas|outside|to the moon)
+who (invented the telephone|is the president|sings this song|won the election|ate my sandwich)
+(translate|spell|say) (hello in Spanish|this word|your name|something funny)
+(book|order|buy) (a table for two|a pizza|a flight to Denver|more milk)
+(remind|wake) me (tomorrow|at seven|to call him)
+(open|close|lock) the (door|window|curtains|garage)
+(walk|run|jump|dance|sit|stand up|turn around|look up|look at me|nod|smile)
+(pick|lift) (it|that|this) up
+follow (me|him|the ball)
+(is|was) (dinner|the movie|your trip|the food) (good|ready|over|long)
+a (man|woman|child) was (seen near the station|taken to the hospital|found safe) (on Monday|last night|)
+(scientists|doctors|officials|experts) (say|warn|found) that (sleep is important|the storm is coming|more people travel now)
+(welcome|thanks for|good evening and) (back to the show|watching|welcome to the program)
+(the next|in this) (episode|chapter|hour) (we travel to Italy|begins in the morning|you will hear the story)
+(oil|stock) prices (fell|rose) (again|sharply) (this week|today)
+(I|we) will (see you there|be right back|do it later|tell you tomorrow)
+(this|that) (is not funny|was yesterday|costs too much|tastes good|hurts|song is great)
+(maybe|perhaps|probably) (tomorrow|later|next week|not)
+(there is|there are) (no time|a spider in the kitchen|someone at the door|two left)
+(my|your|his) (back hurts|phone is ringing|car broke down|mother called|computer is slow)
+(one|two|three) (more|minutes|two three|at a time)
+um (I don't know|let me think|what was it)
+(they|people) (always say that|never learn|are coming)
+(because|and then|so then|but) (I was tired|he left|she laughed|we went home|it started to rain)
+(tell him|ask her|tell them) (I am here|to wait|about the party)

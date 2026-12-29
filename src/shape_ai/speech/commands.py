@@ -2,7 +2,9 @@
 
 A sentence can be typed in many ways, but the app can only do a few things. parse() turns
 the sentence into one of those few, called an intent. Rules like these are easy to test:
-the same words always give the same intent. Later, a microphone can feed its text in here.
+the same words always give the same intent. 
+These rules only know certain words. understander.py is a network that also understands other
+wordings. The rules are used when that network is not there.
 """
 
 from dataclasses import dataclass
@@ -30,6 +32,8 @@ class Command:
     intent: Intent
     # Only for FIND: the shape to look for, or None if it is one we do not know.
     shape: str | None = None
+    # Only for NOT_UNDERSTOOD: what it could mean, or None if it was no question for us.
+    guess: Intent | None = None
 
 
 QUIT_WORDS = {"quit", "exit", "stop", "bye", "goodbye", "q"}

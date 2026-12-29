@@ -4,15 +4,19 @@ The rest of the program only gets text, so it cannot tell a spoken question from
 """
 
 from collections.abc import Callable
+import re
 import select
 import sys
 import time
 
-from .microphone import Microphone, has_speech
+from .microphone import Microphone
 from .speaker import Speaker
 from .transcriber import Transcriber
+from .understander import Understander
 
 SPACE_QUESTION = "What shape do you see?"
+MAYBE = 0.4  # how surely a sentence must be for the robot. Between this and 0.6 it asks back
+TRIES = 3  # how often it listens on after hearing only talk that was not for the robot
 
 
 def line_waiting() -> bool:
@@ -40,14 +44,17 @@ class Questions:
         self.speaker = speaker
         self.microphone = microphone
         self.transcriber = transcriber
+        self.understander: Understander | None = None  # None: every sentence is a question
         self.tell: Callable[[str], None] = print  # for messages such as "Listening..."
         self.listening = False
         self._question: str | None = None
+        self._tries = 0
+        self._wait_for_all = False
 
     def ready(self) -> bool:
         """Is there a question? Never waits long, so a camera window can keep moving."""
         if self.listening:
-            if self.microphone.finished:
+            if self._has_finished():
                 self._finish_listening()
         elif self._question is None and line_waiting():
             self._typed(read_line())
@@ -55,7 +62,7 @@ class Questions:
 
     def is_speaking(self) -> bool:
         """Has somebody begun to ask a question aloud?"""
-        return self.listening and has_speech(self.microphone.levels)
+        return self.listening and self.microphone.hears_speech
 
     def take(self) -> str:
         """The question from ready(). After this, the next one can come."""
@@ -67,7 +74,7 @@ class Questions:
         while self._question is None:
             if not self.listening:
                 self._typed(read_line())
-            elif self.microphone.finished:
+            elif self._has_finished():
                 self._finish_listening()
             else:
                 time.sleep(0.05)
@@ -95,22 +102,68 @@ class Questions:
         if self.listening:
             return
         self.speaker.stop()  # or the microphone would hear our own voice
+        self._tries = 0
+        self._start("Listening...")
+
+    def _has_finished(self) -> bool:
+        return self.microphone.all_quiet if self._wait_for_all else self.microphone.finished
+
+    def _start(self, message: str) -> None:
         self.microphone.start()
         self.listening = True
-        self.tell("Listening...")
+        self._wait_for_all = False
+        self.tell(message)
 
     def _finish_listening(self) -> None:
+        """The voice in front has finished. Was it a question? If not, who else is talking?"""
+        # Whisper always tries to write something, and invents words when it hears only noise.
+        # So it only gets a recording in which somebody spoke.
+        text = ""
+        if self.microphone.hears_speech and not self._wait_for_all:
+            text = self.transcriber.text(self.microphone.question())
+            self._question = self.pick_question(text)
+            if self._question is None and not self.microphone.all_quiet:
+                # Perhaps somebody further away is asking. Keep recording until they are done.
+                self._wait_for_all = True
+                return
         self.listening = False
         recording = self.microphone.stop()
-        if not recording.any():  # exactly zero, everywhere: not even the noise of a room
+        if self._question is None and self.microphone.hears_speech:
+            text = self.transcriber.text(recording)  # everybody, not only the voice in front
+            self._question = self.pick_question(text)
+
+        if self._question is not None:
+            print(f"You said: {self._question}")
+        elif not recording.any():  # exactly zero, everywhere: not even the noise of a room
             self.tell(
                 "The microphone is off. On a Mac, allow your terminal app in System Settings > "
                 "Privacy & Security > Microphone, then restart it."
             )
-        # Whisper always tries to write something, and invents words when it hears only noise.
-        # So it only gets a recording in which somebody spoke.
-        elif not has_speech(self.microphone.levels):
-            self.tell("I heard nothing. Try again, a little louder.")
+        elif not self.microphone.hears_speech:
+            self.tell("I heard no question. Try again, a little louder.")
         else:
-            self._question = self.transcriber.text(recording)
-            print(f"You said: {self._question}")
+            self._listen_on(text)
+
+    def _listen_on(self, text: str) -> None:
+        """That was not for the robot, so the question may still come."""
+        print(f'Not a question for me: "{text}"')
+        self._tries += 1
+        if self._tries < TRIES:
+            self._start("I heard talking, but no question for me. Still listening...")
+        else:
+            self.tell("I heard no question for me. Start again when you want to ask.")
+
+    def pick_question(self, text: str) -> str | None:
+        """The sentence that is meant for the robot, or None if there is none.
+
+        "Test reps. Tell me more about it. Nope." gives "Tell me more about it."
+        """
+        if self.understander is None:
+            return text
+        sentences = [part.strip() for part in re.findall(r"[^.?!]+[.?!]*", text) if part.strip()]
+        if not sentences:
+            return None
+        # "Stop." between other sentences was probably said to somebody else.
+        scores = [self.understander.score(one, alone=len(sentences) == 1) for one in sentences]
+        best = max(range(len(sentences)), key=scores.__getitem__)
+        return sentences[best] if scores[best] >= MAYBE else None
