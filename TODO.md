@@ -46,6 +46,9 @@ you or misjudged the shape.
       "Tell me more about it". It should name exactly that book. The first start downloads the
       reading networks (27 MB). Guide: [docs/reading.md](docs/reading.md).
 
+- [ ] **1e. Show new books and coasters** that you have not shown before, and ask "Tell me more about it".
+      All pictures so far were used while building, so only new things are a fair test.
+
 - [ ] **1c. Ask about a product with a brand on it.** It should say the type and the brand, and then
       name a product from the catalog. The first real answers of UPCitemdb still need a check.
 

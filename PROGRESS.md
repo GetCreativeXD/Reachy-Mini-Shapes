@@ -848,6 +848,28 @@ because a part of its title could not be read.
 **Checked** on the live websites with the words that the robot had read: all three books are found and
 get a description, and so do two earlier ones.
 
+## 29. Spell checking, useless print and more companies (December 28)
+
+Ben tested three things from companies and four more books. The robot told nothing about the
+companies, and missed large words on three books. Ben asked for spell checking, and to ignore
+useless print.
+
+- `src/shape_ai/lookup/spelling.py`: if nothing is found, it searches again and allows one wrong letter
+  per word. A correction counts only if it gives a name that exists and passes all checks.
+- `src/shape_ai/reading/clutter.py`: ignores formulas, codes and phrases such as "Scan me".
+- `src/shape_ai/reading/text_reader.py`: huge letters were thrown away if small print was close to them.
+- `src/shape_ai/reading/object_text.py`: words were lost if the outline missed a corner of a book.
+- `src/shape_ai/lookup/exact.py`: an author's name is no longer confused with an ordinary word. If several
+  books have the title and no author can be read, it says so. Names of companies and
+  short names of organizations are found between other print.
+  Of a business card, only the name of the company is looked up.
+- `src/shape_ai/lookup/company.py`, `website.py`: the address of a small company, and what its website says.
+
+**Checked** on the live websites: all five new book pictures give the right book, and all three
+company things are found. These pictures were used while building it. The same check on
+83 older pictures from the webcam changed the main words on 5: four are better. On one game disc, the
+name of the console is no longer read.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -864,7 +886,7 @@ get a description, and so do two earlier ones.
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 438 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 470 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `294aeea`, the deep descriptions. Later commits,
