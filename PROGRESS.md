@@ -895,6 +895,18 @@ right and 50 wrong. Claude wrote both the training and the test sentences.
 
 Guides: [docs/understanding.md](docs/understanding.md), [docs/speech.md](docs/speech.md)
 
+## 31. Brands in smaller print, and drinks (December 28)
+
+Ben showed a bottle. The robot read the brand, but looked up only the six largest lines, and the brand
+was printed smaller than the type of drink.
+
+- `src/shape_ai/lookup/exact.py`: if nothing is found, up to 12 large lines are tried as names.
+- `src/shape_ai/lookup/style.py` (new): tells about the style on the label, also without a brand.
+- `src/shape_ai/lookup/product_types.txt`: wines, spirits, olive oil and more.
+- `src/shape_ai/lookup/product.py`: refuses a product with another age than the label says.
+
+**Checked** on the live websites with both pictures: the brand, the type of drink and the style are found.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -911,7 +923,7 @@ Guides: [docs/understanding.md](docs/understanding.md), [docs/speech.md](docs/sp
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 497 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 500 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `294aeea`, the deep descriptions. Later commits,
