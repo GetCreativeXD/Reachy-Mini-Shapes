@@ -907,6 +907,46 @@ was printed smaller than the type of drink.
 
 **Checked** on the live websites with both pictures: the brand, the type of drink and the style are found.
 
+## 32. Books that are hard to read (December 28)
+
+Ben showed four new books. One was right, but with the story of its film. One became a film with a
+similar name, and two were not found. Ben asked for more training.
+
+**First we measured.** 168 photos of books from Open Images, with titles that Claude wrote down by eye.
+Half of them (84) were for finding the problems, and half were kept apart for the final score.
+
+**What was wrong, and it was not a lack of training:**
+
+- The outline often held only a part of the cover, so the rest was thrown away. This was the main cause.
+- One wrong letter in a few words was enough to find nothing.
+- Films, companies and logos could win, although the thing was clearly a book.
+
+**What changed:**
+
+- `src/shape_ai/reading/object_text.py`: lines just outside of the outline count too.
+- `src/shape_ai/reading/text_reader.py`: two more looks for letters that are as dark as the cover. Every line
+  also remembers what the other looks read.
+- `src/shape_ai/lookup/unsure_book.py` (new): finds a book if most of the words are nearly right.
+- `src/shape_ai/lookup/exact.py`, `answers.py`: no film, company or logo for a book.
+- `src/shape_ai/reading/clutter.py`: "From the author of ..." is the title of another book.
+- `src/shape_ai/lookup/book_story.py`: skips the sentences about the film.
+
+**Result on the 84 photos that were kept apart,** asking only Open Library:
+
+| | Right book | Wrong book | Only the title, or nothing |
+| --- | --- | --- | --- |
+| Before | 35 | 6 | 43 |
+| Now | 52 | 5 | 27 |
+
+The words of the titles were read in 89% of the cases, before in 83% (on the other half). After this score, a few more
+rules were improved with the help of these photos. They give 56 right and 4 wrong now, but that is no longer a fair test.
+
+**Ben's four pictures** on the live websites: three are right. In the fourth, only two words can be read, so
+the robot asks to hold the book closer.
+
+**Why no training?** The network that reads is ready-made and learned from millions of examples. Training
+the outline finder again could win at most the 4% of words that it still hides.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -923,7 +963,7 @@ was printed smaller than the type of drink.
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 500 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 515 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `294aeea`, the deep descriptions. Later commits,

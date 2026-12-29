@@ -81,6 +81,25 @@ Cooking", so it names their authors and says that it doesn't know which one you 
 words or more is on one book only, so that is enough. If only the author can be read, it tells about
 the author and asks you to hold the book closer.
 
+**A book never becomes its film.** If the thing is probably a book, an article about a film, a game
+or a company with the same name does not count, and neither does a logo. Many publishers start their
+text with the film. `book_story.py` skips those sentences, or takes another edition or source.
+
+## A book with words that are hard to read
+
+Fancy letters give readings such as "Silwer Riwer of Harwest". No website knows a book with that name.
+But most of the words are nearly right, and `unsure_book.py` makes use of that:
+
+1. Collect every reading of every large line. The program looks at a cover several times, and
+   sometimes only one of the looks reads a word well.
+2. Ask Open Library for the largest words that are real words, up to three. If no book fits, ask for
+   books with any two neighbors of the words. Now a word that was hard to read may have one wrong letter.
+3. Accept a book only if at least 80% of the letters of its title are on the cover. The author has
+   to be there too, or at least three longer words of the title.
+
+Then the robot says: *The words are hard to read, but I think I know it.* At most six words are sent.
+The second search is slow. It often takes five to ten seconds, and sometimes the website gives up.
+
 ## Spell checking
 
 The reader sometimes mixes up letters that look alike, such as "Cioud" and "Cloud". A normal spell
@@ -164,6 +183,14 @@ the label off a jar, and read them as straight lines. This takes about a second 
 second version of the picture. It keeps only the red light, in which wood is bright and ink stays
 dark. It blurs the grain a little, and stretches the brightness from black to white.
 
+**Letters as dark as the cover.** Pink letters on dark green are easy for us to see, but in a gray
+picture both are the same gray. So the program looks twice more: once only at green against red, and
+once only at blue against yellow.
+
+**All of the cover.** The outline sometimes holds only a part of a book, for example the upper half of
+a cover with two colors. So lines just outside of it count too, if they are close enough. This, not
+the reading itself, was the main reason for missing words.
+
 **CTC.** The second network looks at thin slices, and a wide letter fills several. So it writes
 something like `HH-EE-L-L-OO`. We merge repeats and drop the dashes: `HELLO`. The dash between the
 two L's is what keeps both of them.
@@ -179,7 +206,11 @@ the title of a song must not become that song. A wrong book would sound just as 
 
 ## Checked
 
-Of the five pictures of Ben's last test, all five now give the right book. Before, large words were
+**Books:** of 84 photos of books from the internet, kept apart until the end, 52 gave the right book. The version
+before found 35. Five gave a wrong book, before six. These photos are often harder than a webcam picture: old
+books, many languages, and covers at a slant.
+
+**Older checks.** Of the five pictures of Ben's last test, all five now give the right book. Before, large words were
 missing in three of them. Of three things from companies, all three are now found. An earlier check:
 on webcam pictures of 14 different things with writing, "Tell me more" found the exact book or game
 for 5 and the brand for 8. For the last one, a film, it said that it could not find out: the reader had
@@ -218,5 +249,6 @@ three well-known brands and found two of them. UPCitemdb has only been tested wi
 | `src/shape_ai/lookup/website.py` | Reads what a company says about itself |
 | `src/shape_ai/lookup/product_types.txt` | Words on packages, and the type they mean |
 | `src/shape_ai/lookup/open_library.py` | Asks the catalog of books |
+| `src/shape_ai/lookup/unsure_book.py` | Finds a book from words that are hard to read |
 | `src/shape_ai/lookup/book_story.py` | Finds out what a book is about |
-| `tests/test_reading.py`, `tests/test_find_names.py`, `tests/test_book_story.py` | Automatic checks |
+| `tests/test_reading.py`, `tests/test_find_names.py`, `tests/test_book_story.py`, `tests/test_unsure_book.py` | Automatic checks |

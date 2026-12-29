@@ -54,6 +54,9 @@ you or misjudged the shape.
 - [ ] **1e. Show new books and coasters** that you have not shown before, and ask "Tell me more about it".
       All pictures so far were used while building, so only new things are a fair test.
 
+- [ ] **1f. Show the four books again** that did not work on December 28, and a few new ones. If the robot
+      says that it can't read the words well enough, hold the book closer and avoid light on the cover.
+
 - [ ] **1c. Ask about a product with a brand on it.** It should say the type and the brand, and then
       name a product from the catalog. The first real answers of UPCitemdb still need a check.
 
