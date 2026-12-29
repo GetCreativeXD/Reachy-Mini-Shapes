@@ -164,20 +164,20 @@ def test_an_author_must_really_be_on_the_cover(web: SimpleNamespace):
 
 
 def test_a_long_title_is_enough_without_the_author(web: SimpleNamespace):
-    title = "The Acme Club Big Guide to Northern Mushrooms"
-    web.books = [Book(title, ("Ann Other",), 1979, "/works/OL1W")]
-    cover = [line("The Acme Club"), line("Big Guide toNorthern"), line("Mushrooms")]
+    title = "Old Trains and Stations of Acme Valley"
+    web.books = [Book(title, ("Ann Other",), 2004, "/works/OL1W")]
+    cover = [line("Old Trains"), line("and Stations ofAcme"), line("Valley")]
     assert find_exact(cover, {"a book": 0.9}).sentence.startswith(f'This is the book "{title}"')
 
 
 def test_a_subtitle_may_be_missing_in_the_catalog(web: SimpleNamespace):
-    web.books = [Book("The Gardener's Way", ("Nora Smithson", "A. Preface"), 1992, "/works/OL1W")]
+    web.books = [Book("Boats for Beginners", ("Nora Smithson", "A. Preface"), 2004, "/works/OL1W")]
     cover = [
-        line("GARDENER'S", 98), line("WAY", 99), line("A Peaceful", 43), line("Path to", 43),
-        line("Better Vegetables", 44), line("NORA SMITHSON", 63),
+        line("BOATS FOR", 98), line("BEGINNERS", 99), line("With 40", 43), line("Drawings", 43),
+        line("and Two Maps", 44), line("NORA SMITHSON", 63),
     ]
     sentence = find_exact(cover, {"a book": 0.9}).sentence
-    assert sentence.startswith('This is the book "The Gardener\'s Way" by Nora Smithson. It')
+    assert sentence.startswith('This is the book "Boats for Beginners" by Nora Smithson. It')
 
 
 def test_only_the_author_could_be_read(web: SimpleNamespace):
