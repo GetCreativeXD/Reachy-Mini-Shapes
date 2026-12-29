@@ -82,6 +82,7 @@ def first_sentences(text: str, count: int = SENTENCES, longest: int = LONGEST) -
     """The start of an article, made easy to listen to."""
     # Text in brackets is mostly pronunciation and old names. The loop also removes brackets
     # inside brackets, from the inside out.
+    text = re.sub(r"\b501\(c\)\(\d+\) ", "", text)  # a tax law, in articles about organizations
     before = None
     while before != text:
         before, text = text, re.sub(r"\s*\([^()]*\)", "", text)
@@ -126,7 +127,7 @@ def ask_wikipedia(titles: list[str]) -> dict:
     return _query({
         "titles": "|".join(titles),
         "redirects": 1,  # "Cell phone" leads to the article "Mobile phone"
-        "prop": "extracts|pageprops|info",
+        "prop": "extracts|pageprops|info|description", "exlimit": 20,
     })
 
 

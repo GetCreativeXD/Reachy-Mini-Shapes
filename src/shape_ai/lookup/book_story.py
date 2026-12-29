@@ -38,6 +38,15 @@ LIBRARY_NOTE = re.compile(
 )
 
 
+# "#1 New York Times #1 USA Today ...", but not in "#1 New York Times bestselling author Jane".
+PRIZES = re.compile(
+    r"^(?:#1 (?:new york times|wall street journal|los angeles times|usa today|"
+    r"entertainment weekly|publishers weekly|national|international)(?: best ?seller\b)?"
+    r"[^\w#]*(?!\W*best))+", re.IGNORECASE,
+)
+READING_LEVEL = re.compile(r"\s*Suggested Reading Level:.*$")
+
+
 @dataclass(frozen=True)
 class Story:
     text: str
@@ -96,6 +105,11 @@ def plain(text: str) -> str:
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
 
 
+def only_story(text: str) -> str:
+    """Without the prizes at the start and the notes of a library at the end."""
+    return READING_LEVEL.sub("", PRIZES.sub("", plain(text)))
+
+
 def search_apple(words: str) -> list[dict]:
     question = {"term": words, "media": "ebook", "country": "US", "limit": RESULTS}
     try:
@@ -116,7 +130,7 @@ def search_apple_books(words: str) -> list[Book]:
 
 def apple_story(book: Book) -> Story | None:
     for each in search_apple(f"{main_title(book.title)} {book.authors[0]}"):
-        text = plain(each.get("description") or "")
+        text = only_story(each.get("description") or "")
         if len(text) >= SHORTEST and is_same_book(
             book, each["trackName"], each.get("artistName", "")
         ):
@@ -125,7 +139,7 @@ def apple_story(book: Book) -> Story | None:
 
 
 def open_library_story(book: Book) -> Story | None:
-    text = plain(about(book)) if book.key else ""
+    text = only_story(about(book)) if book.key else ""
     return Story(text, "Open Library", book.link) if len(text) >= SHORTEST else None
 
 

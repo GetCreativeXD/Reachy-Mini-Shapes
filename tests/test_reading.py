@@ -44,7 +44,7 @@ def page(title: str, description: str, extract: str = "", **more: object) -> dic
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     """A pretend internet. Put pages or books in, and see what was sent."""
-    fake = SimpleNamespace(pages=[], books=[], apple=[], sent=[], story=None)
+    fake = SimpleNamespace(pages=[], titles=[], books=[], apple=[], sent=[], story=None)
 
     def search(results: str):
         def answer(words: str) -> list:
@@ -53,6 +53,8 @@ def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         return answer
 
     monkeypatch.setattr(exact, "search_wikipedia", search("pages"))
+    monkeypatch.setattr(exact, "ask_wikipedia", lambda titles: {"pages": fake.titles})
+    monkeypatch.setattr(exact, "describe_website", lambda link: "")
     monkeypatch.setattr(exact, "search_books", search("books"))
     monkeypatch.setattr(exact, "search_apple_books", search("apple"))
     monkeypatch.setattr(exact, "find_story", lambda book: fake.story)
@@ -389,7 +391,7 @@ def test_a_small_brewery_is_found_although_a_piece_of_its_name_is_missing(
     words = [line("ACME", y=1), line("ing Company", y=2)]
     text, link = tell_exactly([Guess("a coaster", 0.9)], words, SimpleNamespace())
     assert text == (
-        "This looks like a coaster from Acme Brewing Co. About the brand, Open Brewery DB says: "
+        "This looks like a coaster from Acme Brewing Co. About the company, Open Brewery DB says: "
         "It is a small brewery in Springfield, Oregon."
     )
     assert link == "http://acme.example" and sent[0]["query"] == "acme"

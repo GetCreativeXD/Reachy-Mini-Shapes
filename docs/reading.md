@@ -13,7 +13,7 @@ Hold up anything with writing on it: a book, a game, a box, a bottle.
 ## Run it
 
 ```bash
-python -m pytest tests/test_reading.py       # checks, without the internet
+python -m pytest tests/test_reading.py tests/test_find_names.py    # checks, without the internet
 python scripts/talk.py --webcam --listen     # then hold up a book and ask
 ```
 
@@ -40,8 +40,9 @@ picture --> locate the object --> find lines and circles of text --> read    on 
 "What is this?" sends nothing. "Tell me more about it" sends at most six lines of the largest print
 to Open Library (books) and Wikipedia. It never sends a picture or the small print. It sends no
 words at all when the object looks like an envelope, a card, a passport, a sheet of paper, a photo,
-a badge, a wallet, a calendar, a phone or a computer. Lines with an email address, a web address or
-more than six digits are left out as well. The naming can be wrong, so don't ask "Tell me more" about
+a wallet, a calendar, a phone or a computer. Lines with a street, an email address, a web address or
+more than six digits are left out as well. Of a business card or a badge, it sends only lines such as
+"Acme Brewing", with a name and a word for a company, and never the line with a person's name. The naming can be wrong, so don't ask "Tell me more" about
 something with private words in large print.
 
 More things can go out, never a picture:
@@ -49,6 +50,9 @@ More things can go out, never a picture:
 - If a book is found, its title and author go to Apple Books, and to the Internet Archive if needed.
 - If Wikipedia does not know the name, and a word such as "Brewing" or "Cafe" is on the object, the
   same words go to Open Brewery DB and OpenStreetMap.
+- If nothing is found, some words are sent once more with other spellings.
+- If a small company has a website, the program opens its first page. As with every website you visit,
+  the company can see the internet address of your home.
 - If a brand is found, the brand and the type, such as "(brand) tissues", go to Open Food Facts and
   Open Products Facts, and to UPCitemdb if those know nothing.
 
@@ -71,6 +75,44 @@ never makes up a story. The text of a publisher is advertising, so it praises th
 one that explains the most words on the cover wins. "Harvest" also fits a cover with "Road" and
 "Harvest", but "Long Road to Harvest" explains both words. Praise, such as "New York Times
 bestselling author", does not count.
+
+**If only the title fits,** the robot does not choose a book. Several books can be called "Basic
+Cooking", so it names their authors and says that it doesn't know which one you hold. A title of five
+words or more is on one book only, so that is enough. If only the author can be read, it tells about
+the author and asks you to hold the book closer.
+
+## Spell checking
+
+The reader sometimes mixes up letters that look alike, such as "Cioud" and "Cloud". A normal spell
+checker would compare with a dictionary. But names of companies are often not in a dictionary, and
+would be "corrected" to an ordinary word. So `spelling.py` works the other way around:
+
+1. First, search with the words as they were read.
+2. Only if nothing is found, search once more. Now one letter may be wrong in every word with five
+   letters or more. For breweries, it also tries letters that look alike: l and i, rn and m, 0 and o.
+3. Accept another spelling only if it is the name of something that exists, and if that name passes
+   the same checks as always. Then the robot says: *I think I misread a letter.*
+
+These are rules, not a trained network, so you can read and change them.
+
+## Ignoring useless print
+
+`clutter.py` leaves out what does not name a thing: formulas, rows of 0 and 1, phrases such as "Scan
+me" or "Made in ...", and codes if there are three or more of them. A single code stays, because it can
+be a name, such as "PS3". On a thing with 20 lines or more, short pieces must be read with more
+certainty. Print next to the object, in the rest of the picture, never counted.
+
+## Companies
+
+For a company, the robot says what the source knows: for a well-known one, three sentences from
+Wikipedia; for a small brewery, its address and what the company says about itself on its website.
+Many websites carry a short description for search engines, and `website.py` reads only that.
+
+If a search with all words finds nothing, each line is tried alone as the title of an article about a
+company. So a name is also found between many other words.
+
+Clubs and organizations often print only their short name. "YMCA" is accepted if an article has a title
+with those first letters: Young Men's Christian Association.
 
 ## From a brand to a product
 
@@ -132,7 +174,9 @@ the title of a song must not become that song. A wrong book would sound just as 
 
 ## Checked
 
-On webcam pictures of 14 different things with writing, "Tell me more" found the exact book or game
+Of the five pictures of Ben's last test, all five now give the right book. Before, large words were
+missing in three of them. Of three things from companies, all three are now found. An earlier check:
+on webcam pictures of 14 different things with writing, "Tell me more" found the exact book or game
 for 5 and the brand for 8. For the last one, a film, it said that it could not find out: the reader had
 missed a space in the title. No wrong name was left. For other things with writing, such as some
 coasters and labels, it finds nothing. These pictures were used while building it, so new objects will
@@ -160,10 +204,13 @@ three well-known brands and found two of them. UPCitemdb has only been tested wi
 | `src/shape_ai/reading/text_reader.py` | Finds lines of text and reads them |
 | `src/shape_ai/reading/round_text.py` | Finds and unrolls words around a circle |
 | `src/shape_ai/reading/object_text.py` | Keeps the words on the object, and picks the largest |
+| `src/shape_ai/reading/clutter.py` | Leaves out formulas, codes and phrases |
 | `src/shape_ai/lookup/exact.py` | Finds the exact thing, and checks that it matches |
 | `src/shape_ai/lookup/product.py` | Finds the product of a brand |
 | `src/shape_ai/lookup/company.py` | Finds companies that are too small for Wikipedia |
+| `src/shape_ai/lookup/spelling.py` | Repairs reading mistakes |
+| `src/shape_ai/lookup/website.py` | Reads what a company says about itself |
 | `src/shape_ai/lookup/product_types.txt` | Words on packages, and the type they mean |
 | `src/shape_ai/lookup/open_library.py` | Asks the catalog of books |
 | `src/shape_ai/lookup/book_story.py` | Finds out what a book is about |
-| `tests/test_reading.py`, `tests/test_book_story.py` | Automatic checks |
+| `tests/test_reading.py`, `tests/test_find_names.py`, `tests/test_book_story.py` | Automatic checks |

@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+import re
 
 import cv2
 import numpy as np
@@ -10,6 +11,7 @@ from shape_ai.data.preprocess import center_square
 from shape_ai.describe.locate import SIDE, locate
 from shape_ai.model.outline_finder import OutlineFinder
 
+from .clutter import without_clutter
 from .round_text import add_round_text
 from .text_reader import Line, TextReader
 
@@ -21,6 +23,8 @@ MAIN_SIZE = 0.4  # compared with the largest letters. Titles and names are print
 MOST_LINES = 6
 CLEAR = 0.85  # certainty that a line needs before we say it or look it up
 MIN_LETTERS = 3
+FILLS_BOX = 0.8  # a circle fills 0.79 of the box around it, a book almost 1
+THREE_EQUAL = re.compile(r"(.)\1\1")
 
 
 class ObjectReader:
@@ -50,7 +54,7 @@ class ObjectReader:
         points, *_ = cv2.findContours(
             thing.mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
         )
-        outline = cv2.convexHull(np.vstack(points)).astype(np.float32)
+        outline = whole_outline(np.vstack(points))
         lines = [
             line for line in lines
             if cv2.pointPolygonTest(
@@ -61,13 +65,24 @@ class ObjectReader:
         return lines if any(line.height >= smallest for line in main_lines(lines)) else []
 
 
+def whole_outline(points: np.ndarray) -> np.ndarray:
+    """The outline without dents. Of a book with a bright picture, a corner is sometimes missing,
+    so something that almost fills a rectangle becomes that rectangle."""
+    hull = cv2.convexHull(points).astype(np.float32)
+    box = cv2.minAreaRect(hull)
+    if cv2.contourArea(hull) >= FILLS_BOX * box[1][0] * box[1][1]:
+        return cv2.boxPoints(box).astype(np.float32)
+    return hull
+
+
 def main_lines(lines: Sequence[Line]) -> list[Line]:
     """The few lines with the largest letters, from top to bottom: usually the name.
 
     Words around a circle are often a name too, however small, so they always count.
+    Formulas and codes never do: see clutter.py.
     """
     clear: dict[str, Line] = {}  # the same words twice count once
-    for line in lines:
+    for line in without_clutter(lines):
         letters = sum(letter.isalnum() for letter in line.text)
         if line.certainty >= CLEAR and letters >= MIN_LETTERS:
             clear.setdefault(line.text.lower(), line)
@@ -87,9 +102,11 @@ def easy_to_say(text: str) -> str:
     """"STARQUEST" becomes "Starquest": some voices spell words in capitals letter by letter.
 
     Short words without a vowel, such as "DVD", stay as they are: those should be spelled.
+    So do words with three equal letters, such as "AAA".
     """
     words = (
         word.capitalize() if word.isupper() and (len(word) > 3 or set(word) & set("AEIOU"))
+        and not THREE_EQUAL.search(word)
         else word for word in text.split()
     )
     return " ".join(words).strip(" .,:;-")

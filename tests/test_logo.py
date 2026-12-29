@@ -32,6 +32,7 @@ def facts(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     fake.article = article
     monkeypatch.setattr(answers, "find_product", lambda *_: None)
     monkeypatch.setattr(exact, "search_wikipedia", lambda words: [])
+    monkeypatch.setattr(exact, "ask_wikipedia", lambda titles: {})
     return fake
 
 

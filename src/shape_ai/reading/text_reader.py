@@ -26,6 +26,7 @@ READER_HEIGHT = 48  # the reader wants every line to be this high
 MIN_CERTAINTY = 0.75  # lines that were read with less certainty are mostly nonsense
 CERTAIN = 0.95  # above this, a reading is almost always right
 GRAIN = 9  # pixels; the blur against wood grain
+TOO_DIFFERENT = 2.5  # one line so many times higher than another: huge letters next to small print
 TRY_TURNED = 0.9  # below this, the line may be upside down
 
 
@@ -170,11 +171,20 @@ def more_contrast(picture: np.ndarray) -> np.ndarray:
 
 
 def same_place(one: tuple, other: tuple) -> bool:
-    """Is the middle of one of these boxes inside the other box?"""
-    return any(
-        cv2.pointPolygonTest(cv2.boxPoints(box), point[0], False) >= 0
-        for box, point in ((one, other), (other, one))
-    )
+    """Is the middle of one of these boxes inside the other box?
+
+    Every box was made larger than its line, see GROW. So the box around huge letters often touches
+    small print above it. For a small line, only the letters themselves count, not that edge.
+    """
+    small, large = sorted((one, other), key=lambda box: box[1][1])
+    if large[1][1] > TOO_DIFFERENT * small[1][1]:
+        place, (width, height), angle = large
+        return _is_inside(small[0], (place, (width, height / GROW), angle))
+    return _is_inside(small[0], large) or _is_inside(large[0], small)
+
+
+def _is_inside(point: tuple, box: tuple) -> bool:
+    return cv2.pointPolygonTest(cv2.boxPoints(box), point, False) >= 0
 
 
 def cut_straight(picture: np.ndarray, box: tuple) -> np.ndarray:

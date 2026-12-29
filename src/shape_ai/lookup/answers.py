@@ -7,9 +7,10 @@ from shape_ai.logo.finder import Logo
 from shape_ai.reading.object_text import quote
 from shape_ai.reading.text_reader import Line
 
+from .exact import LONGEST as MORE_LONGEST, SENTENCES as MORE_SENTENCES
 from .exact import WITH_TITLE, Item, find_exact, is_private
 from .product import NOT_IN_SHOPS, find_product, find_type, product_sentences
-from .wikipedia import Article, LookupFailed, first_sentences
+from .wikipedia import LONGEST, SENTENCES, Article, LookupFailed, first_sentences
 
 SURE_ENOUGH = 0.55  # the same limit as "It looks like ..." in describe/wording.py
 
@@ -47,19 +48,19 @@ def tell_exactly(
     words = quote(lines)
     kinds = {guess.name: guess.probability for guess in guesses}
     before = ""
-    if words and is_private(kinds):
-        before = PRIVATE_WORDS
-    elif words:
+    if words:
         try:
             item = find_exact(lines, kinds)
         except LookupFailed as problem:
             return f'On it I read: "{words}". {problem}', ""
+        # find_exact() sends nothing of a private thing, except the name of a company.
         if item and item.brand:
             return tell_product(item, lines, kinds), item.link
         if item:
-            facts_text = f" {item.source} says: {item.summary}" if item.summary else ""
+            source = item.source[0].upper() + item.source[1:]
+            facts_text = f" {source} says: {item.summary}" if item.summary else ""
             return f"{item.sentence}{facts_text}", item.link
-        before = f'On it I read: "{words}"'
+        before = PRIVATE_WORDS if is_private(kinds) else f'On it I read: "{words}"'
     if logo:
         text, link = tell_logo(logo, lines, kinds, facts)
         # The words of a private thing were not looked up. The name of the brand is from our list.
@@ -107,7 +108,13 @@ def tell_product(
         product = find_product(item.brand, kind, lines)
         if product:
             parts.append(product_sentences(product))
-    parts.append(f"About the brand, {item.source} says: {first_sentences(item.summary)}")
+    # Without a product there is time to say more about the company.
+    count, longest = (SENTENCES, LONGEST) if len(parts) > 1 else (MORE_SENTENCES, MORE_LONGEST)
+    about = first_sentences(item.summary, count, longest)
+    maker = "brand" if item.source == "Wikipedia" else "company"
+    parts.append(f"About the {maker}, {item.source} says: {about}")
+    if item.website:
+        parts.append(f"Its website says: {item.website}")
     return " ".join(parts)
 
 

@@ -16,14 +16,18 @@ from shape_ai.reading.object_text import main_lines
 from shape_ai.reading.text_reader import Line
 
 from .book_story import find_story, main_title, search_apple_books, without_brackets
-from .company import COMPANY, company_is_printed, find_company
+from .company import COMPANY, SMALL_WORDS, company_is_printed, company_lines, find_company
 from .open_library import Book, search_books
-from .wikipedia import LookupFailed, first_sentences, search_wikipedia
+from .spelling import corrected, fuzzy, one_mistake
+from .website import describe_website
+from .wikipedia import LookupFailed, ask_wikipedia, first_sentences, search_wikipedia
 from .words import simple
 
 SENTENCES = 3  # about one exact thing we say a little more
 LONGEST = 500  # characters
+WEBSITE_LONGEST = 350
 SUBJECTS = 3
+MOST_AUTHORS = 3  # that we name if several books have the same title
 
 BOOKS = {"a book", "a comic book", "a magazine", "a notebook", "a brochure", "a flyer"}
 # Things that can be "a work": something with a title of its own.
@@ -37,6 +41,8 @@ PRIVATE = {
     "an envelope", "a greeting card", "a business card", "a passport", "a piece of paper",
     "a photo", "a badge", "a wallet", "a cell phone", "a laptop", "a tablet", "a calendar",
 }
+WITH_COMPANY = {"a business card", "a badge"}  # here a line like "Acme Coffee" may be looked up
+SURE = 0.5  # with a higher probability, it is this kind of thing
 LIKELY = 0.1  # a kind of thing with a lower probability does not count
 
 WORK = re.compile(
@@ -45,10 +51,18 @@ WORK = re.compile(
     r"album|soundtrack|documentary)\b"
 )
 MAKER = re.compile(
-    r"\b(brand|company|companies|corporation|manufacturer|maker|brewer|product|products|retailer|brewery|"
+    r"\b(brand|company|companies|corporation|manufacturer|maker|brewer|product|products|"
+    r"retailer|brewery|"
     r"beer|drink|beverage|food|snack|candy|sauce|toy|game|store|stores|supermarket|publisher|"
     r"device|devices|media player|media players|e-reader|e-readers|console|software|"
-    r"streaming|service|medication|shampoo|detergent|cosmetics)\b"
+    r"streaming|service|medication|shampoo|detergent|cosmetics|association|organization|"
+    r"organisation|nonprofit|non-profit|foundation|think tank|institute|"
+    r"society|university|agency)\b"
+)
+# Stricter than MAKER, for when the name is all that fits: "coffee" is a drink, but no company.
+ORGANIZATION = re.compile(
+    r"\b(company|corporation|brand|retailer|manufacturer|brewery|chain|association|organization|"
+    r"organisation|nonprofit|non-profit|foundation|think tank|society|agency)\b"
 )
 # On many boxes, so useless in a search.
 PACKAGING = set("blu ray dvd digital hd the and new for with edition".split())
@@ -61,7 +75,13 @@ PRAISE = set(
 TITLE_FITS = 0.8  # share of the letters of the title that must be on the object
 PART_FITS = 0.5  # with the author on the cover too, this much of the title is enough
 LINES_FIT = 0.6  # share of the large print that the article must explain
+BOOK_LINES_FIT = 0.5  # with the whole title and the author on the cover, this is enough
 BRAND_FITS = 0.85  # share of a line that must be the name of the brand
+MISSING_SPACE = re.compile(r"(?<=[a-z]{2})(?=[A-Z][a-z]{2})")  # but not in "McDonald"
+ENOUGH_WORDS = 5  # such a long title is on one book only, so the author may be missing
+WRITER = re.compile(r"\b(writer|author|novelist|poet|journalist|essayist|playwright|cartoonist)\b")
+SHORTEST_INITIALS = 4  # letters. Three letters, such as "ABC", stand for too many things
+STREET = re.compile(r"^\d+\s.*\b(st|ave|rd|blvd|dr|ln|street|avenue|road)\W*$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -71,6 +91,7 @@ class Item:
     source: str  # who says so
     link: str
     brand: str = ""  # only if it is a brand, which makes many things
+    website: str = ""  # what the company says about itself
 
 
 def share_found(words: str, text: str) -> float:
@@ -96,8 +117,8 @@ def share_found(words: str, text: str) -> float:
 
 def is_printed(name: str, text: str) -> bool:
     """Is this name in the text? One wrong letter is allowed: "Wight" for "Wright"."""
-    return share_found(name, text) == 1 or bool(
-        len(name) > 4 and get_close_matches(simple(name), simple(text).split(), cutoff=0.8)
+    return share_found(name, text) == 1 or (
+        len(name) > 4 and any(one_mistake(simple(name), word) for word in simple(text).split())
     )
 
 
@@ -122,8 +143,11 @@ def share_of_line(line: str, text: str) -> float:
 
 
 def looks_private(text: str) -> bool:
-    """An email or web address, or a long number, such as a phone number."""
-    return "@" in text or "www." in text.lower() or sum(map(str.isdigit, text)) > 6
+    """An email or web address, a street, or a long number, such as a phone number."""
+    return (
+        "@" in text or "www." in text.lower() or bool(STREET.match(text.strip()))
+        or sum(map(str.isdigit, text)) > 6
+    )
 
 
 def searches(lines: Sequence[Line]) -> list[str]:
@@ -155,13 +179,21 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
     """
     likely = {name for name, probability in kinds.items() if probability >= LIKELY}
     large = lines_to_send(lines)
-    if not large or is_private(kinds):
+    if is_private(kinds):  # at most the name of a company, never the name of a person
+        likeliest = max(kinds, key=kinds.get)
+        large = company_lines(large) if likeliest in WITH_COMPANY else []
+        lines = large
+    if not large:
         return None
+    if likely & BOOKS:
+        lines, large = split_words(lines), split_words(large)
     everything = " ".join(line.text for line in lines)
     if likely & BOOKS:
         book = find_book(large, everything)
+        if isinstance(book, Book):
+            return tell_book(book, everything)
         if book:
-            return tell_book(book)
+            return tell_same_title(book)
     titled = may_be_work(kinds)
     item, problem = None, None
     try:
@@ -171,11 +203,40 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
     if item is None and not titled:
         company = find_company(large, bool(likely & FOR_DRINKS))  # too small for Wikipedia?
         if company:
-            sentence = f"The name on it is {company.name}."
-            return Item(sentence, company.about, company.source, company.link, brand=company.name)
+            return Item(
+                f"The name on it is {company.name}.", company.about, company.source, company.link,
+                brand=company.name, website=read_website(company.link),
+            )
+    if item is None and not problem:
+        try:
+            item = find_article(large, everything, titled, check_spelling=True)
+            # A book can have the name of a company as its title.
+            may_be_company = not titled or max(kinds.values()) < SURE
+            if item is None and may_be_company:
+                item = find_organization(large)
+        except LookupFailed:
+            pass  # these are extra tries. The first search did work, and found nothing
     if problem:
         raise problem
     return item
+
+
+def read_website(link: str) -> str:
+    if not link or "openstreetmap.org" in link:
+        return ""
+    return first_sentences(describe_website(link), SENTENCES, WEBSITE_LONGEST)
+
+
+def split_words(lines: Sequence[Line]) -> list[Line]:
+    """"toSouthTown" becomes "to South Town": the reader sometimes misses a space.
+
+    Names such as "PlayStation" stay whole. They start with a capital and have two parts.
+    """
+    def split(word: str) -> str:
+        parts = MISSING_SPACE.split(word)
+        return " ".join(parts) if word[0].islower() or len(parts) > 2 else word
+
+    return [replace(line, text=" ".join(map(split, line.text.split()))) for line in lines]
 
 
 def is_private(kinds: dict[str, float]) -> bool:
@@ -188,9 +249,13 @@ def may_be_work(kinds: dict[str, float]) -> bool:
     return with_title > max((s for name, s in kinds.items() if name not in WITH_TITLE), default=0)
 
 
-def find_book(large: Sequence[Line], everything: str) -> Book | None:
-    """The book of which the title and an author are on the cover."""
+def find_book(large: Sequence[Line], everything: str) -> Book | list[Book] | None:
+    """The book of which the title and an author are on the cover.
+
+    A list if only the title fits: then we don't know which of these books it is.
+    """
     questions = searches(large)
+    same_title: list[Book] = []  # but the author is not on the cover, or could not be read
     # Apple is asked last, but is better when a word is missing or wrong.
     asks = [(search_books, words) for words in questions] + [(search_apple_books, questions[0])]
     for search, words in asks:
@@ -198,10 +263,46 @@ def find_book(large: Sequence[Line], everything: str) -> Book | None:
             books = search(words)
         except LookupFailed:
             continue  # another source may still know it
-        fitting = [book for book in books if book_fits(book, large, everything)]
+        same = [book for book in books if title_fits(book, large, everything)]
+        fitting = [
+            book for book in books if book_fits(book, large, everything)
+            or book in same and len(simple(book.title).split()) >= ENOUGH_WORDS
+        ]
         if fitting:
             return max(fitting, key=lambda book: how_well(book, large, everything))
-    return None
+        same_title += same
+    return same_title or None
+
+
+def title_share(title: str, everything: str) -> float:
+    """How much of the title is on the cover? "The" at the start is often tiny, so it may miss."""
+    return share_found(re.sub(r"^(the|a|an) (?=.)", "", simple(title)), everything)
+
+
+def title_fits(book: Book, large: Sequence[Line], everything: str) -> bool:
+    """Is the whole title on the cover, and hardly anything else in large print?"""
+    return (
+        len(simple(book.title).split()) > 1 and bool(book.authors)
+        and title_share(book.title, everything) == 1
+        and explained_by_book(book, large) >= BRAND_FITS
+    )
+
+
+def tell_same_title(books: Sequence[Book]) -> Item:
+    """Several books can have this title, so we name them, and don't choose one."""
+    authors = list(dict.fromkeys(book.authors[0] for book in books))[:MOST_AUTHORS]
+    title = without_brackets(books[0].title)
+    if len(authors) == 1:
+        which = f"One book with this title is by {authors[0]}, but I am not sure it is this one."
+    else:
+        which = (
+            f"There are several books with this title, by {', '.join(authors[:-1])} and "
+            f"{authors[-1]}, so I don't know which one it is."
+        )
+    return Item(
+        f'The title is "{title}", but I could not read the author. {which} '
+        "Hold it closer and ask again.", "", "Open Library", books[0].link,
+    )
 
 
 def how_well(book: Book, large: Sequence[Line], everything: str) -> tuple[float, float, int]:
@@ -212,7 +313,7 @@ def how_well(book: Book, large: Sequence[Line], everything: str) -> tuple[float,
     """
     title = main_title(book.title)
     explains = round(explained_by_book(book, large), 1)
-    return explains, round(share_found(title, everything), 1), len(simple(title))
+    return explains, round(title_share(title, everything), 1), len(simple(title))
 
 
 def explained_by_book(book: Book, large: Sequence[Line]) -> float:
@@ -231,11 +332,11 @@ def explained_by_book(book: Book, large: Sequence[Line]) -> float:
 
 
 def book_fits(book: Book, large: Sequence[Line], everything: str) -> bool:
-    surnames = [simple(author).split()[-1] for author in book.authors if simple(author)]
+    surnames = [surname(author) for author in book.authors if simple(author)]
     if not any(is_printed(surname, everything) for surname in surnames):
         return False
     title = simple(main_title(book.title))
-    share = share_found(book.title, everything)
+    share = title_share(book.title, everything)
     if share < TITLE_FITS:
         # A part of the title is enough if it has two real words that are not the author's name.
         printed = [
@@ -244,12 +345,20 @@ def book_fits(book: Book, large: Sequence[Line], everything: str) -> bool:
         ]
         if share_found(title, everything) < PART_FITS or len(printed) < 2:
             return False
-    return explained_by_book(book, large) >= LINES_FIT
+    # A cover also has a subtitle, which the catalogs often leave out.
+    return explained_by_book(book, large) >= (LINES_FIT if share < 1 else BOOK_LINES_FIT)
 
 
-def tell_book(book: Book) -> Item:
+def surname(author: str) -> str:
+    return (simple(author).split() or [""])[-1]
+
+
+def tell_book(book: Book, everything: str) -> Item:
     """Which book it is, when it came out, and what it is about."""
-    sentence = f'This is the book "{without_brackets(book.title)}" by {" and ".join(book.authors[:2])}.'
+    # Catalogs also name people who are not on the cover, such as the author of the preface.
+    printed = [name for name in book.authors if is_printed(surname(name), everything)]
+    authors = " and ".join((printed or book.authors)[:2])
+    sentence = f'This is the book "{without_brackets(book.title)}" by {authors}.'
     if book.year:
         sentence += f" It was first published in {book.year}."
     story = find_story(book)
@@ -285,21 +394,40 @@ def book_on_wikipedia(book: Book) -> dict | None:
     return None
 
 
-def find_article(large: Sequence[Line], everything: str, titled: bool) -> Item | None:
+def find_article(
+    large: Sequence[Line], everything: str, titled: bool, check_spelling: bool = False
+) -> Item | None:
     """The article about this work, or about the brand whose name is on it.
 
     titled: is it a thing with a title of its own? A coaster is not.
+    check_spelling: may one letter of a word be wrong? Only for when nothing was found.
     """
     # With OR, an article may miss some of the words, and one misread word does no harm.
     # Articles with more of the words come first.
     words = dict.fromkeys(simple(" ".join(line.text for line in large)).split())
-    query = " OR ".join(w for w in words if len(w) > 2 and w not in PACKAGING)
-    pages = search_wikipedia(query) if query else []
-    fitting = [page for page in pages if article_fits(page, large, everything, titled)]
+    words = [w for w in words if len(w) > 2 and w not in PACKAGING]
+    asked = [fuzzy(w) for w in words] if check_spelling else words
+    if check_spelling and asked == words:
+        return None  # only short words, where every other word looks alike
+    pages = search_wikipedia(" OR ".join(asked)) if asked else []
+
+    def fits(page: dict) -> bool:
+        if not check_spelling:
+            return article_fits(page, large, everything, titled)
+        right = corrected(large, title_of(page))
+        if right == list(large):
+            return False
+        text = " ".join([everything, *(line.text for line in right)])
+        return article_fits(page, right, text, titled)
+
+    fitting = [page for page in pages if fits(page)]
     if not fitting:
         return None
     # "Starquest" and "Starquest Legends" are both on the box. The longest title says the most.
-    return tell_article(max(fitting, key=lambda page: len(simple(title_of(page)))), titled)
+    item = tell_article(max(fitting, key=lambda page: len(simple(title_of(page)))), titled)
+    if check_spelling:
+        item = replace(item, sentence=f"I think I misread a letter. {item.sentence}")
+    return item
 
 
 def title_of(page: dict) -> str:
@@ -329,6 +457,8 @@ def article_fits(
         return False
     short = f"{page['title']} {page.get('description', '')}"
     start = f"{short} {page['extract'][:400]}"
+    if titled and is_writer(page, everything):
+        return True
     if titled and is_work(page):
         return explained(large, short) >= LINES_FIT and (
             len(set(simple(title_of(page)).split())) > 1
@@ -337,6 +467,41 @@ def article_fits(
     if is_maker:
         return any(explained([line], title_of(page)) >= BRAND_FITS for line in large)
     return False
+
+
+def find_organization(large: Sequence[Line]) -> Item | None:
+    """The company or club of which the name is a line of its own, such as "Acme" or "YMCA".
+
+    We ask for articles with exactly these titles. A search would mix the words of all lines.
+    """
+    names = [line.text.strip() for line in large if len(line.text.strip()) >= SHORTEST_INITIALS]
+    names += [name.capitalize() for name in names if name.isupper()]
+    printed = {simple(name) for name in names}
+    for page in ask_wikipedia(names).get("pages", []) if names else []:
+        if not page.get("extract") or not ORGANIZATION.search(kind_of(page)):
+            continue
+        if simple(title_of(page)) in printed or has_initials(page, large):
+            return tell_article(page, titled=False)
+    return None
+
+
+def has_initials(page: dict, large: Sequence[Line]) -> bool:
+    """Is the short name of this organization a line of its own? "YMCA" is one of those:
+    Young Men's Christian Association."""
+    words = [w for w in simple(title_of(page)).split() if w not in SMALL_WORDS]
+    initials = "".join(word[0] for word in words).upper()
+    return len(initials) >= SHORTEST_INITIALS and initials in page["extract"] and any(
+        line.text.strip() == initials for line in large
+    )
+
+
+def is_writer(page: dict, everything: str) -> bool:
+    """Is it the article about a person who writes, with the whole name on the cover?"""
+    name = title_of(page)
+    return (
+        bool(WRITER.search(kind_of(page))) and len(simple(name).split()) > 1
+        and share_found(name, everything) == 1
+    )
 
 
 def named_company(page: dict) -> bool:
@@ -356,6 +521,11 @@ def tell_article(page: dict, titled: bool) -> Item:
     summary, link = shorten(page["extract"]), page.get("fullurl", "")
     if titled and is_work(page):
         return Item(f'This is "{name}".', summary, "Wikipedia", link)
+    if titled and WRITER.search(kind_of(page)):
+        return Item(
+            f"On the cover is the name {name}, but I could not find out which book it is. "
+            "Hold it closer and ask again.", summary, "Wikipedia", link,
+        )
     # A brand is on many different things. product.py finds out which one this is.
     return Item(f"The name on it is {name}.", summary, "Wikipedia", link, brand=name)
 

@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from shape_ai.reading.text_reader import Line
 
+from .spelling import corrected, look_alikes
 from .wikipedia import LookupFailed, get_json
 from .words import simple
 
@@ -37,6 +38,10 @@ COMPANY = BEER | set(
 )
 SMALL_WORDS = {"the", "and", "of", "a", "at"}
 SHORTEST = 4  # letters in the own name, or it could be anything
+LONGEST_NAME = 5  # words. A longer line is a sentence
+MOST_SPELLINGS = 6  # how many other spellings we try. Every one is a question to the website
+SHORTEST_LONG_WORD = "brewing"
+LONG_WORDS = " ".join(sorted(w for w in COMPANY if len(w) >= len(SHORTEST_LONG_WORD)))
 
 # What Open Brewery DB calls the size of a brewery.
 SIZES = {
@@ -52,7 +57,7 @@ class Company:
     name: str
     about: str  # "It is a small brewery in Springfield, Oregon."
     source: str
-    link: str
+    link: str  # often the website of the company
 
 
 def company_is_printed(name: str, text: str) -> bool:
@@ -87,6 +92,8 @@ def find_company(lines: Sequence[Line], for_drinks: bool = False) -> Company | N
     lines: only the few largest ones, because their words are sent.
     for_drinks: could it be a coaster or a beer glass?
     """
+    # "Acme Brcwing" becomes "Acme Brewing". Short words are left alone: "story" is not "store".
+    lines = corrected(lines, LONG_WORDS, len(SHORTEST_LONG_WORD))
     text = " ".join(line.text for line in lines)
     words = simple(text).split()
     if not set(words) & COMPANY:
@@ -97,18 +104,45 @@ def find_company(lines: Sequence[Line], for_drinks: bool = False) -> Company | N
         except LookupFailed:
             return None
         return fitting[0] if len(fitting) == 1 else None  # with two, we can't tell which one
+    # Everything together, and then only the lines that say "I am a company".
+    texts = list(dict.fromkeys([text, " ".join(line.text for line in company_lines(lines))]))
+    is_beer = for_drinks or bool(set(words) & (BEER | {"company", "co"}))
     searches: list[Callable[[str], list[Company]]] = [search_map]
-    if for_drinks or set(words) & (BEER | {"company", "co"}):
+    if is_beer:
         searches.insert(0, search_breweries)
     for search in searches:
-        try:
-            fitting = [each for each in search(text) if company_is_printed(each.name, text)]
-        except LookupFailed:
-            continue  # the other list may still know it
-        if fitting:
-            # The name that explains most of the words says the most.
-            return max(fitting, key=lambda each: len(set(simple(each.name).split()) & set(words)))
+        for each_text in texts:
+            company = best_company(search, each_text)
+            if company:
+                return company
+    if is_beer:  # was a letter of the name read wrong?
+        for other_text in look_alikes(texts[-1], COMPANY)[:MOST_SPELLINGS]:
+            company = best_company(search_breweries, other_text)
+            if company:
+                return company
     return None
+
+
+def best_company(search: Callable[[str], list[Company]], text: str) -> Company | None:
+    try:
+        fitting = [each for each in search(text) if company_is_printed(each.name, text)]
+    except LookupFailed:
+        return None  # the other list may still know it
+    # The name that explains most of the words says the most.
+    words = set(simple(text).split())
+    return max(
+        fitting, key=lambda each: len(set(simple(each.name).split()) & words), default=None
+    )
+
+
+def company_lines(lines: Sequence[Line]) -> list[Line]:
+    """The lines with a name and a word for a company: "Acme Coffee", but not "Coffee"."""
+    chosen = []
+    for line in lines:
+        words = set(simple(line.text).split())
+        if words & COMPANY and words - COMPANY - SMALL_WORDS and len(words) <= LONGEST_NAME:
+            chosen.append(line)
+    return chosen
 
 
 def search_breweries(text: str) -> list[Company]:
@@ -122,7 +156,7 @@ def search_breweries(text: str) -> list[Company]:
         Company(
             each["name"],
             f"It is {SIZES.get(each.get('brewery_type'), 'a brewery')}"
-            f"{place(each.get('city'), each.get('state_province'))}.",
+            f"{at(each.get('address_1'))}{place(each.get('city'), each.get('state_province'))}.",
             "Open Brewery DB", each.get("website_url") or "",
         )
         for each in found if each.get("name")
@@ -132,7 +166,7 @@ def search_breweries(text: str) -> list[Company]:
 def search_map(text: str) -> list[Company]:
     """This search needs the words as they are printed: "Jane's" and "Janes" are not the same."""
     found = ask(MAP, {
-        "q": text, "format": "jsonv2", "addressdetails": 1, "limit": RESULTS,
+        "q": text, "format": "jsonv2", "addressdetails": 1, "extratags": 1, "limit": RESULTS,
         "accept-language": "en",
     })
     companies = []
@@ -148,9 +182,14 @@ def search_map(text: str) -> list[Company]:
             f"There is {'an' if kind[0] in 'aeiou' else 'a'} {kind} with this name"
             f"{place(city, where.get('state') or where.get('country'))}.",
             "OpenStreetMap",
-            f"https://www.openstreetmap.org/{each.get('osm_type')}/{each.get('osm_id')}",
+            (each.get("extratags") or {}).get("website")
+            or f"https://www.openstreetmap.org/{each.get('osm_type')}/{each.get('osm_id')}",
         ))
     return companies
+
+
+def at(street: str | None) -> str:
+    return f" at {street}" if street else ""
 
 
 def place(city: str | None, state: str | None) -> str:
