@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from difflib import get_close_matches
 import re
 
+from shape_ai.reading.clutter import without_other_books
 from shape_ai.reading.object_text import main_lines
 from shape_ai.reading.text_reader import Line
 
@@ -19,6 +20,7 @@ from .book_story import find_story, main_title, search_apple_books, without_brac
 from .company import COMPANY, SMALL_WORDS, company_is_printed, company_lines, find_company
 from .open_library import Book, search_books
 from .spelling import corrected, fuzzy, one_mistake
+from .unsure_book import find_unsure_book
 from .website import describe_website
 from .wikipedia import LookupFailed, ask_wikipedia, first_sentences, search_wikipedia
 from .words import simple
@@ -43,6 +45,9 @@ PRIVATE = {
     "a photo", "a badge", "a wallet", "a cell phone", "a laptop", "a tablet", "a calendar",
 }
 WITH_COMPANY = {"a business card", "a badge"}  # here a line like "Acme Coffee" may be looked up
+HARD_TO_READ = "The words are hard to read, but I think I know it."
+MAYBE = 0.03  # less than this rules out a book
+SURE_BOOK = 0.4  # books and movie cases together. CLIP often mixes up those two
 SURE = 0.5  # with a higher probability, it is this kind of thing
 LIKELY = 0.1  # a kind of thing with a lower probability does not count
 
@@ -50,6 +55,12 @@ WORK = re.compile(
     r"\b(book|novel|novella|memoir|comics?|manga|magazine|newspaper|play|poem|poetry|anthology|"
     r"story|stories|series|guide|dictionary|video game|card game|board game|game|film|movie|"
     r"album|soundtrack|documentary)\b"
+)
+# What an article must be about if the thing is a book: the book, or somebody who writes.
+OF_BOOKS = re.compile(
+    r"\b(book|novel|novella|memoir|comics?|manga|magazine|play|poem|poetry|anthology|story|stories|"
+    r"textbook|encyclopedia|dictionary|guide|trilogy|publisher|writer|author|novelist|poet|"
+    r"journalist|essayist|playwright|cartoonist)\b"
 )
 MAKER = re.compile(
     r"\b(brand|company|companies|corporation|manufacturer|maker|brewer|product|products|"
@@ -186,7 +197,11 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
     {"a book": 0.9}. Only the largest lines are sent, and nothing for private things.
     """
     likely = {name for name, probability in kinds.items() if probability >= LIKELY}
+    if is_book(kinds):
+        lines = without_other_books(lines) or lines
     large = lines_to_send(lines)
+    if is_book(kinds) and not large:  # nothing was read clearly
+        return tell_unsure_book(lines)
     if is_private(kinds):  # at most the name of a company, never the name of a person
         likeliest = max(kinds, key=kinds.get)
         large = company_lines(large) if likeliest in WITH_COMPANY else []
@@ -200,12 +215,19 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
         book = find_book(large, everything)
         if isinstance(book, Book):
             return tell_book(book, everything)
+        unsure = tell_unsure_book(lines) if is_book(kinds) else None
+        if unsure:
+            return unsure
         if book:
             return tell_same_title(book)
+    if not kinds:  # nobody knows what it is, and the authors of books are easy to check
+        book = tell_unsure_book(lines, only_with_author=True)
+        if book:
+            return book
     titled = may_be_work(kinds)
     item, problem = None, None
     try:
-        item = find_article(large, everything, titled)
+        item = find_article(large, everything, titled, is_book(kinds))
     except LookupFailed as error:
         problem = error  # the lists of companies may still know it
     if item is None and not titled:
@@ -218,13 +240,17 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
     if item is None and not problem:
         try:
             # A book can have the name of a company as its title.
-            if not titled or max(kinds.values()) < SURE:
+            if not titled or max(kinds.values()) < SURE and not is_book(kinds):
                 item = find_organization(large if is_private(kinds) else lines_with_names(lines))
-            item = item or find_article(large, everything, titled, check_spelling=True)
+            item = item or find_article(
+                large, everything, titled, is_book(kinds), check_spelling=True
+            )
         except LookupFailed:
             pass  # these are extra tries. The first search did work, and found nothing
     if problem:
         raise problem
+    if item is None and kinds and may_be_book(kinds):
+        return tell_unsure_book(lines, only_with_author=True)
     return item
 
 
@@ -244,6 +270,33 @@ def split_words(lines: Sequence[Line]) -> list[Line]:
         return " ".join(parts) if word[0].islower() or len(parts) > 2 else word
 
     return [replace(line, text=" ".join(map(split, line.text.split()))) for line in lines]
+
+
+def is_book(kinds: dict[str, float]) -> bool:
+    """More likely a book than a game, a film or anything else?"""
+    books = sum(share for name, share in kinds.items() if name in BOOKS | {"a movie case"})
+    likeliest_book = max(kinds.get(name, 0) for name in BOOKS)
+    return not is_private(kinds) and books >= SURE_BOOK and likeliest_book >= LIKELY
+
+
+def may_be_book(kinds: dict[str, float]) -> bool:
+    """CLIP doubts it, or has no idea what it is, but does not rule out a book?"""
+    if is_private(kinds) or is_book(kinds):
+        return False
+    return not kinds or sum(kinds.get(name, 0) for name in BOOKS) >= MAYBE
+
+
+def tell_unsure_book(lines: Sequence[Line], only_with_author: bool = False) -> Item | None:
+    """The words were hard to read, but do they fit a book?"""
+    readable = [line for line in lines if not looks_private(line.text)]
+    try:
+        book = find_unsure_book(readable, only_with_author)
+    except LookupFailed:
+        return None  # Wikipedia may still know it
+    if book is None:
+        return None
+    item = tell_book(book, " ".join(line.text for line in readable))
+    return replace(item, sentence=f"{HARD_TO_READ} {item.sentence}")
 
 
 def is_private(kinds: dict[str, float]) -> bool:
@@ -402,11 +455,13 @@ def book_on_wikipedia(book: Book) -> dict | None:
 
 
 def find_article(
-    large: Sequence[Line], everything: str, titled: bool, check_spelling: bool = False
+    large: Sequence[Line], everything: str, titled: bool, book: bool = False,
+    check_spelling: bool = False,
 ) -> Item | None:
     """The article about this work, or about the brand whose name is on it.
 
     titled: is it a thing with a title of its own? A coaster is not.
+    book: is it a book? Then an article about a film or a game with that name is wrong.
     check_spelling: may one letter of a word be wrong? Only for when nothing was found.
     """
     # With OR, an article may miss some of the words, and one misread word does no harm.
@@ -417,6 +472,8 @@ def find_article(
     if check_spelling and asked == words:
         return None  # only short words, where every other word looks alike
     pages = search_wikipedia(" OR ".join(asked)) if asked else []
+    if book:
+        pages = [page for page in pages if OF_BOOKS.search(kind_of(page))]
 
     def fits(page: dict) -> bool:
         if not check_spelling:

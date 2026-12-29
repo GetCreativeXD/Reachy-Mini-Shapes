@@ -11,7 +11,7 @@ All are free and need no account. Only the title and the author are sent.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import html
 import re
 import time
@@ -30,6 +30,7 @@ PAUSE = 1.5  # seconds before we ask Apple once more. It allows about 20 questio
 OFFLINE = "I could not reach the sources for books."
 BUSY = "The sources for books did not want to answer right now."
 
+FIRST_FEW = 4  # sentences in which we look for the film
 SHORTEST = 60  # characters. Shorter texts are notes, such as "296 pages"
 # Notes of a library about the paper book, not about what is in it.
 LIBRARY_NOTE = re.compile(
@@ -44,6 +45,13 @@ PRIZES = re.compile(
     r"entertainment weekly|publishers weekly|national|international)(?: best ?seller\b)?"
     r"[^\w#]*(?!\W*best))+", re.IGNORECASE,
 )
+# Many publishers start with the film: "Now a major motion picture starring ...!"
+FILM = re.compile(
+    r"\b(motion picture|feature film|screenplay|film adaptation|in theaters|netflix|box office|"
+    r"starring|(?:hit|major|new|now a) (?:movie|film|tv series|television series)|soundtrack)\b",
+    re.IGNORECASE,
+)
+SENTENCE_END = re.compile(r"(?<=[.!?])[\"”’)]*\s+")
 READING_LEVEL = re.compile(r"\s*Suggested Reading Level:.*$")
 
 
@@ -56,6 +64,7 @@ class Story:
 
 def find_story(book: Book) -> Story | None:
     """What the book is about, or None if no source knows."""
+    film = None  # better than nothing
     sources: tuple[Callable[[Book], Story | None], ...] = (
         apple_story, open_library_story, archive_story,
     )
@@ -64,9 +73,13 @@ def find_story(book: Book) -> Story | None:
             story = ask(book)
         except LookupFailed:
             continue
-        if story:
-            return story
-    return None
+        if not story:
+            continue
+        text = without_film(story.text)
+        if len(text) >= SHORTEST:
+            return replace(story, text=text)
+        film = film or story
+    return film
 
 
 def without_brackets(title: str) -> str:
@@ -110,6 +123,14 @@ def only_story(text: str) -> str:
     return READING_LEVEL.sub("", PRIZES.sub("", plain(text)))
 
 
+def without_film(text: str) -> str:
+    """Without the sentences about the film at the start. "" if there is nothing else."""
+    sentences = SENTENCE_END.split(text)
+    # The story starts after the last of the first few sentences that is about the film.
+    about_film = [i for i, sentence in enumerate(sentences[:FIRST_FEW]) if FILM.search(sentence)]
+    return PRIZES.sub("", " ".join(sentences[about_film[-1] + 1:])) if about_film else text
+
+
 def search_apple(words: str) -> list[dict]:
     question = {"term": words, "media": "ebook", "country": "US", "limit": RESULTS}
     try:
@@ -129,13 +150,17 @@ def search_apple_books(words: str) -> list[Book]:
 
 
 def apple_story(book: Book) -> Story | None:
+    film = None
     for each in search_apple(f"{main_title(book.title)} {book.authors[0]}"):
         text = only_story(each.get("description") or "")
         if len(text) >= SHORTEST and is_same_book(
             book, each["trackName"], each.get("artistName", "")
         ):
-            return Story(text, "Apple Books", each.get("trackViewUrl", ""))
-    return None
+            story = Story(text, "Apple Books", each.get("trackViewUrl", ""))
+            if len(without_film(text)) >= SHORTEST:
+                return story
+            film = film or story  # another edition may tell the story
+    return film
 
 
 def open_library_story(book: Book) -> Story | None:

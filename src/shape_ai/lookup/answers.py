@@ -8,7 +8,7 @@ from shape_ai.reading.object_text import quote
 from shape_ai.reading.text_reader import Line
 
 from .exact import LONGEST as MORE_LONGEST, SENTENCES as MORE_SENTENCES
-from .exact import WITH_TITLE, Item, find_exact, is_private, lines_to_send
+from .exact import WITH_TITLE, Item, find_exact, is_book, is_private, lines_to_send
 from .product import NOT_IN_SHOPS, find_product, find_type, printed_type, product_sentences
 from .style import find_style
 from .wikipedia import LONGEST, SENTENCES, Article, LookupFailed, first_sentences
@@ -17,6 +17,7 @@ SURE_ENOUGH = 0.55  # the same limit as "It looks like ..." in describe/wording.
 
 UNSURE = "I'm not sure what this is, so I did not look it up. Hold it closer and ask again."
 NO_NAMES = "I can't name objects right now, so I have nothing to look up."
+UNREADABLE = "There are words on this, but I can't read them well enough. Hold it closer."
 PRIVATE_WORDS = "The words on this could be private, so I did not look them up."
 SWITCHED_OFF = "Looking things up online is switched off."
 
@@ -49,11 +50,13 @@ def tell_exactly(
     words = quote(lines)
     kinds = {guess.name: guess.probability for guess in guesses}
     before = ""
-    if words:
+    if is_book(kinds):
+        logo = None  # pictures on covers look like all kinds of logos
+    if words or lines and is_book(kinds):
         try:
             item = find_exact(lines, kinds)
         except LookupFailed as problem:
-            return f'On it I read: "{words}". {problem}', ""
+            return f'On it I read: "{words}". {problem}' if words else str(problem), ""
         # find_exact() sends nothing of a private thing, except the name of a company.
         if item and item.brand:
             return tell_product(item, lines, kinds), item.link
@@ -61,7 +64,10 @@ def tell_exactly(
             source = item.source[0].upper() + item.source[1:]
             facts_text = f" {source} says: {item.summary}" if item.summary else ""
             return f"{item.sentence}{facts_text}", item.link
-        before = PRIVATE_WORDS if is_private(kinds) else f'On it I read: "{words}"'
+        if not words:
+            return UNREADABLE, ""  # what a book is in general would not help
+        before = f'On it I read: "{words}"'
+        before = PRIVATE_WORDS if is_private(kinds) else before
         kind = None if is_private(kinds) or logo else find_type(lines, kinds)
         style = known_style(kind, lines) if kind else None
         if style:

@@ -1,6 +1,7 @@
 """Read what is written on the object, and leave out other writing, such as a shirt behind it."""
 
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 import re
 
@@ -23,6 +24,7 @@ MAIN_SIZE = 0.4  # compared with the largest letters. Titles and names are print
 MOST_LINES = 6
 CLEAR = 0.85  # certainty that a line needs before we say it or look it up
 MIN_LETTERS = 3
+NEAR = 1.0  # a gap of so many letter heights is still the same thing
 FILLS_BOX = 0.8  # a circle fills 0.79 of the box around it, a book almost 1
 THREE_EQUAL = re.compile(r"(.)\1\1")
 
@@ -41,8 +43,9 @@ class ObjectReader:
         """The lines on the object in an RGB picture. shape is the answer of ShapeCNN."""
         view = center_square(image)
         thing = locate(view, shape, self.outlines)
-        if thing is None:  # we don't know where it is, so we read everything
-            return self.reader.read(view)
+        # We don't know where it is, or it seems to be a drawing, which may be a part of a cover.
+        if thing is None or thing.is_drawing:
+            return self.reader.read(view, colors=True)
         # locate() works on a small copy. We read the full picture, where small print is sharp.
         zoom = view.shape[0] / SIDE
         left, top, right, bottom = thing.box
@@ -50,7 +53,7 @@ class ObjectReader:
         x1, y1 = (max(0, int((side - room) * zoom)) for side in (left, top))
         x2, y2 = (int((side + room) * zoom) for side in (right, bottom))
         cutout = view[y1:y2, x1:x2]
-        lines = add_round_text(self.reader, cutout, self.reader.read(cutout))
+        lines = add_round_text(self.reader, cutout, self.reader.read(cutout, colors=True))
         points, *_ = cv2.findContours(
             thing.mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
         )
@@ -61,8 +64,49 @@ class ObjectReader:
                 outline, ((line.x + x1) / zoom, (line.y + y1) / zoom), True
             ) > -room
         ]
+        # From here on, x and y are places in the whole view.
+        lines = [replace(line, x=line.x + x1, y=line.y + y1) for line in lines]
+        around = self.reader.read(view, thorough=False)
+        lines = add_connected(lines, around, tuple(side * zoom for side in thing.box))
         smallest = LARGE_ENOUGH * max(right - left, bottom - top) * zoom
-        return lines if any(line.height >= smallest for line in main_lines(lines)) else []
+        return lines if any(line.height >= smallest for line in lines) else []
+
+
+def add_connected(
+    lines: Sequence[Line], around: Sequence[Line], box: tuple[float, float, float, float]
+) -> list[Line]:
+    """Also keep the lines that go on where the outline stops.
+
+    Of a cover with two colors, the outline sometimes holds only one half. A line close to it
+    belongs to the same thing, and then the next line may be close to that one. Writing on a
+    shirt is mostly further away. box: left, top, right, bottom of the outline.
+    """
+    kept, left_over = list(lines), [line for line in around if line.certainty >= CLEAR]
+    box = np.array(box, float)
+    grew = True
+    while grew:
+        grew = False
+        for line in list(left_over):
+            half_width = 0.25 * line.height * len(line.text)  # letters are about half as wide
+            x1, x2 = line.x - half_width, line.x + half_width
+            gap = max(box[1] - line.y, line.y - box[3], 0) - line.height / 2
+            shared = min(x2, box[2]) - max(x1, box[0])
+            if gap > NEAR * line.height or shared < half_width:
+                continue
+            left_over.remove(line)
+            grew = True
+            if not any(is_same_line(line, other) for other in kept):
+                kept.append(line)
+            top, bottom = line.y - line.height / 2, line.y + line.height / 2
+            box = np.hstack([np.minimum(box[:2], (x1, top)), np.maximum(box[2:], (x2, bottom))])
+    return sorted(kept, key=lambda line: line.y)
+
+
+def is_same_line(one: Line, other: Line) -> bool:
+    """Was this line also found in the other look?"""
+    height = max(one.height, other.height)
+    longest = max(len(one.text), len(other.text))
+    return abs(one.y - other.y) < 0.5 * height and abs(one.x - other.x) < 0.25 * height * longest
 
 
 def whole_outline(points: np.ndarray) -> np.ndarray:

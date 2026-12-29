@@ -10,7 +10,7 @@ import pytest
 from shape_ai.app.result import ShapeResult
 from shape_ai.describe.describer import Description
 from shape_ai.describe.names import Guess, read_names
-from shape_ai.lookup import company, exact, product
+from shape_ai.lookup import company, exact, product, unsure_book
 from shape_ai.lookup.answers import PRIVATE_WORDS, tell_exactly
 from shape_ai.lookup.book_story import Story
 from shape_ai.lookup.exact import PRIVATE, WITH_TITLE, find_exact, is_printed, looks_private, share_found
@@ -44,10 +44,10 @@ def page(title: str, description: str, extract: str = "", **more: object) -> dic
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     """A pretend internet. Put pages or books in, and see what was sent."""
-    fake = SimpleNamespace(pages=[], titles=[], books=[], apple=[], sent=[], story=None)
+    fake = SimpleNamespace(pages=[], titles=[], books=[], unsure=[], apple=[], sent=[], story=None)
 
     def search(results: str):
-        def answer(words: str) -> list:
+        def answer(words: str, *_: float) -> list:
             fake.sent.append(words)
             return getattr(fake, results)
         return answer
@@ -56,6 +56,7 @@ def web(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     monkeypatch.setattr(exact, "ask_wikipedia", lambda titles: {"pages": fake.titles})
     monkeypatch.setattr(exact, "describe_website", lambda link: "")
     monkeypatch.setattr(exact, "search_books", search("books"))
+    monkeypatch.setattr(unsure_book, "search_books", search("unsure"))
     monkeypatch.setattr(exact, "search_apple_books", search("apple"))
     monkeypatch.setattr(exact, "find_story", lambda book: fake.story)
     monkeypatch.setattr(company, "ask", lambda *_: [])  # the lists of companies know nothing
@@ -121,11 +122,13 @@ def test_only_large_and_clear_lines_are_the_name():
 def test_words_behind_the_object_do_not_count(monkeypatch: pytest.MonkeyPatch):
     mask = np.zeros((480, 480), bool)
     mask[120:360, 120:360] = True
-    thing = SimpleNamespace(mask=mask, box=(120, 120, 360, 360))
+    thing = SimpleNamespace(mask=mask, box=(120, 120, 360, 360), is_drawing=False)
     monkeypatch.setattr(object_text, "locate", lambda *_: thing)
     seen = [Line("on it", 1, 250, 250, 20), Line("shirt", 1, 262, -60, 20)]
     monkeypatch.setattr(object_text, "add_round_text", lambda reader, image, lines: lines)
-    reader = ObjectReader(SimpleNamespace(read=lambda image: seen), None)
+    reader = ObjectReader(SimpleNamespace(
+        read=lambda image, thorough=True, **_: seen if thorough else []
+    ), None)
     found = reader.read(np.zeros((960, 1280, 3), np.uint8), "square")
     assert [each.text for each in found] == ["on it"]
     seen[:] = [Line("tiny sticker", 1, 250, 250, 12)]  # the object is 480 pixels high here

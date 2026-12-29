@@ -24,6 +24,11 @@ BUSY = 20  # lines. Among so many, short pieces of nonsense look like names
 BUSY_CERTAINTY = 0.97
 SHORT = 5  # letters
 
+OTHER_BOOK = re.compile(
+    r"\b(?:author|creator|writer) of\b|\b(?:which|that) inspired\b|\binspiration for\b",
+    re.IGNORECASE,
+)
+
 
 def without_clutter(lines: Sequence[Line]) -> list[Line]:
     codes = [line for line in lines if CODE.match(line.text.strip())]
@@ -40,3 +45,24 @@ def without_clutter(lines: Sequence[Line]) -> list[Line]:
 
 def has_word(line: Line) -> bool:
     return sum(map(str.isalpha, line.text)) > 2
+
+
+def without_other_books(lines: Sequence[Line]) -> list[Line]:
+    """Without "From the author of Harvest" and "The novel that inspired the film Harvest".
+
+    That is the title of another book or of a film. It often goes on in the next lines, with letters
+    of about the same size. lines: from top to bottom.
+    """
+    kept, before = [], None
+    for line in lines:
+        goes_on = (
+            before is not None
+            and line.y - before.y < 2.5 * before.height
+            and before.height / 1.4 < line.height < 1.3 * before.height
+        )
+        if OTHER_BOOK.search(line.text) or goes_on:
+            before = line
+        else:
+            kept.append(line)
+            before = None
+    return kept

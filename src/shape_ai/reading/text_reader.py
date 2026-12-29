@@ -24,7 +24,9 @@ SURE_TEXT = 0.5  # the average that an area needs
 GROW = 1.6  # the finder marks only the core of a line, so we make each area larger
 READER_HEIGHT = 48  # the reader wants every line to be this high
 MIN_CERTAINTY = 0.75  # lines that were read with less certainty are mostly nonsense
+MIN_OTHER = 0.6  # such a reading is only a hint for the search, see Line.others
 CERTAIN = 0.95  # above this, a reading is almost always right
+MIN_COLORS = 12  # of 255 steps between the 2% most green and the 2% most red parts
 GRAIN = 9  # pixels; the blur against wood grain
 TOO_DIFFERENT = 2.5  # one line so many times higher than another: huge letters next to small print
 TRY_TURNED = 0.9  # below this, the line may be upside down
@@ -38,6 +40,7 @@ class Line:
     y: float
     height: float  # how large the letters are, in pixels
     on_circle: bool = False  # runs around a circle; see round_text.py
+    others: tuple[str, ...] = ()  # what other looks read here. One of them may be right
 
 
 class TextReader:
@@ -54,31 +57,43 @@ class TextReader:
         ]
         self.characters = [characters[place] for place in self.places]
 
-    def read(self, image: np.ndarray, thorough: bool = True) -> list[Line]:
+    def read(
+        self, image: np.ndarray, thorough: bool = True, colors: bool = False
+    ) -> list[Line]:
         """All lines of text in an RGB picture, from top to bottom.
 
         thorough: look at several sizes, and also with more contrast. False is faster.
+        colors: look once more at the colors only, see color_contrasts().
         """
         picture = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)  # these networks learned with BGR
-        looks = [(picture, side) for side in (FINDER_SIDES if thorough else FINDER_SIDES[:1])]
+        is_sign = str.isalnum
+        looks = [
+            (picture, side, is_sign) for side in (FINDER_SIDES if thorough else FINDER_SIDES[:1])
+        ]
         if thorough:
             faded = more_contrast(picture)
-            looks += [(faded, side) for side in FINDER_SIDES]
+            looks += [(faded, side, is_sign) for side in FINDER_SIDES]
+        if colors:
+            # A pattern can look like a row of digits here, so only lines with letters count.
+            looks += [(look, FINDER_SIDES[0], str.isalpha) for look in color_contrasts(picture)]
         found = []
-        for picture, side in looks:
+        for picture, side, counts in looks:
             for box in self._find(picture, side):
                 text, certainty = self._read_box(picture, box)
-                if certainty >= MIN_CERTAINTY and any(letter.isalnum() for letter in text):
+                if certainty >= MIN_OTHER and any(map(counts, text)):
                     found.append((certainty, text, box))
         # Most lines were found several times. Of the certain ones we keep the longest, because a
         # part of a word can be read just as certainly. "PLE" is a perfect reading of a piece of
         # "APPLE". Of the others we keep the one that was read with the most certainty.
         lines, taken = [], []
         for certainty, text, box in sorted(found, key=how_good, reverse=True):
-            if not any(same_place(box, other) for other in taken):
+            if certainty >= MIN_CERTAINTY and not any(same_place(box, other) for other in taken):
                 taken.append(box)
                 (x, y), (_, height), _ = box
-                lines.append(Line(text, certainty, x, y, height))
+                others = {
+                    other for _, other, place in found if other != text and same_place(box, place)
+                }
+                lines.append(Line(text, certainty, x, y, height, others=tuple(sorted(others))))
         return sorted(lines, key=lambda line: line.y)
 
     def text_pixels(self, image: np.ndarray) -> np.ndarray:
@@ -168,6 +183,23 @@ def more_contrast(picture: np.ndarray) -> np.ndarray:
     dark, bright = np.percentile(red, (2, 98))
     red = np.clip((red - dark) / max(bright - dark, 1) * 255, 0, 255).astype(np.uint8)
     return cv2.merge([red, red, red])
+
+
+def color_contrasts(picture: np.ndarray) -> list[np.ndarray]:
+    """Two more looks, for letters that are as dark as what is behind them, such as pink on green.
+
+    LAB is another way to write a color: one number for the brightness, one from green to red and
+    one from blue to yellow. We make a gray picture of each of the last two.
+    """
+    _, *colors = cv2.split(cv2.cvtColor(picture, cv2.COLOR_BGR2LAB))
+    looks = []
+    for color in colors:
+        dark, bright = np.percentile(color, (2, 98))
+        if bright - dark < MIN_COLORS:
+            continue  # hardly any color, so this would only show noise
+        gray = (color.astype(np.float32) - dark) / (bright - dark) * 255
+        looks.append(cv2.merge([np.clip(gray, 0, 255).astype(np.uint8)] * 3))
+    return looks
 
 
 def same_place(one: tuple, other: tuple) -> bool:
