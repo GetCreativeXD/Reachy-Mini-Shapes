@@ -870,6 +870,31 @@ company things are found. These pictures were used while building it. The same c
 83 older pictures from the webcam changed the main words on 5: four are better. On one game disc, the
 name of the console is no longer read.
 
+## 30. Background sounds, and questions in your own words (December 28)
+
+Ben asked for two things: ignore background sounds, and understand questions when the words are not
+exact. In a test, "Tell me something about this" had given the description four times, and not the
+facts. Ben also wants other people to be able to ask.
+
+- `src/shape_ai/speech/voice.py`: a small ready-made network, Silero VAD, tells a voice from noise. The
+  voice in front counts first, whoever it is.
+- `src/shape_ai/speech/understander.py`: our own network, which works out what a question means. It asks
+  back when it is not sure, and knows when talk is not meant for the robot.
+- `src/shape_ai/speech/wordings/`: the sentences for training, and 102 others for the test.
+- `scripts/train_understander.py`: trains and tests it in about half a minute.
+- `src/shape_ai/speech/questions.py`: picks the sentence for the robot. If there is none, it listens on.
+- `requirements.txt`, changed: added pysilero-vad.
+
+**Result for the wording:** 91 of 102 new wordings right, 9 asked back, 2 wrong. The rules from before: 52
+right and 50 wrong. Claude wrote both the training and the test sentences.
+
+**Result for the sound,** with computer voices: next to a running tap 12 of 20 questions understood, before
+1. A very soft voice 16, before 0. **Not better:** a television about half as loud as the voice, 7 of 20.
+
+**Not tested yet:** real people in a real room.
+
+Guides: [docs/understanding.md](docs/understanding.md), [docs/speech.md](docs/speech.md)
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -886,7 +911,7 @@ name of the console is no longer read.
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 470 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 497 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
 **On GitHub:** Ben pushed everything up to `294aeea`, the deep descriptions. Later commits,

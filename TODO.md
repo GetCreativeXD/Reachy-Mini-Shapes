@@ -14,6 +14,11 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+- [ ] **00. Ask in your own words, with sound around you.** Install the packages first, see above. Ask
+      things like "Who makes this?" and "What am I holding?". Try it with a running tap, with music,
+      and let somebody else ask. Write down the "You said" lines that were wrong. Guide:
+      [docs/understanding.md](docs/understanding.md).
+
 - [ ] **0. Hold up the cup again.** The first test on 2026-12-28 missed the flamingo cup, because
       the picture was taken after the question, when the cup was already gone. Now the picture is
       taken when you start to speak, and "What is this?" describes the object too. On the old
@@ -69,7 +74,7 @@ python scripts/run_app.py --webcam
 Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
 the version before.
 
-- [ ] **3. Run the automatic tests on the Mac.** All 438 should pass: `python -m pytest`
+- [ ] **3. Run the automatic tests on the Mac.** All 497 should pass: `python -m pytest`
 - [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
       the Mac on the evening of December 27: `git push`
 - [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,

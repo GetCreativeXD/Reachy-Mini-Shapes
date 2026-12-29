@@ -37,6 +37,21 @@ from the eyes. Typing still works. The sound is not saved or sent anywhere.
 On a Mac, the first time, allow your terminal app to use the microphone. If you missed the
 question: System Settings > Privacy & Security > Microphone, then restart the terminal app.
 
+## Background sounds
+
+It tries to answer a question and ignore everything else. Anybody may ask, not only you: nothing
+checks whose voice it is.
+
+| Sound | What happens |
+| --- | --- |
+| Tap, vacuum cleaner, music, cat, keyboard | Not a voice, so it cannot start or stretch a question. A very loud one still makes words hard to hear |
+| Soft television or talk in the background | Mostly ignored, because the voice in front is louder |
+| Stray words, such as "Test reps. Tell me more about it. Nope." | Only the sentence that is a question for the robot counts |
+| Talk that is no question for the robot | It says so and listens on, at most two more times |
+| Somebody further away who asks | Heard, when the louder voice did not ask anything |
+| A television almost as loud as you | **Often fails.** Come closer, or turn it down |
+| Somebody nearby who happens to say "What is this?" to another person | **Taken as a question.** The words are the same |
+
 ## What you can ask
 
 | Question | Example of an answer |
@@ -49,16 +64,18 @@ question: System Settings > Privacy & Security > Microphone, then restart the te
 | Help | The list of questions |
 | Quit | "Goodbye." |
 
-Other words work too, such as "what's this" or "is it a square?". "Find a triangle" is about the
+Your own words work too, such as "What am I holding?" or "Who makes this?". When it is not sure, it asks
+back. See [understanding.md](understanding.md). "Find a triangle" is about the
 one picture it sees now. It does not wait for a triangle or look around the room.
 
 ## How it fits together
 
 ```text
-Microphone --> Transcriber (Whisper) --+
-                                       v
-question --> parse() --> Command --> ShapeApp (the CNN) --> fixed reply --> Speaker
- typed        rules      one of 8       same as step 07      a sentence     your computer's
+Microphone --> voice.py --> Transcriber --> pick the sentence --+
+ sound          voices       (Whisper)       for the robot       |
+                                                                 v
+question --> understand() --> Command --> ShapeApp (the CNN) --> fixed reply --> Speaker
+typed        network    one of 8       same as step 07      a sentence     your computer's
                          intents                                            voice
 ```
 
@@ -74,8 +91,9 @@ intents, such as `FIND`, and only then acts. Voice assistants work in the same w
 CNN we trained ourselves; for speech we use a ready-made model, because training one takes many
 thousands of hours of recordings.
 
-**Knowing when you are done.** `microphone.py` measures how loud each 0.05 seconds is. Speech is
-clearly louder than the quiet moments. One second of quiet after speech ends the question.
+**Voice or noise?** Loudness was our first idea: speech is louder than a quiet room. But a running
+tap is loud too. Now Silero VAD, a small ready-made network, says for every 0.03 seconds how surely
+it hears a voice. One second without the voice in front ends the question.
 
 **A model can invent things.** Given only noise, the small Whisper model wrote "I'm going to do a
 little bit of a little bit of a..." again and again. So a recording without speech never reaches it.
@@ -83,9 +101,9 @@ little bit of a little bit of a..." again and again. So a recording without spee
 **A hint for the model.** We tell Whisper which words to expect, such as "triangle". Without the
 hint it once heard "Find a triangle" as "I'm the Tri-Angle".
 
-**Rules before a language model.** `parse()` looks for words, in a fixed order. It is easy to
-test and explain, but it misses questions we did not think of. A language model would understand
-more, and could also make things up.
+**From rules to a network.** Our first version looked for fixed words. That is easy to explain, but it
+misses questions we did not think of. Now a small network that we train works out what you mean. It
+can only choose from the closed list, so it cannot make things up like a language model could.
 
 **A closed list keeps the robot safe.** "Move your head" gives "I did not understand that",
 because there is no such intent. When the robot can move, each movement must be added by hand.
@@ -120,6 +138,30 @@ can be very sure and wrong, so the app never says 100.
   camera.
 - On Claude's Linux computer, the real model answered all four questions about a triangle picture,
   and questions typed next to a real window worked, with a picture in place of the camera.
+- **Background sounds,** before and after voice.py and the new network. Each row has 20 questions by
+  four computer voices, mixed with sound. "Loud" means as loud as the voice, "medium" about half:
+
+  | Background | Understood before | Understood now | Seconds until it knew you were done, before and now |
+  | --- | --- | --- | --- |
+  | Quiet room | 20 | 20 | 1.0 and 0.9 |
+  | Quiet room, very soft voice | 0 | 16 | |
+  | Doing the dishes, softer than the voice | 16 | 17 | 1.4 and 1.5 |
+  | Exercise bike, medium | 8 | 12 | 1.5 and 1.8 |
+  | Running tap, medium | 1 | 12 | 2.6 and 2.3 |
+  | Running tap, loud | 0 | 10 | 2.7 and 1.8 |
+  | Music, medium | 20 | 20 | 7.7 and 1.1 |
+  | A person meowing like a cat, medium | 16 | 16 | 1.8 and 1.7 |
+  | Loose words by real people, soft | 18 | 20 | 2.6 and 1.1 |
+  | News on television, soft | 17 | 17 | 4.6 and 1.8 |
+  | News on television, a third as loud | 13 | 13 | 7.7 and 5.1 |
+  | News on television, medium | 8 | 7 | 7.7 and 8.5 |
+
+  In loud noise the program does notice the question, but Whisper mishears the words. A longer
+  question is easier than "Help". So next to a loud television nothing has improved.
+- 19 of 20 questions from a softer voice were understood after a louder voice had said something else.
+- With no question at all, 30 seconds of noise, music, a cat or television news never became a
+  question. Loose words without sentences did: it then mostly asked what was meant.
+- All of this used computer voices. A real room with real people is still to be tested.
 - Ben asked with a real voice on the Mac on 2026-12-28, and it worked. We have not counted how
   often it mishears a real voice.
 - Paste one question at a time with `--webcam`. A second pasted line may wait.
@@ -129,24 +171,26 @@ can be very sure and wrong, so the app never says 100.
 
 | File | What it does |
 | --- | --- |
-| `src/shape_ai/speech/commands.py` | Turns a question into an intent |
+| `src/shape_ai/speech/commands.py` | The list of intents, and the old rules for fixed words |
+| `src/shape_ai/speech/understander.py` | The network that works out what you mean, see [understanding.md](understanding.md) |
+| `src/shape_ai/speech/voice.py` | Finds the voice between other sounds |
 | `src/shape_ai/speech/replies.py` | All the fixed answers |
 | `src/shape_ai/describe/` | The long description, see [descriptions.md](descriptions.md) |
 | `src/shape_ai/speech/speaker.py` | Says a sentence aloud |
-| `src/shape_ai/speech/microphone.py` | Records, and notices the end of a question |
+| `src/shape_ai/speech/microphone.py` | Records one question |
 | `src/shape_ai/speech/transcriber.py` | Turns the recording into text with Whisper |
-| `src/shape_ai/speech/questions.py` | Collects typed and spoken questions in one place |
+| `src/shape_ai/speech/questions.py` | Collects typed and spoken questions, and picks the sentence for the robot |
 | `src/shape_ai/speech/conversation.py` | One question in, one answer out |
 | `src/shape_ai/sources/preview.py` | The camera window, which now also reacts to a question |
 | `scripts/talk.py` | The command |
-| `tests/test_speech.py` | Automatic checks |
+| `tests/test_speech.py`, `tests/test_voice.py` | Automatic checks |
 
 A good reading order is `conversation.py`, `commands.py`, `replies.py`, `speaker.py`,
-`questions.py`, `microphone.py`, `transcriber.py`.
+`questions.py`, `microphone.py`, `voice.py`, `transcriber.py`.
 
 ## Try it yourself
 
-- Ask something it does not understand, and add the words to `parse()`. Which list or rule fits?
+- Ask something it does not understand, and teach it the new words. See [understanding.md](understanding.md).
 - Change a fact in `replies.py` and run the tests. Which one fails, and why is that useful?
 - Ask the same question from close by and from across the room. When does Whisper start to fail?
 - Run `say "I see a triangle"` in the Mac terminal. That is all that `Speaker` does.

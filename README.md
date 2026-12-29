@@ -44,6 +44,7 @@ python -m pytest
 | --- | --- | --- |
 | **Run the app** | `python scripts/run_app.py photo.png` | [docs/app.md](docs/app.md) |
 | **Ask questions, hear the answers** | `python scripts/talk.py photo.png`, or `--webcam --listen` to use your voice | [docs/speech.md](docs/speech.md) |
+| Teach it new ways to ask | `python scripts/train_understander.py` | [docs/understanding.md](docs/understanding.md) |
 | Hear a deep description of an object | Ask `talk.py` to "Describe the object" | [docs/descriptions.md](docs/descriptions.md) |
 | Hear facts about an object from Wikipedia | Ask `talk.py` "Tell me more about it" | [docs/lookup.md](docs/lookup.md) |
 | Hear exactly which book, game or product it is | Hold up something with writing and ask `talk.py` "Tell me more about it" | [docs/reading.md](docs/reading.md) |
