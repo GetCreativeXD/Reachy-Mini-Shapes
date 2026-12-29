@@ -6,7 +6,7 @@ Exactly what we did, step by step. What is left is in [TODO.md](TODO.md).
 | --- | --- |
 | [December 26](#december-26-2026) | Steps 00 to 07: from a plan to naming shapes from a live webcam |
 | [December 27](#december-27-2026) | Held objects, better squares, and step 08: questions with spoken answers |
-| [December 28](#december-28-2026) | Deep descriptions, with a network of our own that writes sentences |
+| [December 28](#december-28-2026) | Deep descriptions, reading words on objects, and facts about exact books, brands and companies |
 
 The current scores are at the end, in [Where we stopped](#where-we-stopped).
 
@@ -593,10 +593,59 @@ Commits: `31b6cf9`, `a02dd52`. Guide: [docs/speech.md](docs/speech.md)
 
 # December 28, 2026
 
-Ben tried the microphone on the Mac, and it worked. Then Ben asked for deeper descriptions that
-depend on what the robot sees.
+The program can now describe an object in its own sentences, read the words on it, say exactly which
+book or company it is, and look up facts about it. It also ignores more background sound and
+understands questions in your own words. Step 09 (robot) is not started.
 
-## 18. Deep descriptions (built by 1 PM)
+| Part | Time | Result |
+| --- | --- | --- |
+| [18. Deep descriptions](#18-deep-descriptions-1204-pm) | 12:04 PM | A network of our own writes a sentence about the picture |
+| [19. Object facts from Wikipedia](#19-object-facts-from-wikipedia-1240-pm) | 12:40 PM | "Tell me more about it" gives facts |
+| [20. First test by Ben, and what it changed](#20-first-test-by-ben-and-what-it-changed-1240-pm) | 12:40 PM | The picture is taken when you start to speak |
+| [21. Reading the words on an object](#21-reading-the-words-on-an-object-142-pm) | 1:42 PM | Reads a title and finds that exact book |
+| [22. Similar photos in the description](#22-similar-photos-in-the-description-142-pm) | 1:42 PM | The first name is right for 85% of photos, up from 79% |
+| [23. From a brand to the product](#23-from-a-brand-to-the-product-201-pm) | 2:01 PM | Works out the type of thing, then looks for the product |
+| [24. Companies and products without a daily limit](#24-companies-and-products-without-a-daily-limit-217-pm) | 2:17 PM | Finds small breweries and shops too |
+| [25. Recognizing logos](#25-recognizing-logos-240-pm) | 2:40 PM | Knows 183 brands, right on 155 of 310 photos |
+| [26. Second training: held things, prints and long shapes](#26-second-training-held-things-prints-and-long-shapes-304-pm) | 3:04 PM | The sentence names the held thing in 85% of photos, up from 51% |
+| [27. Faded print and short brewery names](#27-faded-print-and-short-brewery-names-313-pm) | 3:13 PM | All four coaster pictures lead to the right brewery |
+| [28. What a book is about](#28-what-a-book-is-about-330-pm) | 3:30 PM | A short description of the book |
+| [29. Spell checking, useless print and more companies](#29-spell-checking-useless-print-and-more-companies-405-pm) | 4:05 PM | All five new book pictures and three company things found |
+| [30. Background sounds, and questions in your own words](#30-background-sounds-and-questions-in-your-own-words-420-pm) | 4:20 PM | 91 of 102 new wordings right, up from 52 |
+| [31. Brands in smaller print, and drinks](#31-brands-in-smaller-print-and-drinks-423-pm) | 4:23 PM | Brand, type and style of a drink found |
+| [32. Books that are hard to read](#32-books-that-are-hard-to-read-606-pm) | 6:06 PM | 52 of 84 book photos right, up from 35 |
+| [33. Titles without a readable author](#33-titles-without-a-readable-author-640-pm) | 6:40 PM | All seven of the last pictures right, in Claude's test |
+
+**Ben's tests on the Mac**
+
+| Time | What Ben tried | What happened | Fixed in |
+| --- | --- | --- | --- |
+| 9:20 AM | Asking by microphone | It worked | |
+| 12:11 PM | A remote and a printed cup | The remote was named, the cup was missed | Parts 20 and 26 |
+| 12:55 PM | A book | It said "a book", and explained what books are | Part 21 |
+| 1:45 PM | A round coaster | The brewery's name around the edge was not read | Part 23 |
+| 2:08 PM | A coaster of a small brewery | Only a part of the name was read | Part 24 |
+| 2:55 PM | Three coasters, four pictures | One was right | Part 27 |
+| 3:17 PM | Three books | Two were found, but only with their year | Part 28 |
+| 3:22 PM | Three things from companies, four more books | No facts about the companies, large words missed on three books | Part 29 |
+| 4:08 PM | A bottle | The words were read, but the brand was not looked up | Part 31 |
+| 4:31 PM | Three new books, four pictures | One was right, but with the story of its film | Part 32 |
+| 6:19 PM | Four books, seven pictures | Two books were right, two were read well but not found | Part 33 |
+
+After each test, Claude fixed what went wrong with Ben's own pictures. So a fair test needs things
+that the program has not seen yet. Ben has not tried the version from part 33.
+
+**Decided by Ben**
+
+- The search for similar pictures is a part of "Describe the object", and uses no internet.
+- No larger search for logos.
+- Anybody may ask the robot a question, so it does not check whose voice it hears.
+
+**Proposed by Claude, and Ben agreed:** "Tell me more about it" may send more of the words printed on
+an object. It may open the website of a small company, which can then see Ben's internet address. It
+may look up the name of a company on a business card or badge. It never sends a picture.
+
+## 18. Deep descriptions (12:04 PM)
 
 **Built**
 
@@ -629,9 +678,9 @@ About 6 in 10 of the writer's sentences about them were true, by Claude's own co
 
 32 new tests, 330 in total, passed on Linux.
 
-Guide: [docs/descriptions.md](docs/descriptions.md)
+Commits: `500bd57`, `83edf7b`, `cdc2777`, `294aeea`. Guide: [docs/descriptions.md](docs/descriptions.md)
 
-## 19. Object facts from Wikipedia (December 28)
+## 19. Object facts from Wikipedia (12:40 PM)
 
 Ben asked for a way to look up an object's name online, without sending a picture.
 
@@ -654,16 +703,16 @@ goes online, and only the name of the object is sent.
 **Result:** every name in `object_names.txt` leads to a fitting article on the real Wikipedia, by
 Claude's own reading.
 
-Guide: [docs/lookup.md](docs/lookup.md)
+Commits: `60b740d`, `59f0b5d`. Guide: [docs/lookup.md](docs/lookup.md)
 
-## 20. First test by Ben, and what it changed (December 28)
+## 20. First test by Ben, and what it changed (12:40 PM)
 
-Ben held up a remote and a cup with flamingos. The remote was named correctly. The answer about
-the cup was wrong: it talked about video games.
+Ben held up a remote and a printed cup. The remote was named correctly. The answer about the cup
+was wrong: it talked about video games.
 
 **The cause:** the camera picture was taken after the question had ended. By then the cup was
-already out of view. In an earlier picture, with the cup in it, the writer said "a person holding
-a glass with a bird on it". That question was "What is this?", which only gave the shape.
+already out of view. In an earlier picture, with the cup in it, the writer said that a
+person was holding a glass with a print on it. That question was "What is this?", which only gave the shape.
 
 **What changed:**
 
@@ -671,9 +720,11 @@ a glass with a bird on it". That question was "What is this?", which only gave t
   `speech/questions.py`).
 - "What is this?" and "What am I holding?" now describe the object (`speech/commands.py`).
 
-All 361 tests pass on Linux. More training for the sentence writer is in progress.
+361 automatic tests passed on Linux. The sentence writer was trained further in part 26.
 
-## 21. Reading the words on an object, to say which one it is (December 28)
+Commit: `cbfe51b`.
+
+## 21. Reading the words on an object (1:42 PM)
 
 Ben held up a book. The robot said "a book" and then explained what a book is. Ben wants
 to hear which book it is, and the same for any object with writing on it.
@@ -701,9 +752,9 @@ picture, and nothing for things that are often private, such as envelopes, cards
 **Result:** both pictures of Ben's book give the right title and author. The other results are in
 the guide.
 
-Guide: [docs/reading.md](docs/reading.md)
+Commits: `2c0217a`, `f945d9b`. Guide: [docs/reading.md](docs/reading.md)
 
-## 22. Similar photos in the description (December 28)
+## 22. Similar photos in the description (1:42 PM)
 
 Ben asked for a search for similar examples that also tells what the object is, without the
 internet. It became a part of "Describe the object".
@@ -726,9 +777,9 @@ internet. It became a part of "Describe the object".
 These are clear photos with a known place of the object, so the webcam is harder. The photos only
 vote about things they show. Without that rule, things without stored photos got worse.
 
-Guide: [docs/descriptions.md](docs/descriptions.md)
+Commit: `9ef4ac1`. Guide: [docs/descriptions.md](docs/descriptions.md)
 
-## 23. From a brand to the product (December 28)
+## 23. From a brand to the product (2:01 PM)
 
 Ben asked for more than the brand: the robot should know what type of item it is, search for that
 product, and tell about it.
@@ -750,9 +801,9 @@ see which model it is, the robot says so.
 **Checked:** the type and the brand on webcam pictures, and the catalog search with made-up answers. The real
 catalog has not been tried yet: its free searches for Claude's shared internet address were used up.
 
-Guide: [docs/reading.md](docs/reading.md)
+Commits: `6943394`, `aebceeb`, `6cfbf64`. Guide: [docs/reading.md](docs/reading.md)
 
-## 24. Companies and products without a daily limit (December 28)
+## 24. Companies and products without a daily limit (2:17 PM)
 
 In Ben's next test, the robot read only a part of the name of a small brewery, and did not find it.
 Wikipedia has no article about that brewery. Ben also asked for a way that works without UPCitemdb.
@@ -768,7 +819,9 @@ Wikipedia has no article about that brewery. Ben also asked for a way that works
 nothing got worse on the earlier pictures. The open catalogs knew two of three well-known brands.
 They know mostly food and household things, and little about electronics.
 
-## 25. Recognizing logos (December 28)
+Commits: `1a20997`, `b052b25`.
+
+## 25. Recognizing logos (2:40 PM)
 
 Ben asked if the robot can recognize a logo and tell about the brand or the company.
 
@@ -786,9 +839,9 @@ no brand was named.
 
 **Decided by Claude:** it only names a brand when it is 80% sure, or 90% if there are words on the object.
 
-Guide: [docs/logos.md](docs/logos.md)
+Commits: `33f6692`, `03ff966`. Guide: [docs/logos.md](docs/logos.md)
 
-## 26. Second training: held things, prints and long shapes (December 28)
+## 26. Second training: held things, prints and long shapes (3:04 PM)
 
 Ben's first test asked for more training. Two of our own networks were trained further.
 
@@ -811,8 +864,8 @@ For 3 of the 43 no sentence passed the checks, so none was said. We looked at Be
 building this, so new objects will probably score lower.
 
 **What is printed on it** (`describe/prints.py`). The writer sees that there is a print, and CLIP
-chooses what it shows from a list. For Ben's cup, the caption is now "a person holding a cup with
-what looks like flamingos on it".
+chooses what it shows from a list. On the old picture of Ben's cup, the caption now names the print
+correctly.
 
 **Wrong colors** are now left out of a sentence. Before, the whole sentence was thrown away.
 
@@ -820,7 +873,9 @@ what looks like flamingos on it".
 pictures of Ben's remote were "not sure", and are now "rectangle" with 91% and 84%. The other
 scores stayed about the same: [docs/outline_finder.md](docs/outline_finder.md).
 
-## 27. Faded print and names without "Brewing" (December 28)
+Commits: `ed73985`, `fd4556b`, `19a9033`.
+
+## 27. Faded print and short brewery names (3:13 PM)
 
 Ben tested four pictures of three coasters. One worked. The program missed or cut off faded letters on
 wood with the light behind it, and did not look for a brewery when only its own name could be read.
@@ -835,7 +890,9 @@ more names are read completely, and one badge is read worse. Reading takes about
 
 **Logos:** Ben decided not to build a larger search for logos.
 
-## 28. What a book is about (December 28)
+Commits: `e590967`, `21f559c`.
+
+## 28. What a book is about (3:30 PM)
 
 Ben's test with three books: two were found, but only with their year. The third was not found,
 because a part of its title could not be read.
@@ -848,7 +905,9 @@ because a part of its title could not be read.
 **Checked** on the live websites with the words that the robot had read: all three books are found and
 get a description, and so do two earlier ones.
 
-## 29. Spell checking, useless print and more companies (December 28)
+Commits: `9e13dec`, `844b12b`.
+
+## 29. Spell checking, useless print and more companies (4:05 PM)
 
 Ben tested three things from companies and four more books. The robot told nothing about the
 companies, and missed large words on three books. Ben asked for spell checking, and to ignore
@@ -870,7 +929,9 @@ company things are found. These pictures were used while building it. The same c
 83 older pictures from the webcam changed the main words on 5: four are better. On one game disc, the
 name of the console is no longer read.
 
-## 30. Background sounds, and questions in your own words (December 28)
+Commits: `2562a39`, `6ab973b`.
+
+## 30. Background sounds, and questions in your own words (4:20 PM)
 
 Ben asked for two things: ignore background sounds, and understand questions when the words are not
 exact. In a test, "Tell me something about this" had given the description four times, and not the
@@ -893,9 +954,9 @@ right and 50 wrong. Claude wrote both the training and the test sentences.
 
 **Not tested yet:** real people in a real room.
 
-Guides: [docs/understanding.md](docs/understanding.md), [docs/speech.md](docs/speech.md)
+Commits: `9b23bdf`, `9a4148e`. Guides: [docs/understanding.md](docs/understanding.md), [docs/speech.md](docs/speech.md)
 
-## 31. Brands in smaller print, and drinks (December 28)
+## 31. Brands in smaller print, and drinks (4:23 PM)
 
 Ben showed a bottle. The robot read the brand, but looked up only the six largest lines, and the brand
 was printed smaller than the type of drink.
@@ -907,10 +968,12 @@ was printed smaller than the type of drink.
 
 **Checked** on the live websites with both pictures: the brand, the type of drink and the style are found.
 
-## 32. Books that are hard to read (December 28)
+Commits: `a1114d0`, `39998c7`.
 
-Ben showed four new books. One was right, but with the story of its film. One became a film with a
-similar name, and two were not found. Ben asked for more training.
+## 32. Books that are hard to read (6:06 PM)
+
+Ben showed three new books, in four pictures. One was right, but with the story of its film. One
+picture became a film with a similar name, and two were not recognized. Ben asked for more training.
 
 **First we measured.** 168 photos of books from Open Images, with titles that Claude wrote down by eye.
 Half of them (84) were for finding the problems, and half were kept apart for the final score.
@@ -947,7 +1010,9 @@ the robot asks to hold the book closer.
 **Why no training?** The network that reads is ready-made and learned from millions of examples. Training
 the outline finder again could win at most the 4% of words that it still hides.
 
-## 33. Titles without a readable author (December 28)
+Commits: `eaab7a9`, `d2baa88`.
+
+## 33. Titles without a readable author (6:40 PM)
 
 Ben tested seven new pictures of four books. Two books were right, and two were read well but not found.
 
@@ -958,7 +1023,9 @@ Ben tested seven new pictures of four books. Two books were right, and two were 
 - `src/shape_ai/lookup/wikipedia.py`: asks a second time before it says that the internet may be off.
 
 **Checked:** all seven pictures give the right book on the live websites, in Claude's cloud computer. The
-84 photos of section 32 give 58 right. They were used while building, so this is not a fair test.
+84 photos of part 32 give 58 right. They were used while building, so this is not a fair test.
+
+Commits: `105f21c`, `b52fd01`, `5595afa`.
 
 # Where we stopped
 
@@ -976,8 +1043,27 @@ Ben tested seven new pictures of four books. Two books were right, and two were 
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
+**Scores of the newer parts:**
+
+| Part | Test | Result |
+| --- | --- | --- |
+| Sentence writer | 300 new photos of held things | The sentence names the thing in 85% |
+| Name of the object | 1,343 photos | The first name is right for 85% |
+| Books | 84 photos of books, kept apart | 52 right, 5 wrong, 27 without a clear answer |
+| Logos | 310 photos with a known brand | 155 right, 14 with another brand, 141 without an answer |
+| Questions in your own words | 102 new wordings | 91 right, 2 wrong, 9 asked back |
+| Questions next to a running tap | 20 questions from a computer voice | 12 understood |
+| Questions next to a television | 20 questions from a computer voice | 7 understood |
+
+The book score is from part 32. Part 33 has no fair score yet.
+
+**Worked for Ben on the Mac:** typed questions, spoken answers, the microphone, and looking up some
+books and coasters. **Not reported yet:** questions with background sounds, the captions after the
+second training, logos, and the book search from part 33.
+
 **Automatic tests:** all 519 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
-**On GitHub:** Ben pushes the commits. `git status` shows if something is not on GitHub yet. The trained
+**On GitHub:** Ben pushes the commits. On December 28 that was at 12:09 PM, 4:42 PM and 6:13 PM, the
+last time up to `d2baa88`. `git status` shows if something is not on GitHub yet. The trained
 models, personal photos, webcam pictures and other people's photos stay out of git on purpose.

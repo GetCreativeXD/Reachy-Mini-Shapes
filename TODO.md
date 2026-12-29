@@ -4,9 +4,10 @@ What is left, with the most useful first. What is already done is in [PROGRESS.m
 
 ## Start here next time
 
-Start with test 0, the newest part. Ben did test 1 on 2026-12-28, and the microphone worked.
+Start with test 1, the newest book version. Ben has not run it yet.
 
-**On a new computer, first install the packages.** This is needed once:
+**First, install the packages.** This is needed once after December 28, because the filter for
+background sounds needs a new one:
 
 ```bash
 cd "/Users/bencoughlin/Desktop/Reachy Mini shapes"
@@ -14,79 +15,45 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-- [ ] **00. Ask in your own words, with sound around you.** Install the packages first, see above. Ask
-      things like "Who makes this?" and "What am I holding?". Try it with a running tap, with music,
-      and let somebody else ask. Write down the "You said" lines that were wrong. Guide:
+**Then start the program.** Tests 1 to 4 all use it:
+
+```bash
+python scripts/talk.py --webcam --listen
+```
+
+Hold up the object, press space in the camera window, and ask. Quit an old version first, or you
+will test that one. If an answer is wrong, copy the text from the terminal and say what you held up.
+
+- [ ] **1. Test the newest book version.** Ask "Tell me more about it".
+  - Show the two books again that it missed at 6:19 PM on December 28. Both should be found now.
+  - Then show a few books that you have not shown before. Only those are a fair test.
+  - Hold the cover close and avoid light on it. A cover that is hard to read can take 10 to 20
+    seconds.
+  - Guide: [docs/reading.md](docs/reading.md).
+- [ ] **2. Ask in your own words, with sound around you.** Try "Who makes this?" and "What am I
+      holding?". Try it with a running tap and with music, and let somebody else ask. Write down the
+      "You said" lines that were wrong. A loud television will probably still confuse it. Guide:
       [docs/understanding.md](docs/understanding.md).
-
-- [ ] **0. Hold up the cup again.** The first test on 2026-12-28 missed the flamingo cup, because
-      the picture was taken after the question, when the cup was already gone. Now the picture is
-      taken when you start to speak, and "What is this?" describes the object too. On the old
-      picture, it now says "a cup with what looks like flamingos on it". Also try the remote: it
-      should be a rectangle. Then try things that you have not shown it before. Guide:
-      [docs/descriptions.md](docs/descriptions.md).
-
-```bash
-python scripts/talk.py --webcam --listen
-```
-
-- [x] **1. Ask with your voice.** Guide: [docs/speech.md](docs/speech.md).
-
-```bash
-python scripts/talk.py --webcam --listen
-```
-
-The first start downloads the speech model (145 MB). Allow the microphone if the Mac asks. Hold up
-a shape, press space in the camera window, wait for "Listening...", and ask. Try each of these:
-
-  - "What shape do you see?"
-  - "Describe the object"
-  - "Find a triangle"
-  - "Search for similar examples"
-
-Compare "You said: ..." in the terminal with what you really said. That shows whether it misheard
-you or misjudged the shape.
-
-- [ ] **1a. Ask which one it is.** Hold up your book, a game or a box, and ask "What is this?" and then
-      "Tell me more about it". It should name exactly that book. The first start downloads the
-      reading networks (27 MB). Guide: [docs/reading.md](docs/reading.md).
-
-- [ ] **1e. Show new books and coasters** that you have not shown before, and ask "Tell me more about it".
-      All pictures so far were used while building, so only new things are a fair test.
-
-- [ ] **1f. Show the four books again** that did not work on December 28, and a few new ones. If the robot
-      says that it can't read the words well enough, hold the book closer and avoid light on the cover.
-
-- [ ] **1c. Ask about a product with a brand on it.** It should say the type and the brand, and then
-      name a product from the catalog. The first real answers of UPCitemdb still need a check.
-
-- [ ] **1d. Show a logo.** Hold up something with a well-known logo and no name, and ask "Tell me more
-      about it". Guide: [docs/logos.md](docs/logos.md).
-
-- [ ] **1b. Ask for facts.** Hold up an object and ask "Tell me more about it". This needs the internet.
-      Guide: [docs/lookup.md](docs/lookup.md).
-
-- [ ] **2. Test the newest squares version with new objects.** Hold up about 10 objects you have
-      not used before, mostly squares, close and with the flat side toward the camera. Write down
-      what you held up and what the program said.
-
-```bash
-python scripts/run_app.py --webcam
-```
-
-Press space for an answer and `q` to stop. The score to beat is 9 of 13, with 5 of 8 squares, from
-the version before.
-
-- [ ] **3. Run the automatic tests on the Mac.** All 497 should pass: `python -m pytest`
-- [ ] **4. Push to GitHub.** The speech work and the newest PROGRESS.md and TODO.md were only on
-      the Mac on the evening of December 27: `git push`
-- [ ] **5. Back up the models and your photos.** `models/shape_cnn.pt`, `models/outline_finder.pt`,
-      `models/writer.pt`, `data/photos/` and `data/webcam/` are not on GitHub, on purpose. Copy them to a private
-      place, such as an external drive.
+- [ ] **3. Test the descriptions after the second training.** Ask "Describe the object" about the
+      printed cup, the remote (it should be a rectangle), and things you have not shown before. Is
+      the sentence after "In my own words" true? Guide: [docs/descriptions.md](docs/descriptions.md).
+- [ ] **4. Test brands and companies with new things.** Ask "Tell me more about it" about:
+  - a coaster you have not shown before
+  - something from the kitchen with a brand on it: it should say the type and the brand
+  - something with a well-known logo and no name. Guide: [docs/logos.md](docs/logos.md).
+- [ ] **5. Test squares with new objects.** Hold up about 10 objects you have not used before, mostly
+      squares, close and with the flat side toward the camera. The score to beat is 9 of 13, with 5
+      of 8 squares: `python scripts/run_app.py --webcam`. Press space for an answer and `q` to stop.
+- [ ] **6. Run the automatic tests on the Mac.** All 519 should pass: `python -m pytest`
+- [ ] **7. Push to GitHub.** The last commits of December 28 were only on the Mac that evening:
+      `git push`
+- [ ] **8. Back up what is not on GitHub.** Copy these to a private place, such as an external drive:
+      `models/shape_cnn.pt`, `models/outline_finder.pt`, `models/writer.pt`,
+      `models/understander.pt`, `models/photo_store/`, `data/photos/` and `data/webcam/`.
 
 ## Make the model better
 
-Ben paused this on December 27 to work on speech. Known weak spots, from our tests:
+This is about naming the shape. Ben paused it on December 27 to work on speech. Known weak spots, from our tests:
 
 | Weak spot | What we saw | What could help |
 | --- | --- | --- |
@@ -117,10 +84,25 @@ Ben paused this on December 27 to work on speech. Known weak spots, from our tes
 ## Make the descriptions better
 
 - [ ] Write a true sentence for each of about 100 webcam pictures of held things, and train the writer
-      a little further on them. It learned from everyday photos, and about 4 in 10 of its sentences
-      about Ben's webcam pictures were wrong.
+      a little further on them. After the second training, 31 of its 40 sentences about Ben's
+      pictures were true.
+- [ ] Make the sentences more different. Many sound alike, such as "a card with a picture on it".
+- [ ] A movie case is often called a book. Add such photos to the photo store.
 - [ ] Add your own things to `src/shape_ai/describe/object_names.txt`. No training is needed.
-- [x] Read the words on a cover (text recognition). See [docs/reading.md](docs/reading.md).
+
+## Make reading and looking up better
+
+- [ ] Measure books again with new photos. All 168 test photos are used up now.
+- [ ] Check the product catalog UPCitemdb with a real answer. So far it was only tested with made-up
+      ones.
+- [ ] Ask Open Food Facts a second time when it is too busy to answer.
+- [ ] Say that Wikipedia is busy when an extra search is refused. Now it can say "I could not find
+      out which one it is".
+- [ ] If two products fit equally well, choose the one with the plainest name.
+- [ ] Words around a circle are sometimes read twice, once cut short.
+
+Known limits: very fancy letters, a circle of words that is partly covered, and letters other than
+Latin ones.
 
 ## Choices for Ben to confirm
 
@@ -134,6 +116,11 @@ again.
       a triangle, and a stop sign as unknown.
 - [ ] The long description uses CLIP, a ready-made model from OpenAI, as its eyes. The shape still
       comes only from our own model.
+- [ ] Facts come from free sources without an account: Wikipedia, Open Library, Apple Books, the
+      Internet Archive, Open Brewery DB, OpenStreetMap, Open Food Facts, and UPCitemdb last.
+- [ ] "What is this?" works without the internet. Only "Tell me more about it" goes online.
+- [ ] It names a logo only when it is 80% sure, or 90% if there are words on the object.
+- [ ] When it is not sure what you asked, it asks back, and you can answer "yes".
 - [ ] You press space before you speak. The program does not listen all the time.
 - [ ] One second of quiet ends your question.
 - [ ] "Find a triangle" answers yes or no about the current picture. It does not search the room.
@@ -147,8 +134,9 @@ Goal: ask "What shape do you see?" and hear the answer. Plan:
       "Search for similar examples"
 - [x] Speak the fixed answers aloud (works on the Mac)
 - [x] Understand spoken questions with Whisper (works on the Mac)
-- [x] Deep descriptions with our own sentence writer (built; Ben still has to try them on the Mac)
-- [ ] Fix what the first test with a real voice shows
+- [x] Deep descriptions with our own sentence writer
+- [x] Read the words on an object, and look up facts about it
+- [x] Ignore background sounds and understand your own words (built; test 2 above is still open)
 - [ ] Only later, a language model for freer conversation. It may only call a few safe functions
       and never control the motors directly.
 
@@ -169,5 +157,6 @@ Goal: the same program, with the robot's camera. Plan:
 - [ ] Compare our similar picture search with CLIP, which the descriptions already use. Ours uses
       the model's own view, so it cannot notice the model's mistakes.
 - [ ] Recognize more than one shape in a picture.
+- [ ] Listen all the time, without pressing space, if Ben wants that.
 - [ ] Update [docs/app.md](docs/app.md). Its "Checked" part still says that only one
       webcam picture was tried and that the live window was tested only with a fake camera.
