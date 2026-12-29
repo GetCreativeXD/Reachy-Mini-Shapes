@@ -75,7 +75,7 @@ def whole_outline(points: np.ndarray) -> np.ndarray:
     return hull
 
 
-def main_lines(lines: Sequence[Line]) -> list[Line]:
+def main_lines(lines: Sequence[Line], most: int = MOST_LINES) -> list[Line]:
     """The few lines with the largest letters, from top to bottom: usually the name.
 
     Words around a circle are often a name too, however small, so they always count.
@@ -94,7 +94,7 @@ def main_lines(lines: Sequence[Line]) -> list[Line]:
     main = [
         line for line in clear.values() if line.on_circle or line.height >= MAIN_SIZE * largest
     ]
-    main = sorted(main, key=lambda line: (line.on_circle, line.height), reverse=True)[:MOST_LINES]
+    main = sorted(main, key=lambda line: (line.on_circle, line.height), reverse=True)[:most]
     return sorted(main, key=lambda line: line.y)
 
 

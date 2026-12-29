@@ -7,11 +7,12 @@ import numpy as np
 import pytest
 
 from shape_ai.describe.names import Guess
-from shape_ai.lookup import company, exact
+from shape_ai.lookup import company, exact, style
 from shape_ai.lookup.answers import PRIVATE_WORDS, tell_exactly
 from shape_ai.lookup.book_story import only_story
 from shape_ai.lookup.exact import find_exact, looks_private, split_words
 from shape_ai.lookup.open_library import Book
+from shape_ai.lookup.product import choose_product
 from shape_ai.lookup.spelling import corrected, fuzzy, look_alikes, one_mistake
 from shape_ai.lookup.website import describe_website, read_description
 from shape_ai.reading.clutter import without_clutter
@@ -213,3 +214,43 @@ def test_a_missing_corner_of_a_book_is_added():
     angles = np.linspace(0, 2 * np.pi, 60, endpoint=False)
     circle = (100 * np.column_stack([np.cos(angles), np.sin(angles)])).astype(np.int32)
     assert cv2.contourArea(whole_outline(circle.reshape(-1, 1, 2))) < 32000  # still round
+
+
+# Labels with many lines
+
+LABEL = [
+    line("ACME FOODS", 33, 1), line("IRISH", 41, 2), line("SINGLE POT STILL", 60, 3),
+    line("WHISKY", 40, 4), line("SMOOTH", 38, 5), line("Years", 43, 6), line("18", 65, 7),
+    line("Aged", 37, 8), line("DISTILLED WITH CARE", 37, 9),
+]
+
+
+def test_a_brand_in_smaller_print_is_found(web: SimpleNamespace, monkeypatch: pytest.MonkeyPatch):
+    asked = []
+
+    def ask(titles: list[str]) -> dict:
+        asked.extend(titles)
+        return {"pages": [page("Acme Foods", "American grocery store chain")]}
+
+    monkeypatch.setattr(exact, "ask_wikipedia", ask)
+    assert find_exact(LABEL, {"a bottle": 0.9}).brand == "Acme Foods"
+    assert "Acme Foods" in asked and "ACME FOODS" not in asked and len(asked) <= 20
+
+
+def test_the_style_on_the_label(web: SimpleNamespace, monkeypatch: pytest.MonkeyPatch):
+    irish = page("Irish single pot stills", "Whiskies of Ireland", "They are whiskies. Nice.")
+    monkeypatch.setattr(style, "search_wikipedia", lambda words: [
+        page("Whisky", "Drink"), page("Acme whisky", "Brand of whisky"),
+        page("Scottish single pot stills", "Whisky from Scotland"), irish,
+        page("Single pot still whisky", "Whisky from one place"),
+    ])
+    text, _ = tell_exactly([Guess("a bottle", 0.9)], LABEL, SimpleNamespace())
+    assert "This looks like whisky, but I could not find the brand." in text
+    assert "About Irish single pot stills, Wikipedia says: They are whiskies." in text
+
+
+def test_another_age_is_another_product():
+    items = [{"title": "Acme 12 Years Aged Irish Pot Still Whisky"}]
+    assert choose_product(items, "Acme", "whisky", LABEL) is None
+    items.append({"title": "Acme 18 Year Irish Pot Still Whisky"})
+    assert "18 Year" in choose_product(items, "Acme", "whisky", LABEL).name

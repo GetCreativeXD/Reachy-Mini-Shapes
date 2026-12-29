@@ -11,6 +11,7 @@ type together are then looked up in catalogs of products:
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+import re
 
 from shape_ai.reading.object_text import CLEAR
 from shape_ai.reading.text_reader import Line
@@ -44,6 +45,7 @@ TIMEOUT = 8  # seconds
 SENTENCES = 2
 LONGEST = 300  # characters
 PROOF = 2  # so many more words must be both on the object and in the name of the product
+AGE = re.compile(r"\b(\d+) (?:year|yr|yo\b)")
 COMMON = set("the and for with new free size pack count made from your all inc".split())
 
 
@@ -144,10 +146,13 @@ def choose_product(
         word for line in lines if line.certainty >= CLEAR for word in simple(line.text).split()
         if len(word) > 2 and word not in known
     }
+    printed_numbers = set(re.findall(r"\d+", " ".join(line.text for line in lines)))
     best, best_score = None, (-1, False)
     for item in items:
         title = simple(item.get("title", ""))
         if not is_that_brand(brand, item) or not is_that_type(thing, item):
+            continue
+        if set(AGE.findall(title)) - printed_numbers:  # aged 12 years is not aged 10 years
             continue
         # Some names in the open catalogs are not in English. We like those with the type better.
         named = is_that_type(thing, {"title": item["title"]})

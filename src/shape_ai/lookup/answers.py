@@ -8,8 +8,9 @@ from shape_ai.reading.object_text import quote
 from shape_ai.reading.text_reader import Line
 
 from .exact import LONGEST as MORE_LONGEST, SENTENCES as MORE_SENTENCES
-from .exact import WITH_TITLE, Item, find_exact, is_private
-from .product import NOT_IN_SHOPS, find_product, find_type, product_sentences
+from .exact import WITH_TITLE, Item, find_exact, is_private, lines_to_send
+from .product import NOT_IN_SHOPS, find_product, find_type, printed_type, product_sentences
+from .style import find_style
 from .wikipedia import LONGEST, SENTENCES, Article, LookupFailed, first_sentences
 
 SURE_ENOUGH = 0.55  # the same limit as "It looks like ..." in describe/wording.py
@@ -61,6 +62,10 @@ def tell_exactly(
             facts_text = f" {source} says: {item.summary}" if item.summary else ""
             return f"{item.sentence}{facts_text}", item.link
         before = PRIVATE_WORDS if is_private(kinds) else f'On it I read: "{words}"'
+        kind = None if is_private(kinds) or logo else find_type(lines, kinds)
+        style = known_style(kind, lines) if kind else None
+        if style:
+            return f"{before}. This looks like {kind}, but I could not find the brand. {style}", ""
     if logo:
         text, link = tell_logo(logo, lines, kinds, facts)
         # The words of a private thing were not looked up. The name of the brand is from our list.
@@ -108,6 +113,9 @@ def tell_product(
         product = find_product(item.brand, kind, lines)
         if product:
             parts.append(product_sentences(product))
+    style = known_style(kind, lines) if named else None
+    if style:
+        parts.append(style)
     # Without a product there is time to say more about the company.
     count, longest = (SENTENCES, LONGEST) if len(parts) > 1 else (MORE_SENTENCES, MORE_LONGEST)
     about = first_sentences(item.summary, count, longest)
@@ -116,6 +124,17 @@ def tell_product(
     if item.website:
         parts.append(f"Its website says: {item.website}")
     return " ".join(parts)
+
+
+def known_style(kind: str, lines: Sequence[Line]) -> str | None:
+    """What Wikipedia says about this style of tea, wine and so on, if the label names one."""
+    if kind != printed_type(lines):  # only seen, not printed
+        return None
+    try:
+        style = find_style(kind, lines_to_send(lines))
+    except LookupFailed:
+        return None  # the rest is still worth saying
+    return f"About {style.title}, Wikipedia says: {style.summary}" if style else None
 
 
 def tell_more(guesses: Sequence[NamedGuess], facts: FactSource) -> tuple[str, str]:

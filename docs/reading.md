@@ -37,8 +37,8 @@ picture --> locate the object --> find lines and circles of text --> read    on 
 
 ## What leaves your computer
 
-"What is this?" sends nothing. "Tell me more about it" sends at most six lines of the largest print
-to Open Library (books) and Wikipedia. It never sends a picture or the small print. It sends no
+"What is this?" sends nothing. "Tell me more about it" sends the six lines of the largest print to
+Open Library (books) and Wikipedia. If they name nothing, up to 12 large lines go to Wikipedia. It never sends a picture or the small print. It sends no
 words at all when the object looks like an envelope, a card, a passport, a sheet of paper, a photo,
 a wallet, a calendar, a phone or a computer. Lines with a street, an email address, a web address or
 more than six digits are left out as well. Of a business card or a badge, it sends only lines such as
@@ -109,7 +109,8 @@ Wikipedia; for a small brewery, its address and what the company says about itse
 Many websites carry a short description for search engines, and `website.py` reads only that.
 
 If a search with all words finds nothing, each line is tried alone as the title of an article about a
-company. So a name is also found between many other words.
+company. So a name is also found between many other words. This also uses smaller print, because on a
+bottle the brand is often smaller than the type of drink.
 
 Clubs and organizations often print only their short name. "YMCA" is accepted if an article has a title
 with those first letters: Young Men's Christian Association.
@@ -124,9 +125,13 @@ A brand makes many things. Two clues tell which type of thing you hold:
 2. **What CLIP sees**, but only if it is at least 55% sure. You can teach it more things in
    `src/shape_ai/describe/object_names.txt`.
 
+**The style.** A label often says more than "tea" or "wine", such as "Earl Grey". `style.py` looks for
+a Wikipedia article about that style, and tells about it, even if the brand is unknown.
+
 Then the program asks the catalog, and keeps only products of that brand and that type. It says "A
 product catalog calls it" only if two more words match, such as "ultra" and "soft". Otherwise it says
-that it can't see which model it is, and names one that fits.
+that it can't see which model it is, and names one that fits. A product with another age, such as
+"12 years", is refused.
 
 | Source | What it knows | Limit |
 | --- | --- | --- |
@@ -207,6 +212,7 @@ three well-known brands and found two of them. UPCitemdb has only been tested wi
 | `src/shape_ai/reading/clutter.py` | Leaves out formulas, codes and phrases |
 | `src/shape_ai/lookup/exact.py` | Finds the exact thing, and checks that it matches |
 | `src/shape_ai/lookup/product.py` | Finds the product of a brand |
+| `src/shape_ai/lookup/style.py` | Tells about the style of a tea, wine and so on |
 | `src/shape_ai/lookup/company.py` | Finds companies that are too small for Wikipedia |
 | `src/shape_ai/lookup/spelling.py` | Repairs reading mistakes |
 | `src/shape_ai/lookup/website.py` | Reads what a company says about itself |

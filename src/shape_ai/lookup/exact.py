@@ -27,6 +27,7 @@ SENTENCES = 3  # about one exact thing we say a little more
 LONGEST = 500  # characters
 WEBSITE_LONGEST = 350
 SUBJECTS = 3
+MOST_NAMES = 12  # lines that may be the name of a company
 MOST_AUTHORS = 3  # that we name if several books have the same title
 
 BOOKS = {"a book", "a comic book", "a magazine", "a notebook", "a brochure", "a flyer"}
@@ -77,6 +78,8 @@ PART_FITS = 0.5  # with the author on the cover too, this much of the title is e
 LINES_FIT = 0.6  # share of the large print that the article must explain
 BOOK_LINES_FIT = 0.5  # with the whole title and the author on the cover, this is enough
 BRAND_FITS = 0.85  # share of a line that must be the name of the brand
+LONGEST_INITIALS = 6
+MOST_TITLES = 20  # Wikipedia gives so many introductions at once
 MISSING_SPACE = re.compile(r"(?<=[a-z]{2})(?=[A-Z][a-z]{2})")  # but not in "McDonald"
 ENOUGH_WORDS = 5  # such a long title is on one book only, so the author may be missing
 WRITER = re.compile(r"\b(writer|author|novelist|poet|journalist|essayist|playwright|cartoonist)\b")
@@ -171,11 +174,16 @@ def lines_to_send(lines: Sequence[Line]) -> list[Line]:
     return [line for line in main_lines(lines) if not looks_private(line.text)]
 
 
+def lines_with_names(lines: Sequence[Line]) -> list[Line]:
+    """More than the six largest lines: on a bottle, the brand is often printed rather small."""
+    return [line for line in main_lines(lines, MOST_NAMES) if not looks_private(line.text)]
+
+
 def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
     """Which one is it? None if we can't tell. LookupFailed when offline.
 
     lines: everything that was read on the object. kinds: what CLIP thinks it is, such as
-    {"a book": 0.9}. Only the few largest lines are sent, and nothing for private things.
+    {"a book": 0.9}. Only the largest lines are sent, and nothing for private things.
     """
     likely = {name for name, probability in kinds.items() if probability >= LIKELY}
     large = lines_to_send(lines)
@@ -209,11 +217,10 @@ def find_exact(lines: Sequence[Line], kinds: dict[str, float]) -> Item | None:
             )
     if item is None and not problem:
         try:
-            item = find_article(large, everything, titled, check_spelling=True)
             # A book can have the name of a company as its title.
-            may_be_company = not titled or max(kinds.values()) < SURE
-            if item is None and may_be_company:
-                item = find_organization(large)
+            if not titled or max(kinds.values()) < SURE:
+                item = find_organization(large if is_private(kinds) else lines_with_names(lines))
+            item = item or find_article(large, everything, titled, check_spelling=True)
         except LookupFailed:
             pass  # these are extra tries. The first search did work, and found nothing
     if problem:
@@ -475,7 +482,13 @@ def find_organization(large: Sequence[Line]) -> Item | None:
     We ask for articles with exactly these titles. A search would mix the words of all lines.
     """
     names = [line.text.strip() for line in large if len(line.text.strip()) >= SHORTEST_INITIALS]
-    names += [name.capitalize() for name in names if name.isupper()]
+    # Titles are written like "Acme Foods". Only short names, such as "YMCA", are all capitals.
+    names = [
+        each for name in names for each in (
+            name if len(name) <= LONGEST_INITIALS or not name.isupper() else "",
+            " ".join(map(str.capitalize, name.split())) if name.isupper() else "",
+        ) if each
+    ][:MOST_TITLES]
     printed = {simple(name) for name in names}
     for page in ask_wikipedia(names).get("pages", []) if names else []:
         if not page.get("extract") or not ORGANIZATION.search(kind_of(page)):
