@@ -95,7 +95,9 @@ But most of the words are nearly right, and `unsure_book.py` makes use of that:
 2. Ask Open Library for the largest words that are real words, up to three. If no book fits, ask for
    books with any two neighbors of the words. Now a word that was hard to read may have one wrong letter.
 3. Accept a book only if at least 80% of the letters of its title are on the cover. The author has
-   to be there too, or at least three longer words of the title.
+   to be there too, or at least three longer words of the title. A complete title with a rare word,
+   such as "The Road to Acmeville", is also enough. So is a title in large print if the catalog has
+   only one book with all these words.
 
 Then the robot says: *The words are hard to read, but I think I know it.* At most six words are sent.
 The second search is slow. It often takes five to ten seconds, and sometimes the website gives up.

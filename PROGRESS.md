@@ -947,6 +947,19 @@ the robot asks to hold the book closer.
 **Why no training?** The network that reads is ready-made and learned from millions of examples. Training
 the outline finder again could win at most the 4% of words that it still hides.
 
+## 33. Titles without a readable author (December 28)
+
+Ben tested seven new pictures of four books. Two books were right, and two were read well but not found.
+
+- A title was read as one word, such as "Theroadto". `unsure_book.py` now also splits off small words.
+- Neither cover shows the author in large print. Now a complete title is enough if it has a rare word,
+  such as the name of a place, or if only one book in the catalog has all the words that were asked for.
+- A book about the author, such as "Jo Reed" for a cover with "by Jo Reed", is refused.
+- `src/shape_ai/lookup/wikipedia.py`: asks a second time before it says that the internet may be off.
+
+**Checked:** all seven pictures give the right book on the live websites, in Claude's cloud computer. The
+84 photos of section 32 give 58 right. They were used while building, so this is not a fair test.
+
 # Where we stopped
 
 **Scores of the current version** on pictures it did not train on:
@@ -963,9 +976,8 @@ the outline finder again could win at most the 4% of words that it still hides.
 
 Ben's phone photos helped us choose what to fix, so new photos will probably score lower.
 
-**Automatic tests:** all 515 pass on Claude's Linux computer. The full set has not been confirmed
+**Automatic tests:** all 519 pass on Claude's Linux computer. The full set has not been confirmed
 on the Mac.
 
-**On GitHub:** Ben pushed everything up to `294aeea`, the deep descriptions. Later commits,
-such as reading words and looking things up, were only on the Mac when this was written. The trained
+**On GitHub:** Ben pushes the commits. `git status` shows if something is not on GitHub yet. The trained
 models, personal photos, webcam pictures and other people's photos stay out of git on purpose.
